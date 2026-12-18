@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c0703e19-eab8-4da8-9e44-50e859becdab
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b3df5">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SpeakUp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SpeakUp</title>
+<meta name="claude:search" content="SpeakUp, günlük İngilizce çalışma programı ve aranabilir İngilizce-Türkçe sözlük: her gün önceki konuların tekrarı, bir A1 konusunun anlatımı, kelime kartları, çoktan seçmeli test ve cümle çevirme alıştırması. Kelimeleri sesli dinleme, Türkçe okunuşlar ve seri takibi var. Mavi ve beyaz, defter havasında bir dil öğrenme uygulaması, flashcard ve quiz benzeri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1730);--ink:light-dark(#141a2e,#eef1fb);--blue:light-dark(#1d3fbf,#1a2f86);--soft:light-dark(#eef2ff,#18224a);--line:light-dark(#d7def5,#2a3667);--red:#e5483b;--yel:#ffd84a;--mut:light-dark(#5a6382,#a9b2d6);--ok:light-dark(#127a3e,#5fd08c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.w{max-width:880px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Dersler menüsü">
+<div class="sd-brand">SpeakUp</div>
+<a class="sd-link" href="#smain" data-sd="today">⭐ Bugünün dersi</a>
+<button type="button" class="sd-link" id="sdprof">👤 Profilim</button>
+<a class="sd-link" href="#sor">💬 Nasıl söylenir?</a>
+<a class="sd-link" href="#sozluk">📖 Sözlük</a>
+<a class="sd-link" href="#hakkinda">ℹ️ Bu program hakkında</a>
+<button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
+<p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
+<div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara"></div>
+<nav id="sidelist" aria-label="Dersler"></nav>
+</aside>
+<div id="scrim"></div>
+<style>
+header{background:var(--blue);color:#fff;padding:28px 0 22px;border-bottom:6px solid var(--red)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:900}
+.sub{opacity:.9;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.st{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px}
+.st b{display:block;font-size:26px;line-height:1.1}
+.st span{font-size:13px;opacity:.85}
+.path{display:flex;gap:6px;margin-top:16px}
+.path i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}
+.path i.d{background:var(--yel)}.path i.n{background:#fff}
+</style>
+<header><div class="w">
+<button type="button" id="menubtn" aria-label="Dersler menüsü">☰ Dersler</button>
+<h1>SpeakUp</h1>
+<p class="sub">A1 → A2 seviyesi için her gün 15 dakikalık İngilizce · <a href="#hakkinda" style="color:#fff">Bu program hakkında</a> · <a href="#sozluk" style="color:#fff">📖 Sözlük</a> · <a href="#sor" style="color:#fff">💬 Nasıl söylenir?</a></p>
+<p class="sub" id="today">Bugünün konusu yükleniyor…</p>
+<div class="stats">
+<div class="st"><b id="streak">0</b><span>günlük seri</span></div>
+<div class="st"><b id="lessons">0</b><span>tamamlanan ders</span></div>
+<div class="st"><b id="donetoday">—</b><span>bugün</span></div>
+</div>
+<p class="sub" id="hello" style="margin-top:12px"></p>
+<div class="path" id="path"></div>
+<p class="sub" id="sync" style="font-size:13px;margin-top:10px;opacity:.85"></p>
+</div></header>
+
+<style>
+.topics{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scroll-snap-type:x proximity}
+.topics button{flex:none;border-radius:999px;font-size:15px}
+.topics button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs{display:flex;gap:6px;margin:14px 0;background:var(--soft);padding:6px;border-radius:16px}
+.tabs button{border:0;background:transparent;flex:1 1 0;padding:8px 2px;font-size:14px}.tabs button[hidden]{display:none}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+</style>
+<main class="w" id="smain">
+<nav class="topics" id="topics" aria-label="Konular"></nav>
+<div class="tabs" role="tablist">
+<button role="tab" data-m="r" id="tab-r">Tekrar</button>
+<button role="tab" data-m="d" id="tab-d">Ders</button>
+<button role="tab" data-m="k" id="tab-k">Kartlar</button>
+<button role="tab" data-m="t" id="tab-t">Test</button>
+<button role="tab" data-m="c" id="tab-c">Cümleler</button>
+</div>
+
+<style>
+.card{border:2px solid var(--line);border-radius:22px;padding:22px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.big{font-size:clamp(30px,7vw,46px);font-weight:900;line-height:1.1;color:var(--blue)}
+:root[data-theme=dark] .big{color:#9db3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#9db3ff}}
+.ok{font-size:20px;color:var(--mut)}.ok b{color:var(--ink)}
+.tr{font-size:22px;font-weight:800;background:var(--yel);color:#141a2e;border-radius:10px;padding:4px 12px;align-self:flex-start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.say{border-color:var(--red);color:var(--red)}
+.cnt{color:var(--mut);font-weight:700;font-size:14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:start;font-size:18px}
+.opts .g{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts .b{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.q{font-size:clamp(22px,5vw,30px);font-weight:900;line-height:1.2}
+input[type=text]{width:100%;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.fb{font-weight:800}.fb.g{color:var(--ok)}.fb.b{color:var(--red)}
+.tip{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px}
+.done{margin:18px 0 8px;text-align:center}
+.done button{width:100%;font-size:18px}
+.les{border-top:2px solid var(--line);padding-top:14px}
+.les h3{margin:0 0 6px;font-size:21px;font-weight:900}
+.les p{margin:0 0 10px;font-size:17px}
+.ex{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:17px}
+.ex .sm{flex:none;min-width:44px;padding:4px}
+.mut{color:var(--mut)}
+#reset{background:transparent;border-color:var(--line);color:var(--mut);font-size:14px;margin-top:10px}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:18px 16px 32px}
+</style>
+<section class="card" id="stage" aria-live="polite"></section>
+<p class="tip" id="tip"></p>
+<div class="done"><button class="pri" id="finish">Bugünkü dersi tamamla ✓</button></div>
+</main>
+<style>
+.sz{padding:8px 0 24px;margin-top:22px;border-top:6px solid var(--yel)}.sz[hidden]{display:none}
+.sz-list li[hidden],.sz-more[hidden]{display:none}
+.sz h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:14px 0 4px;font-weight:900}
+.sz-top{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.sz-top input{flex:1;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.sz-cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px}
+.sz-cats button{flex:none;border-radius:999px;font-size:14px;min-height:38px;padding:4px 12px}
+.sz-cats button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.sz-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.sz-list li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}
+.sz-list li button{flex:none;min-width:44px;padding:4px}
+.sz-list b{display:block;font-size:17px;line-height:1.25}
+.sz-list span{display:block;color:var(--mut);font-size:15px;line-height:1.3}
+.sz-list i{font-style:normal;font-size:12px;color:var(--mut);opacity:.85}.sz-list i b{display:inline;font-size:inherit;color:var(--ink)}
+.sz-more{width:100%;margin-top:10px}
+#szback{margin-top:12px}#szback[hidden]{display:none}
+.lg .szlink{background:var(--soft);border-color:var(--soft)}
+</style>
+<section class="sz" id="profil" hidden><div class="w">
+<div class="pf-top"><div class="pf-av" id="pfav"></div><div><h2 id="pfname">Profilim</h2><p class="mut" id="pfsub">Bu sayfayı sadece sen (ve öğretmenin) görebilir.</p></div></div>
+<details class="pf-pick"><summary>Avatarını değiştir</summary><div class="pf-grid" id="pfgrid"></div></details>
+<div class="pf-tiles" id="pftiles"></div>
+<h3>Son 7 gün</h3>
+<div class="pf-week" id="pfweek"></div>
+<h3>Takıldığın konular</h3>
+<div id="pfweak"></div>
+<h3>Konulara göre</h3>
+<div id="pftopics"></div>
+<h3>Son yanlışların</h3>
+<div id="pfmis"></div>
+<p><button type="button" id="pfback">← Derse dön</button></p>
+</div></section>
+<section class="sz" id="sor"><div class="w">
+<h2>💬 Nasıl söylenir?</h2>
+<p class="mut">Merak ettiğin cümleyi Türkçe ya da İngilizce yaz. İngilizce yazılışını, okunuşunu ve Türkçesini göstereyim.</p>
+<form id="sorform" class="sz-top"><input type="search" id="sorq" placeholder="Örn: sen nerelisin" autocomplete="off" spellcheck="false" aria-label="Sormak istediğin cümle"><button class="pri" type="submit">Çevir</button></form>
+<div id="sorres" aria-live="polite"></div>
+<div id="sorh" class="sorh"></div>
+<p class="mut sorn">Yazdığın metin çeviri için Google Çeviri'ye gönderilir.</p>
+</div></section>
+<section class="sz" id="sozluk"><div class="w">
+<button type="button" id="szback" hidden>← Giriş ekranına dön</button>
+<h2>📖 Sözlük</h2>
+<p class="mut" id="szinfo">Kelime aramak için İngilizce ya da Türkçe yaz.</p>
+<div class="sz-top"><input type="search" id="szq" placeholder="Ara: apple, kitap, mutfak…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sözlükte ara"></div>
+<div class="sz-cats" id="szcats" aria-label="Kategoriler"></div>
+<ul class="sz-list" id="szlist"></ul>
+<button type="button" class="sz-more" id="szmore" hidden>Daha fazla göster</button>
+</div></section>
+<style>
+.about{background:var(--soft);margin-top:28px;padding:32px 0;border-top:6px solid var(--blue)}
+.about h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 10px;font-weight:900}
+.about p{max-width:68ch;margin:0 0 14px;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 26px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--bg);border-radius:14px;padding:12px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;margin-bottom:6px}
+.steps b{display:block}
+.steps span{font-size:14px;color:var(--mut)}
+.les-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:0;list-style:none;margin:0}
+.les-list button{width:100%;text-align:start;background:var(--bg);border-color:transparent}
+.les-list small{display:block;color:var(--mut);font-weight:600}
+.by{margin-top:26px;font-weight:800}
+</style>
+<section class="about" id="hakkinda"><div class="w">
+<h2>Bu program hakkında</h2>
+<p>SpeakUp, A1 seviyesindeki İngilizce kursumda tuttuğum ders notlarından hazırlandı ve A2 seviyesinin sonuna kadar bütün temel konuları kapsıyor. Her gün bir konu çalışılır ve gün, önceki konuların tekrarıyla başlar. Kelimelerin yanında Türkçe okunuşları var, 🔊 düğmesiyle de doğru telaffuzu dinleyebilirsin. Sayfanın altındaki <a href="#sozluk">sözlükte</a> binden fazla kelimeyi İngilizce ya da Türkçe arayabilirsin.</p>
+<ol class="steps">
+<li><b>Tekrar</b><span>Önceki derslerden karışık sorular</span></li>
+<li><b>Ders</b><span>Konunun Türkçe anlatımı ve örnekler</span></li>
+<li><b>Kartlar</b><span>Kelimeler ve okunuşları</span></li>
+<li><b>Test</b><span>Bugünkü konudan 8 soru</span></li>
+<li><b>Cümleler</b><span>Doğru İngilizcesini seç, arada bir de kendin yaz</span></li>
+</ol>
+<h2 style="font-size:24px">Dersler</h2>
+<ul class="les-list" id="leslist"></ul>
+<p class="by">Hazırlayan: Buğrahan Kılınç · 2026</p>
+</div></section>
+<style>
+#login{position:fixed;inset:0;background:color-mix(in srgb,var(--blue) 92%,#000);display:grid;place-items:center;padding:16px;z-index:9}
+#login[hidden]{display:none}
+.lg{background:var(--bg);color:var(--ink);border-radius:22px;padding:26px;width:min(420px,100%);display:grid;gap:12px}
+.lg h2{margin:0;font-size:30px;font-weight:900;line-height:1.1}
+.lg p{margin:0;color:var(--mut)}
+#login[hidden]{display:none}
+.lg form{display:grid;gap:10px}.lg form[hidden]{display:none}
+.lg input{width:100%;font-size:17px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.brand{font-size:34px;font-weight:900;color:light-dark(#1d3fbf,#9db3ff);line-height:1}
+.ltabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px}
+.ltabs button{flex:1;border:0;background:transparent;font-size:15px;padding:6px}
+.ltabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.note{font-size:13px!important}.lnk{border:0;background:transparent;color:var(--mut);font-size:14px;min-height:36px}
+#lmsg{margin:0;font-weight:700;color:var(--red)}#lmsg.okm{color:var(--ok)}
+#hello button{min-height:32px;padding:2px 10px;font-size:13px;background:transparent;color:#fff;border-color:rgba(255,255,255,.5);margin-inline-start:6px}
+</style>
+<div id="login"><div class="lg">
+<div class="brand">SpeakUp</div>
+<div class="ltabs" role="tablist"><button type="button" id="lt-s" aria-selected="true">Öğrenci girişi</button><button type="button" id="lt-t" aria-selected="false">Öğretmen girişi</button></div>
+<form id="sform">
+<input type="text" id="slogin" placeholder="E-posta ya da kullanıcı adı" autocomplete="username" required>
+<input type="password" id="spass" placeholder="Şifre" autocomplete="current-password" required>
+<button class="pri" type="submit">Giriş yap</button>
+<button type="button" id="sreset" class="lnk">Şifremi unuttum</button>
+<button type="button" id="toreg">Hesabın yok mu? Yeni hesap aç</button>
+<p class="note">Çalışma süren, ilerlemen ve yanlışların öğretmenin tarafından görülebilir.</p>
+</form>
+<form id="rform" hidden>
+<input type="text" id="rname" maxlength="24" placeholder="Kullanıcı adı (öğretmenin bu adı görür)" autocomplete="nickname" required>
+<input type="email" id="remail" placeholder="E-posta (şifreni unutursan buraya bağlantı gelir)" autocomplete="email" required>
+<input type="password" id="rpass" minlength="6" placeholder="Şifre (en az 6 karakter)" autocomplete="new-password" required>
+<button class="pri" type="submit">Hesap aç</button>
+<button type="button" id="tologin" class="lnk">Zaten hesabın var mı? Giriş yap</button>
+<p class="note">Çalışma süren, ilerlemen ve yanlışların öğretmenin tarafından görülebilir.</p>
+</form>
+<form id="tform" hidden>
+<input type="email" id="temail" placeholder="Öğretmen e-postası" autocomplete="username" required>
+<input type="password" id="tpass" minlength="6" placeholder="Şifre" autocomplete="current-password" required>
+<button class="pri" type="submit">Öğretmen olarak giriş yap</button>
+<button type="button" id="treset" class="lnk">Şifremi unuttum</button>
+<p class="note">Öğretmen hesabı site yöneticisi tarafından verilir. Bu ekrandan yeni hesap açılamaz.</p>
+</form>
+<p id="lmsg" role="status"></p>
+<button type="button" id="szopen" class="szlink">📖 Giriş yapmadan sözlüğe bak</button>
+</div></div>
+<style>
+#teacher{padding:24px 0 40px}#teacher[hidden]{display:none}
+#teacher h2{font-size:clamp(26px,5vw,36px);margin:0 0 4px;font-weight:900}
+.tt{width:100%;border-collapse:collapse;margin-top:16px}
+.tt th,.tt td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px}
+.tt tbody tr{cursor:pointer}.tt tbody tr:hover{background:var(--soft)}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ok)}
+.mis{background:var(--soft);border-radius:12px;padding:10px 14px;margin:6px 0;font-size:15px}
+.mis b{color:var(--red)}.mis .c{color:var(--ok);font-weight:700}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}
+.tg div{background:var(--soft);border-radius:12px;padding:10px 12px}
+</style>
+<section id="teacher" class="w" hidden>
+<h2>Öğretmen paneli</h2><p class="mut" id="tinfo">Öğrenciler yükleniyor…</p>
+<div class="scroll"><table class="tt stack"><thead><tr><th>Öğrenci</th><th>Toplam süre</th><th>Bugün</th><th>Ders</th><th>Doğru oranı</th><th>Son görülme</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div id="tdetail"></div>
+</section>
+<footer><div>Okunuşlar yaklaşıktır, kalın hece vurguludur. 🔊 düğmesi tarayıcının İngilizce sesini kullanır.</div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const FB_CONFIG={apiKey:"AIzaSyBRuNMFisKetgmgHdlXv8rDGfaaDchN1Q0",authDomain:"speakup-bb70e.firebaseapp.com",projectId:"speakup-bb70e",storageBucket:"speakup-bb70e.firebasestorage.app",messagingSenderId:"251518789744",appId:"1:251518789744:web:34e313ae1ce65d7a58acb5"};
+const SDOM='@ogrenci.speakup.app';
+const T=[
+{t:'Soru kelimeleri',tip:'Soru kelimesi cümlenin başına gelir: Where is your house? Saat sorarken "what time", yaş sorarken "how old" kullanılır.',
+w:[['who','huu','kim'],['what','wat','ne'],['where','wer','nerede'],['when','wen','ne zaman'],['why','way','neden'],['how','hau','nasıl'],['how often','hau <b>o</b>fın','ne sıklıkla'],['how much','hau maç','ne kadar'],['how many','hau <b>me</b>ni','kaç tane'],['how old','hau old','kaç yaşında'],['what time','wat taym','saat kaçta']],
+s:[['When is your birthday?','wen iz yor <b>börth</b>dey','Doğum günün ne zaman?'],['Where is your house?','wer iz yor haus','Evin nerede?'],['What time is the meeting?','wat taym iz dı <b>mii</b>ting','Toplantı saat kaçta?'],['How old is your father?','hau old iz yor <b>faa</b>dır','Baban kaç yaşında?'],['What is your favorite sport?','wat iz yor <b>fey</b>vrit sport','En sevdiğin spor ne?'],['How are things at work?','hau ar tingz et wörk','İşler nasıl?'],['Who is that?','huu iz det','Şu kim?'],['How much is it?','hau maç iz it','Bu ne kadar?']]},
+{t:'Zamirler',tip:'Zamirden sonra isim gelirse sahiplik sıfatı kullanılır: I → my book, she → her car, we → our house.',
+w:[['I','ay','ben'],['my','may','benim'],['you','yuu','sen'],['your','yor','senin'],['he','hii','o (erkek)'],['his','hiz','onun (erkek)'],['she','şii','o (kadın)'],['her','hör','onun (kadın)'],['it','it','o (cansız, hayvan)'],['its','its','onun (cansız)'],['we','wii','biz'],['our','<b>au</b>ır','bizim'],['they','dey','onlar'],['their','der','onların']],
+s:[['This is my room.','dis iz may ruum','Bu benim odam.'],['Her name is Ayşe.','hör neym iz Ayşe','Onun adı Ayşe.'],['We love our house.','wii lav <b>au</b>ır haus','Evimizi seviyoruz.'],['Their car is red.','der kar iz red','Onların arabası kırmızı.'],['His father is a doctor.','hiz <b>faa</b>dır iz ı <b>dak</b>tır','Onun babası doktor.']]},
+{t:'am / is / are',tip:'I → am. He, she, it ve tekil isimler → is. You, we, they ve çoğul isimler → are. Olumsuzda sonuna not gelir (isn\'t, aren\'t), soruda am / is / are başa geçer: Are you Turkish?',
+w:[['I am','ay em','ben …im'],['you are','yuu ar','sen …sin'],['he is','hii iz','o …dir (erkek)'],['she is','şii iz','o …dir (kadın)'],['it is','it iz','o …dir (cansız)'],['we are','wii ar','biz …iz'],['they are','dey ar','onlar …dir'],["I'm",'aym','ben …im (kısa)'],["he's / she's",'hiiz / şiiz','o …dir (kısa)'],["I'm not",'aym not','ben … değilim'],["isn't",'<b>i</b>zınt','değil (is not)'],["aren't",'arnt','değil (are not)'],['Are you…?','ar yuu','sen … misin?'],['Is she…?','iz şii','o … mi?']],
+s:[['I am a designer.','ay em ı di<b>zay</b>nır','Ben tasarımcıyım.'],['You are my friend.','yuu ar may frend','Sen benim arkadaşımsın.'],['He is nineteen years old.','hii iz nayn<b>tiin</b> yirz old','O on dokuz yaşında.'],["She isn't a doctor.",'şii <b>i</b>zınt ı <b>dak</b>tır','O doktor değil.'],['We are from Turkey.','wii ar from <b>tör</b>ki','Biz Türkiye\'deniz.'],['They are at work.','dey ar et wörk','Onlar işte.'],["I'm not tired.",'aym not <b>tay</b>ırd','Yorgun değilim.'],['Are you Turkish?','ar yuu <b>tör</b>kiş','Türk müsün?'],['Is it cold?','iz it kould','Hava soğuk mu?'],["The children aren't at home.",'dı <b>çil</b>drın arnt et houm','Çocuklar evde değil.']]},
+{t:'a / an / the',tip:'Harfe değil, ilk sese bakılır: an hour (h okunmaz), a university (y sesiyle başlar). "the" belirli bir şeyi gösterir.',
+w:[['an apple','ın <b>e</b>pıl','bir elma'],['an hour','ın <b>au</b>ır','bir saat'],['an engineer','ın enci<b>niır</b>','bir mühendis'],['a doctor','ı <b>dak</b>tır','bir doktor'],['a university','ı yuni<b>vör</b>siti','bir üniversite'],['a book','ı buk','bir kitap'],['a European car','ı yuro<b>pii</b>ın kar','bir Avrupa arabası'],['the book','dı buk','kitap (belirli olan)']],
+s:[['She is an engineer.','şii iz ın enci<b>niır</b>','O bir mühendis.'],['He is a doctor.','hii iz ı <b>dak</b>tır','O bir doktor.'],['Give me the book.','giv mi dı buk','Bana kitabı ver.'],['I have an apple.','ay hev ın <b>e</b>pıl','Benim bir elmam var.'],['Wait an hour.','weyt ın <b>au</b>ır','Bir saat bekle.']]},
+{t:'Çoğullar',tip:'Çoğu isim -s alır (apples). Bazıları -es (boxes) ya da -ies (cities) alır. Düzensizleri ezberle: women, children, feet, teeth, mice, people.',
+w:[['woman → women','<b>wu</b>mın → <b>wi</b>min','kadın → kadınlar'],['child → children','çayld → <b>çil</b>drın','çocuk → çocuklar'],['man → men','men → men','adam → adamlar'],['foot → feet','fut → fiit','ayak → ayaklar'],['tooth → teeth','tuuth → tiith','diş → dişler'],['mouse → mice','maus → mays','fare → fareler'],['person → people','<b>pör</b>sın → <b>pii</b>pıl','kişi → insanlar'],['fish → fish','fiş → fiş','balık → balıklar'],['apple → apples','<b>e</b>pıl → <b>e</b>pılz','elma → elmalar'],['box → boxes','baks → <b>bak</b>siz','kutu → kutular'],['city → cities','<b>si</b>ti → <b>si</b>tiz','şehir → şehirler']],
+s:[['There are three women.','der ar thrii <b>wi</b>min','Üç kadın var.'],['The children are in the garden.','dı <b>çil</b>drın ar in dı <b>gar</b>dın','Çocuklar bahçede.'],['My teeth are white.','may tiith ar wayt','Dişlerim beyaz.'],['There are many people.','der ar <b>me</b>ni <b>pii</b>pıl','Çok insan var.'],['I have two feet.','ay hev tuu fiit','İki ayağım var.']]},
+{t:'There is / are',tip:'Bir yerde bir şey "var" demek için: tekil → there is, çoğul → there are. Birinin bir şeyi varsa "have" kullanılır: I have a car.',
+w:[['there is','der iz','var (tekil)'],['there are','der ar','var (çoğul)'],["there isn't",'der <b>i</b>zınt','yok (tekil)'],["there aren't",'der arnt','yok (çoğul)'],['is there…?','iz der','var mı? (tekil)'],['are there…?','ar der','var mı? (çoğul)'],['I have','ay hev','benim … var']],
+s:[['There is a chair in the room.','der iz ı çer in dı ruum','Odada bir sandalye var.'],['There are two engineers in the office.','der ar tuu enci<b>niırz</b> in dı <b>o</b>fis','Ofiste iki mühendis var.'],["There isn't a phone on the table.",'der <b>i</b>zınt ı foun on dı <b>tey</b>bıl','Masada telefon yok.'],['Is there a garden at your house?','iz der ı <b>gar</b>dın et yor haus','Evinde bahçe var mı?'],['Are there cars parked outside?','ar der karz parkt aut<b>sayd</b>','Dışarıda park etmiş arabalar var mı?'],['There is a pencil case on Muhammed\'s desk.','der iz ı <b>pen</b>sıl keys on Muhammed\'s desk','Muhammed\'in sırasında bir kalemlik var.'],['Is there a pencil case on Muhammed\'s desk?','iz der ı <b>pen</b>sıl keys on Muhammed\'s desk','Muhammed\'in sırasında kalemlik var mı?'],['There are many people in the classroom.','der ar <b>me</b>ni <b>pii</b>pıl in dı <b>klas</b>ruum','Sınıfta birçok insan var.'],["There aren't many people in the classroom.",'der arnt <b>me</b>ni <b>pii</b>pıl in dı <b>klas</b>ruum','Sınıfta çok insan yok.'],['There is water in the glass.','der iz <b>wo</b>tır in dı glas','Bardakta su var.']]},
+{t:'Ülkeler',tip:'Ülke ≠ milliyet: I am from Turkey (Türkiye\'denim), I am Turkish (Türk\'üm). İkisi de büyük harfle başlar.',
+w:[['Turkey','<b>tör</b>ki','Türkiye'],['Turkish','<b>tör</b>kiş','Türk'],['Germany','<b>cör</b>mıni','Almanya'],['German','<b>cör</b>mın','Alman'],['England','<b>ing</b>lınd','İngiltere'],['English','<b>ing</b>liş','İngiliz'],['Italy','<b>i</b>tıli','İtalya'],['Italian','i<b>tel</b>yın','İtalyan'],['Japan','cı<b>pen</b>','Japonya'],['Japanese','cepı<b>niiz</b>','Japon']],
+s:[['I am from Sivas, Turkey.','ay em from Sivas, <b>tör</b>ki','Sivas, Türkiye\'denim.'],['I am Turkish.','ay em <b>tör</b>kiş','Ben Türk\'üm.'],['She is German.','şii iz <b>cör</b>mın','O Alman.'],['We are from Turkey.','wii ar from <b>tör</b>ki','Biz Türkiye\'deniz.'],['He is an Italian engineer.','hii iz ın i<b>tel</b>yın enci<b>niır</b>','O İtalyan bir mühendis.'],['I work as a designer.','ay wörk ez ı di<b>zay</b>nır','Tasarımcı olarak çalışıyorum.']]},
+{t:'Selamlaşma',tip:'Sabah "good morning", öğleden sonra "good afternoon", akşam "good evening". "Good night" sadece yatarken ya da ayrılırken söylenir.',
+w:[['hello','he<b>lou</b>','merhaba'],['hi','hay','selam'],['good morning','gud <b>mor</b>ning','günaydın'],['good afternoon','gud aftır<b>nuun</b>','iyi öğleden sonralar'],['good evening','gud <b>iiv</b>ning','iyi akşamlar'],['good night','gud nayt','iyi geceler'],['How are you?','hau ar yuu','Nasılsın?'],['How is it going?','hau iz it <b>go</b>ing','Nasıl gidiyor?'],["What's new?",'wats nyuu','Ne var ne yok?'],['How is everything?','hau iz <b>ev</b>rithing','Her şey nasıl?'],["What's up?",'wats ap','Naber?'],["I'm fine.",'aym fayn','İyiyim.'],['Not bad.','not bed','Fena değil.'],['So-so.','sou sou','İdare eder.'],['Not much.','not maç','Pek bir şey yok.'],['Thank you. And you?','thenk yuu, end yuu','Teşekkürler. Sen?'],['goodbye','gud<b>bay</b>','hoşça kal'],['See you!','sii yuu','Görüşürüz!'],['See you later.','sii yuu <b>ley</b>tır','Sonra görüşürüz.'],['Have a nice day!','hev ı nays dey','İyi günler!'],['Nice to meet you.','nays tu miit yuu','Tanıştığımıza memnun oldum.'],['Pleasure to meet you.','<b>ple</b>jır tu miit yuu','Tanıştığımıza memnun oldum.']],
+s:[['Good morning! How are you?','gud <b>mor</b>ning, hau ar yuu','Günaydın! Nasılsın?'],["I'm fine, thank you. And you?",'aym fayn, thenk yuu. end yuu','İyiyim, teşekkürler. Sen?'],['Hi Ali! What\'s new?','hay Ali, wats nyuu','Selam Ali! Ne var ne yok?'],['Not much. How is it going?','not maç. hau iz it <b>go</b>ing','Pek bir şey yok. Nasıl gidiyor?'],['Nice to meet you.','nays tu miit yuu','Tanıştığımıza memnun oldum.'],['See you later!','sii yuu <b>ley</b>tır','Sonra görüşürüz!'],['Have a nice day!','hev ı nays dey','İyi günler!'],['Good night, see you tomorrow.','gud nayt, sii yuu tı<b>mo</b>rou','İyi geceler, yarın görüşürüz.']]},
+{t:'Sıfatlar',tip:'Sıfat isimden önce gelir: a kind man. "Olmak" ile kullanırken am / is / are unutulmaz: She is kind.',
+w:[['kind','kaynd','nazik, kibar'],['rude','ruud','kaba'],['mean','miin','kaba, cimri'],['honest','<b>o</b>nıst','dürüst'],['dishonest','dis<b>o</b>nıst','dürüst olmayan'],['patient','<b>pey</b>şınt','sabırlı'],['happy','<b>he</b>pi','mutlu'],['sad','sed','üzgün'],['outgoing','aut<b>go</b>ing','dışa dönük'],['funny','<b>fa</b>ni','komik'],['jealous','<b>ce</b>lıs','kıskanç'],['lazy','<b>ley</b>zi','tembel'],['selfish','<b>sel</b>fiş','bencil'],['generous','<b>ce</b>nırıs','cömert'],['calm','kaam','sakin'],['excited','ik<b>say</b>tid','heyecanlı'],['tired','<b>tay</b>ırd','yorgun'],['hungry','<b>han</b>gri','aç']],
+s:[['She is very kind.','şii iz <b>ve</b>ri kaynd','O çok nazik.'],['My brother is lazy.','may <b>bra</b>dır iz <b>ley</b>zi','Erkek kardeşim tembel.'],['Are you excited?','ar yuu ik<b>say</b>tid','Heyecanlı mısın?'],["He isn't selfish, he is generous.",'hii <b>i</b>zınt <b>sel</b>fiş, hii iz <b>ce</b>nırıs','O bencil değil, cömert.'],['My father is a calm man.','may <b>faa</b>dır iz ı kaam men','Babam sakin bir adam.'],['We are happy.','wii ar <b>he</b>pi','Biz mutluyuz.'],["They aren't happy.",'dey arnt <b>he</b>pi','Onlar mutlu değil.'],['Is she an honest person?','iz şii ın <b>o</b>nıst <b>pör</b>sın','O dürüst biri mi?']]},
+{t:'This / that',tip:'Yakındaki tek şey → this, uzaktaki tek şey → that. Çoğulda: this → these, that → those.',
+w:[['this','dis','bu (yakın, tekil)'],['that','det','şu, o (uzak, tekil)'],['these','diiz','bunlar (yakın, çoğul)'],['those','douz','şunlar (uzak, çoğul)'],['this book','dis buk','bu kitap'],['that car','det kar','şu araba'],['these apples','diiz <b>e</b>pılz','bu elmalar'],['those people','douz <b>pii</b>pıl','şu insanlar']],
+s:[['This is my bag.','dis iz may beg','Bu benim çantam.'],['That is a vampire!','det iz ı <b>vem</b>payır','Şu bir vampir!'],['These are my friends.','diiz ar may frendz','Bunlar benim arkadaşlarım.'],['Those cars are expensive.','douz karz ar ik<b>spen</b>siv','Şu arabalar pahalı.'],['Is this your phone?','iz dis yor foun','Bu senin telefonun mu?'],['Who is that man?','huu iz det men','Şu adam kim?']]},
+{t:'Have got',tip:'I, you, we, they → have got. He, she, it → has got. Olumsuz: haven\'t got / hasn\'t got. Soru: Have you got…? Has she got…? Bir yerde bir şey varsa "there is", birinin bir şeyi varsa "have got".',
+w:[['have got','hev got','sahip olmak, …si var'],['has got','hez got','sahip (he / she / it)'],["I've got",'ayv got','benim … var (kısa)'],["she's got",'şiiz got','onun … var (kısa)'],["haven't got",'<b>he</b>vınt got','… yok'],["hasn't got",'<b>he</b>zınt got','… yok (he / she / it)'],['Have you got…?','hev yuu got','Senin … var mı?'],['Has he got…?','hez hii got','Onun … var mı?'],['a headache','ı <b>hed</b>eyk','baş ağrısı'],['a question','ı <b>kues</b>çın','bir soru'],['glasses','<b>gla</b>siz','gözlük'],['long hair','long her','uzun saç'],['blue eyes','bluu ayz','mavi gözler'],['homework','<b>houm</b>wörk','ödev']],
+s:[['There is some milk in the fridge.','der iz sam milk in dı fric','Buzdolabında biraz süt var.'],['I have got a new phone.','ay hev got ı nyuu foun','Benim yeni bir telefonum var.'],['My mother is in the kitchen now.','may <b>ma</b>dır iz in dı <b>ki</b>çın nau','Annem şu an mutfakta.'],['There are two cups on the table.','der ar tuu kaps on dı <b>tey</b>bıl','Masanın üstünde iki fincan var.'],['My brother has got a bike.','may <b>bra</b>dır hez got ı bayk','Kardeşimin bir bisikleti var.'],['The weather is very cold today.','dı <b>we</b>dır iz <b>ve</b>ri kould tı<b>dey</b>','Hava bugün çok soğuk.'],['There is a market near my house.','der iz ı <b>mar</b>kit niır may haus','Evimizin yakınında bir market var.'],['I have got a question.','ay hev got ı <b>kues</b>çın','Bir sorum var.'],['Are you hungry?','ar yuu <b>han</b>gri','Aç mısın?'],["I haven't got any money in my bag.",'ay <b>he</b>vınt got <b>e</b>ni <b>ma</b>ni in may beg','Çantamda hiç para yok.'],['Ayşe has got long hair.','Ayşe hez got long her','Ayşe\'nin uzun saçları var.'],['The children are in the park.','dı <b>çil</b>drın ar in dı park','Çocuklar parkta.'],['There are twenty students in the classroom.','der ar <b>twen</b>ti <b>styuu</b>dınts in dı <b>klas</b>ruum','Sınıfta yirmi öğrenci var.'],["We haven't got a car.",'wii <b>he</b>vınt got ı kar','Arabamız yok.'],['My father is a teacher.','may <b>faa</b>dır iz ı <b>tii</b>çır','Babam bir öğretmen.'],['Is there a pharmacy in this street?','iz der ı <b>far</b>mısi in dis striit','Bu sokakta bir eczane var mı?'],['Have you got a pen?','hev yuu got ı pen','Bir kalemin var mı?'],['My keys are on the table.','may kiiz ar on dı <b>tey</b>bıl','Anahtarlarım masanın üstünde.'],['There are three cats in the garden.','der ar thrii kets in dı <b>gar</b>dın','Bahçede üç kedi var.'],['I have got a headache.','ay hev got ı <b>hed</b>eyk','Başım ağrıyor.'],['Breakfast is ready.','<b>brek</b>fıst iz <b>re</b>di','Kahvaltı hazır.'],["There isn't any water in the glass.",'der <b>i</b>zınt <b>e</b>ni <b>wo</b>tır in dı glas','Bardakta hiç su yok.'],['My friend has got a dog.','may frend hez got ı dog','Arkadaşımın bir köpeği var.'],['The bus is late.','dı bas iz leyt','Otobüs geç kaldı.'],['There is a big window in my room.','der iz ı big <b>win</b>dou in may ruum','Odamda büyük bir pencere var.'],['We have got a lot of homework today.','wii hev got ı lot ov <b>houm</b>wörk tı<b>dey</b>','Bugün çok ödevimiz var.'],['There are many people in the market.','der ar <b>me</b>ni <b>pii</b>pıl in dı <b>mar</b>kit','Markette çok insan var.'],['My grandfather has got glasses.','may <b>grend</b>faadır hez got <b>gla</b>siz','Dedemin gözlüğü var.'],['Are you at home?','ar yuu et houm','Evde misin?']]},
+{t:"Kimin? ('s)",tip:'Sahibi söylemek için isme \'s eklenir: Ali\'s bag (Ali\'nin çantası). Sonu zaten -s olan çoğullarda sadece \' gelir: the students\' books. Kimin olduğunu sormak için: Whose…?',
+w:[['whose','huuz','kimin'],["Ali's bag",'<b>a</b>liz beg','Ali\'nin çantası'],["Mert's laptop",'mörts <b>lep</b>top','Mert\'in dizüstü bilgisayarı'],["Göktuğ's jacket",'göktuğz <b>ce</b>kit','Göktuğ\'un ceketi'],["women's",'<b>wi</b>minz','kadınların'],["children's",'<b>çil</b>drınz','çocukların'],["men's",'menz','erkeklerin'],["the students' books",'dı <b>styuu</b>dınts buks','öğrencilerin kitapları'],['the bag of Tuba','dı beg ov Tuba','Tuba\'nın çantası']],
+s:[['Whose jacket is this?','huuz <b>ce</b>kit iz dis','Bu kimin ceketi?'],["This is Göktuğ's jacket.",'dis iz göktuğz <b>ce</b>kit','Bu Göktuğ\'un ceketi.'],["This is Mert's laptop.",'dis iz mörts <b>lep</b>top','Bu Mert\'in dizüstü bilgisayarı.'],["Tuba's bag is red.",'tubaz beg iz red','Tuba\'nın çantası kırmızı.'],['Whose car is that?','huuz kar iz det','Şu kimin arabası?'],["My father's name is Ahmet.",'may <b>faa</b>dırz neym iz Ahmet','Babamın adı Ahmet.']]},
+{t:'Saat ve mevsimler',tip:'Saati sorarken: What time is it? Dakika geçiyorsa "past", kala ise "to" kullanılır: quarter past two (ikiyi çeyrek geçiyor), half past six (altı buçuk), ten to five (beşe on var).',
+w:[['spring','spring','ilkbahar'],['summer','<b>sa</b>mır','yaz'],['autumn / fall','<b>oo</b>tım / fool','sonbahar'],['winter','<b>win</b>tır','kış'],['time','taym','zaman'],['What time is it?','wat taym iz it','Saat kaç?'],["o'clock",'ı<b>klok</b>','saat … (tam)'],['quarter','<b>kuor</b>tır','çeyrek'],['half','haf','buçuk, yarım'],['past','past','geçiyor'],['to','tu','var (kala)'],['January','<b>ce</b>nyuıri','ocak'],['February','<b>feb</b>ruıri','şubat'],['March','març','mart'],['April','<b>ey</b>prıl','nisan'],['May','mey','mayıs'],['June','cuun','haziran'],['July','cu<b>lay</b>','temmuz'],['August','<b>oo</b>gıst','ağustos'],['September','sep<b>tem</b>bır','eylül'],['October','ok<b>tou</b>bır','ekim'],['November','no<b>vem</b>bır','kasım'],['December','di<b>sem</b>bır','aralık']],
+s:[['What time is it?','wat taym iz it','Saat kaç?'],["It's three o'clock.",'its thrii ı<b>klok</b>','Saat üç.'],["It's quarter past two.",'its <b>kuor</b>tır past tuu','İkiyi çeyrek geçiyor.'],["It's half past six.",'its haf past siks','Saat altı buçuk.'],["It's ten to five.",'its ten tu fayv','Beşe on var.'],['My birthday is in June.','may <b>börth</b>dey iz in cuun','Doğum günüm haziranda.'],['It is cold in winter.','it iz kould in <b>win</b>tır','Kışın hava soğuk.'],['Summer is my favorite season.','<b>sa</b>mır iz may <b>fey</b>vrit <b>sii</b>zın','Yaz en sevdiğim mevsim.']]},
+];
+const MORE=[
+{t:'Sayılar ve tarih',lv:'A1',tip:'Tarih söylerken sıra sayısı kullanılır: the fifth of May ya da May 5th. Ay ve günlerden önce: in May, on Monday, on May 5th.',
+w:[['first','först','birinci'],['second','<b>se</b>kınd','ikinci'],['third','thörd','üçüncü'],['fourth','forth','dördüncü'],['fifth','fifth','beşinci'],['twentieth','<b>twen</b>tiıth','yirminci'],['hundred','<b>han</b>drıd','yüz'],['thousand','<b>thau</b>zınd','bin'],['date','deyt','tarih'],['price','prays','fiyat'],['lira','<b>li</b>ra','lira'],['phone number','foun <b>nam</b>bır','telefon numarası']],
+s:[['What is the date today?','wat iz dı deyt tı<b>dey</b>','Bugün ayın kaçı?'],["It's the fifth of May.",'its dı fifth ov mey','Mayısın beşi.'],['My birthday is on the third of March.','may <b>börth</b>dey iz on dı thörd ov març','Doğum günüm üç martta.'],['How much is this bag? It is two hundred lira.','hau maç iz dis beg? it iz tuu <b>han</b>drıd <b>li</b>ra','Bu çanta ne kadar? İki yüz lira.'],['My phone number is 0532 418 27 90.','may foun <b>nam</b>bır iz ou fayv thrii tuu, for wan eyt, tuu <b>se</b>vın, nayn ou','Telefon numaram 0532 418 27 90.'],['I live on the fourth floor.','ay liv on dı forth floor','Dördüncü katta oturuyorum.']],
+d:[["Sıra sayıları","Çoğu sayıya <b>-th</b> eklenir: four → fourth, six → sixth. Düzensiz olanlar: <b>first, second, third</b>. Twenty gibi -y ile bitenlerde y → <b>ie</b> olur: twentieth.",[["first, second, third, fourth","birinci, ikinci, üçüncü, dördüncü","först, <b>se</b>kınd, thörd, forth"],["the twentieth floor","yirminci kat","dı <b>twen</b>tiıth floor"]]],
+["Tarih söylemek","Yazarken May 5th, okurken <b>the fifth of May</b> ya da <b>May the fifth</b>. Yıllar ikişer ikişer okunur: 1998 → nineteen ninety-eight, 2026 → twenty twenty-six.",[["It's the fifth of May.","Mayısın beşi.","its dı fifth ov mey"],["I was born in 2005.","2005'te doğdum.","ay woz born in tuu <b>thau</b>zınd end fayv"]]],
+["Fiyat ve numara","Fiyat sorarken <b>How much…?</b> Telefon numarası rakam rakam okunur, 0 genelde “ou” diye söylenir.",[["How much is it?","Ne kadar?","hau maç iz it"],["It's fifty lira.","Elli lira.","its <b>fif</b>ti <b>li</b>ra"]]]]},
+{t:'Geniş zaman',lv:'A1',tip:'Her gün, genelde yapılan işler için. He, she, it ile fiile -s gelir: I work → she works. go → goes, watch → watches, study → studies.',
+w:[['work','wörk','çalışmak'],['live','liv','yaşamak, oturmak'],['get up','get ap','kalkmak'],['go','gou','gitmek'],['eat','iit','yemek'],['drink','drink','içmek'],['watch','woç','izlemek'],['study','<b>sta</b>di','ders çalışmak'],['play','pley','oynamak'],['like','layk','sevmek, hoşlanmak'],['speak','spiik','konuşmak'],['every day','<b>ev</b>ri dey','her gün']],
+s:[['I work in an office.','ay wörk in ın <b>o</b>fis','Bir ofiste çalışıyorum.'],['She lives in Kocaeli.','şii livz in Kocaeli','O Kocaeli\'de yaşıyor.'],['We get up at seven every day.','wii get ap et <b>se</b>vın <b>ev</b>ri dey','Her gün yedide kalkarız.'],['My father drinks tea in the morning.','may <b>faa</b>dır drinks tii in dı <b>mor</b>ning','Babam sabahları çay içer.'],['He watches TV in the evening.','hii <b>wo</b>çiz tii<b>vii</b> in dı <b>iiv</b>ning','O akşamları televizyon izler.'],['My sister studies English.','may <b>sis</b>tır <b>sta</b>diz <b>ing</b>liş','Kız kardeşim İngilizce çalışır.'],['They play football on Sundays.','dey pley <b>fut</b>bol on <b>san</b>deyz','Onlar pazarları futbol oynar.']],
+d:[["Ne zaman kullanılır?","Alışkanlıklar, her gün yapılan işler ve hep doğru olan şeyler için. Türkçedeki <b>-ir, -ar</b> (çalışırım, içer) eki gibidir.",[["I work in an office.","Bir ofiste çalışıyorum.",""],["Water boils at 100 degrees.","Su 100 derecede kaynar.","<b>wo</b>tır boylz et wan <b>han</b>drıd di<b>griiz</b>"]]],
+["he / she / it → -s","Üçüncü tekil kişide fiile <b>-s</b> gelir. -s, -sh, -ch, -x, -o ile bitenlere <b>-es</b> (goes, watches). Sessiz + y ile bitenlerde <b>-ies</b> (studies). <b>have → has</b>.",[["She lives in Kocaeli.","O Kocaeli'de yaşıyor.",""],["He goes to work by bus.","İşe otobüsle gider.","hii gouz tu wörk bay bas"]]],
+["Zaman ifadeleri","every day (her gün), in the morning (sabahları), on Sundays (pazarları), at night (geceleri).",[["They play football on Sundays.","Onlar pazarları futbol oynar.",""]]]]},
+{t:'Geniş zaman: soru',lv:'A1',tip:'Olumsuz: don\'t + fiil, he/she/it ile doesn\'t + fiil. Soru: Do you…? Does she…? doesn\'t ve does varsa fiile -s gelmez: She doesn\'t work.',
+w:[["don't",'dount','…mez (olumsuz)'],["doesn't",'<b>da</b>zınt','…mez (he/she/it)'],['Do you…?','duu yuu','… mısın? (geniş zaman)'],['Does he…?','daz hii','… mı? (he/she/it)'],['Yes, I do.','yes, ay duu','Evet.'],["No, she doesn't.",'nou, şii <b>da</b>zınt','Hayır.'],['coffee','<b>ko</b>fi','kahve'],['meat','miit','et']],
+s:[["I don't like coffee.",'ay dount layk <b>ko</b>fi','Kahveyi sevmem.'],["She doesn't eat meat.",'şii <b>da</b>zınt iit miit','O et yemez.'],['Do you speak English?','duu yuu spiik <b>ing</b>liş','İngilizce konuşur musun?'],['Yes, I do. A little.','yes, ay duu. ı <b>li</b>tıl','Evet. Biraz.'],['Does your brother work?','daz yor <b>bra</b>dır wörk','Erkek kardeşin çalışıyor mu?'],["No, he doesn't. He is a student.",'nou, hii <b>da</b>zınt. hii iz ı <b>styuu</b>dınt','Hayır. O öğrenci.'],['Where do you live?','wer duu yuu liv','Nerede yaşıyorsun?'],['What time does the lesson start?','wat taym daz dı <b>le</b>sın start','Ders saat kaçta başlıyor?']],
+d:[["Olumsuz","Fiilden önce <b>don't</b> (do not) gelir. he, she, it ile <b>doesn't</b> (does not) kullanılır ve fiil -s almaz.",[["I don't like coffee.","Kahveyi sevmem.",""],["She doesn't eat meat.","O et yemez.",""]]],
+["Soru","Başa <b>Do</b> ya da <b>Does</b> gelir. Kısa cevap: Yes, I do. / No, I don't.",[["Do you speak English?","İngilizce konuşur musun?",""],["Does your brother work?","Erkek kardeşin çalışıyor mu?",""]]],
+["Soru kelimesiyle","Soru kelimesi + do / does + kişi + fiil.",[["Where do you live?","Nerede yaşıyorsun?",""],["What time does the lesson start?","Ders saat kaçta başlıyor?",""]]]]},
+{t:'Sıklık zarfları',lv:'A1',tip:'Sıklık zarfı normal fiilden önce, am / is / are\'dan sonra gelir: I always get up early. She is never late.',
+w:[['always','<b>ool</b>weyz','her zaman'],['usually','<b>yuu</b>juıli','genellikle'],['often','<b>o</b>fın','sık sık'],['sometimes','<b>sam</b>taymz','bazen'],['rarely','<b>rer</b>li','nadiren'],['never','<b>ne</b>vır','asla, hiç'],['once a week','wans ı wiik','haftada bir'],['twice a day','tways ı dey','günde iki kez'],['How often…?','hau <b>o</b>fın','Ne sıklıkla…?']],
+s:[['I always get up early.','ay <b>ool</b>weyz get ap <b>ör</b>li','Hep erken kalkarım.'],['She is never late.','şii iz <b>ne</b>vır leyt','O asla geç kalmaz.'],['We sometimes eat fish.','wii <b>sam</b>taymz iit fiş','Bazen balık yeriz.'],['He usually goes to work by bus.','hii <b>yuu</b>juıli gouz tu wörk bay bas','Genellikle işe otobüsle gider.'],['How often do you go to the gym?','hau <b>o</b>fın duu yuu gou tu dı cim','Ne sıklıkla spor salonuna gidersin?'],['I go to the gym twice a week.','ay gou tu dı cim tways ı wiik','Haftada iki kez spor salonuna giderim.']],
+d:[["Yüzdeyle düşün","always %100 → usually → often → sometimes → rarely → never %0.",[["I always get up early.","Hep erken kalkarım.",""],["We sometimes eat fish.","Bazen balık yeriz.",""]]],
+["Cümledeki yeri","Normal fiilden <b>önce</b>: I often read. am / is / are'dan <b>sonra</b>: She is never late.",[["He usually goes to work by bus.","Genellikle işe otobüsle gider.",""],["She is never late.","O asla geç kalmaz.",""]]],
+["How often?","Ne sıklıkla olduğunu sorar. Cevap: once a week (haftada bir), twice a day (günde iki kez), every day (her gün).",[["How often do you go to the gym?","Ne sıklıkla spor salonuna gidersin?",""]]]]},
+{t:'can / can\'t',lv:'A1',tip:'can = -ebilmek. Her kişiyle aynı kalır, -s almaz: She can swim. Arkasından fiil yalın gelir: can speak (can to speak değil).',
+w:[['can','ken','-ebilmek'],["can't",'kent','-emez'],['Can you…?','ken yuu','… -ebilir misin?'],['swim','swim','yüzmek'],['drive','drayv','araba sürmek'],['cook','kuk','yemek yapmak'],['ride a bike','rayd ı bayk','bisiklet sürmek'],['play the guitar','pley dı gi<b>tar</b>','gitar çalmak'],['help','help','yardım etmek'],['open','<b>ou</b>pın','açmak']],
+s:[['I can swim.','ay ken swim','Yüzebilirim.'],["She can't drive.",'şii kent drayv','O araba süremez.'],['Can you cook?','ken yuu kuk','Yemek yapabilir misin?'],["Yes, I can. / No, I can't.",'yes, ay ken. nou, ay kent','Evet, yapabilirim. / Hayır, yapamam.'],['Can you help me, please?','ken yuu help mi, pliiz','Bana yardım eder misin lütfen?'],['Can I open the window?','ken ay <b>ou</b>pın dı <b>win</b>dou','Pencereyi açabilir miyim?'],['My brother can play the guitar.','may <b>bra</b>dır ken pley dı gi<b>tar</b>','Kardeşim gitar çalabilir.']],
+d:[["Yetenek","Bir şeyi yapabildiğini söylemek için. Olumsuzu <b>can't</b> (cannot).",[["I can swim.","Yüzebilirim.",""],["She can't drive.","O araba süremez.",""]]],
+["Soru ve rica","Soruda can başa geçer. Kibar rica ve izin istemek için de kullanılır.",[["Can you help me, please?","Bana yardım eder misin lütfen?",""],["Can I open the window?","Pencereyi açabilir miyim?",""]]],
+["Dikkat","can'den sonra fiil <b>yalın</b> gelir ve -s almaz: He can play (He cans plays değil).",[["My brother can play the guitar.","Kardeşim gitar çalabilir.",""]]]]},
+{t:'Emir cümleleri',lv:'A1',tip:'Emir için fiil yalın hâliyle başa gelir: Open the door. Olumsuz: Don\'t + fiil. Kibar olmak için please eklenir.',
+w:[['sit down','sit daun','otur'],['stand up','stend ap','ayağa kalk'],['come here','kam hiır','buraya gel'],['listen','<b>li</b>sın','dinle'],['look','luk','bak'],['wait','weyt','bekle'],['close','klouz','kapat'],['turn left','törn left','sola dön'],['turn right','törn rayt','sağa dön'],['go straight','gou streyt','düz git'],["don't worry",'dount <b>wa</b>ri','merak etme'],["let's",'lets','hadi …elim']],
+s:[['Open your books, please.','<b>ou</b>pın yor buks, pliiz','Kitaplarınızı açın lütfen.'],['Listen and repeat.','<b>li</b>sın end ri<b>piit</b>','Dinleyin ve tekrar edin.'],["Don't touch it!",'dount taç it','Ona dokunma!'],["Don't be late.",'dount bii leyt','Geç kalma.'],['Turn left and go straight.','törn left end gou streyt','Sola dön ve düz git.'],["Let's go to the cinema.","lets gou tu dı <b>si</b>nıma",'Hadi sinemaya gidelim.']],
+d:[["Emir","Özne yazılmaz, fiil başa gelir. Talimat, tarif ve yol tarifinde çok kullanılır.",[["Open your books, please.","Kitaplarınızı açın lütfen.",""],["Turn left and go straight.","Sola dön ve düz git.",""]]],
+["Olumsuz emir","Başa <b>Don't</b> gelir.",[["Don't touch it!","Ona dokunma!",""],["Don't be late.","Geç kalma.",""]]],
+["Let's","Öneri yapmak için <b>Let's</b> + fiil: hadi …elim.",[["Let's go to the cinema.","Hadi sinemaya gidelim.",""]]]]},
+{t:'Yer edatları',lv:'A1',tip:'in içinde, on üstünde, under altında, next to yanında, between arasında, behind arkasında, in front of önünde, opposite karşısında.',
+w:[['in','in','içinde'],['on','on','üstünde'],['under','<b>an</b>dır','altında'],['next to','nekst tu','yanında'],['between','bi<b>twiin</b>','arasında'],['behind','bi<b>haynd</b>','arkasında'],['in front of','in frant ov','önünde'],['opposite','<b>o</b>pızit','karşısında'],['near','niır','yakınında'],['above','ı<b>bav</b>','yukarısında']],
+s:[['The keys are in my bag.','dı kiiz ar in may beg','Anahtarlar çantamda.'],['The cat is under the table.','dı ket iz <b>an</b>dır dı <b>tey</b>bıl','Kedi masanın altında.'],['The bank is next to the pharmacy.','dı benk iz nekst tu dı <b>far</b>mısi','Banka eczanenin yanında.'],['The school is between the park and the mosque.','dı skuul iz bi<b>twiin</b> dı park end dı mosk','Okul parkla caminin arasında.'],['There is a car in front of the house.','der iz ı kar in frant ov dı haus','Evin önünde bir araba var.'],['The bus stop is opposite the hospital.','dı bas stop iz <b>o</b>pızit dı <b>hos</b>pitıl','Otobüs durağı hastanenin karşısında.']],
+d:[["Nerede?","Bir şeyin yerini söylerken: <b>is / are + edat + yer</b>. Türkçede ek (-de, -nın üstünde), İngilizcede kelime kullanılır.",[["The keys are in my bag.","Anahtarlar çantamda.",""],["The cat is under the table.","Kedi masanın altında.",""]]],
+["İki yer arasında","<b>between A and B</b>: A ile B arasında.",[["The school is between the park and the mosque.","Okul parkla caminin arasında.",""]]],
+["Dikkat: in front of / opposite","in front of = hemen önünde. opposite = karşısında (arada yol olabilir).",[["There is a car in front of the house.","Evin önünde bir araba var.",""],["The bus stop is opposite the hospital.","Otobüs durağı hastanenin karşısında.",""]]]]},
+{t:'Zaman edatları',lv:'A1',tip:'at saatlerle (at 7 o\'clock), on günlerle ve tarihlerle (on Monday), in ay, yıl, mevsim ve günün bölümleriyle (in May, in the morning).',
+w:[['at 7 o\'clock','et <b>se</b>vın ı<b>klok</b>','saat yedide'],['at night','et nayt','geceleyin'],['at the weekend','et dı wiik<b>end</b>','hafta sonu'],['on Monday','on <b>man</b>dey','pazartesi günü'],['on May 5th','on mey fifth','5 Mayıs\'ta'],['on my birthday','on may <b>börth</b>dey','doğum günümde'],['in May','in mey','mayısta'],['in 2026','in <b>twen</b>ti <b>twen</b>ti siks','2026\'da'],['in summer','in <b>sa</b>mır','yazın'],['in the morning','in dı <b>mor</b>ning','sabahleyin']],
+s:[["The lesson starts at nine o'clock.","dı <b>le</b>sın starts et nayn ı<b>klok</b>",'Ders saat dokuzda başlar.'],['I go to the market on Saturday.','ay gou tu dı <b>mar</b>kit on <b>se</b>tırdey','Cumartesi markete giderim.'],['We go on holiday in summer.','wii gou on <b>ho</b>lıdey in <b>sa</b>mır','Yazın tatile gideriz.'],['I drink coffee in the morning.','ay drink <b>ko</b>fi in dı <b>mor</b>ning','Sabahleyin kahve içerim.'],['I sleep at night.','ay sliip et nayt','Geceleyin uyurum.'],['My birthday is on the 20th of June.','may <b>börth</b>dey iz on dı <b>twen</b>tiıth ov cuun','Doğum günüm 20 haziranda.']],
+d:[["at","Saatler ve belirli anlar: at 7 o'clock, at noon, at night, at the weekend.",[["The lesson starts at nine o'clock.","Ders saat dokuzda başlar.",""],["I sleep at night.","Geceleyin uyurum.",""]]],
+["on","Günler ve tarihler: on Monday, on May 5th, on my birthday.",[["I go to the market on Saturday.","Cumartesi markete giderim.",""],["My birthday is on the 20th of June.","Doğum günüm 20 haziranda.",""]]],
+["in","Aylar, yıllar, mevsimler ve günün bölümleri: in May, in 2026, in summer, in the morning. Dikkat: in the morning ama <b>at</b> night.",[["We go on holiday in summer.","Yazın tatile gideriz.",""],["I drink coffee in the morning.","Sabahleyin kahve içerim.",""]]]]},
+{t:'Nesne zamirleri',lv:'A1',tip:'Fiilden ve edattan sonra nesne zamiri gelir: I love her. Sahibini söylemek için mine, yours, his, hers, ours, theirs: This book is mine.',
+w:[['me','mii','beni, bana'],['you','yuu','seni, sana'],['him','him','onu, ona (erkek)'],['her','hör','onu, ona (kadın)'],['it','it','onu, ona (cansız)'],['us','as','bizi, bize'],['them','dem','onları, onlara'],['mine','mayn','benimki'],['yours','yorz','seninki'],['his','hiz','onunki (erkek)'],['hers','hörz','onunki (kadın)'],['ours','<b>au</b>ırz','bizimki'],['theirs','derz','onlarınki']],
+s:[['Can you help me?','ken yuu help mi','Bana yardım edebilir misin?'],['I love her.','ay lav hör','Onu seviyorum.'],['Call him, please.','kool him, pliiz','Onu ara lütfen.'],['Our teacher likes us.','<b>au</b>ır <b>tii</b>çır layks as','Öğretmenimiz bizi sever.'],['This book is mine.','dis buk iz mayn','Bu kitap benim.'],['Is this pen yours? No, it is hers.','iz dis pen yorz? nou, it iz hörz','Bu kalem seninki mi? Hayır, onunki.'],['I know them.','ay nou dem','Onları tanıyorum.']],
+d:[["Özne ve nesne","Özne işi yapar (I, he, she), nesne işten etkilenir (me, him, her). Fiilden ve with, for, to gibi kelimelerden sonra nesne zamiri gelir.",[["I love her.","Onu seviyorum.",""],["Come with me.","Benimle gel.","kam wid mi"]]],
+["Tablo","I → me, you → you, he → him, she → her, it → it, we → us, they → them.",[["Call him, please.","Onu ara lütfen.",""],["I know them.","Onları tanıyorum.",""]]],
+["mine, yours…","İsim tekrar etmemek için: my book → mine. Arkasından isim gelmez.",[["This book is mine.","Bu kitap benim.",""],["Is this pen yours? No, it is hers.","Bu kalem seninki mi? Hayır, onunki.",""]]]]},
+{t:'some / any, much / many',lv:'A1',tip:'Olumlu cümlede some, olumsuz ve soruda any. Sayılabilenlerle many, sayılamayanlarla much. a lot of ikisiyle de olur.',
+w:[['some','sam','biraz, birkaç'],['any','<b>e</b>ni','hiç, herhangi'],['much','maç','çok (sayılamayan)'],['many','<b>me</b>ni','çok (sayılabilen)'],['a lot of','ı lot ov','çok'],['How much…?','hau maç','Ne kadar…?'],['How many…?','hau <b>me</b>ni','Kaç tane…?'],['water','<b>wo</b>tır','su'],['bread','bred','ekmek'],['money','<b>ma</b>ni','para'],['egg','eg','yumurta'],['apple','<b>e</b>pıl','elma']],
+s:[['There is some milk in the fridge.','der iz sam milk in dı fric','Buzdolabında biraz süt var.'],["There aren't any eggs.",'der arnt <b>e</b>ni egz','Hiç yumurta yok.'],['Have you got any money?','hev yuu got <b>e</b>ni <b>ma</b>ni','Hiç paran var mı?'],['How many apples do you want?','hau <b>me</b>ni <b>e</b>pılz duu yuu wont','Kaç elma istiyorsun?'],['How much water do you drink?','hau maç <b>wo</b>tır duu yuu drink','Ne kadar su içiyorsun?'],["I don't have much time.",'ay dount hev maç taym','Çok vaktim yok.'],['There are a lot of people here.','der ar ı lot ov <b>pii</b>pıl hiır','Burada çok insan var.']],
+d:[["Sayılabilen ve sayılamayan","Sayılabilenler tek tek sayılır, çoğul olur: an apple, two apples. Sayılamayanlar çoğul olmaz: water, milk, bread, money, time, information.",[["two apples","iki elma",""],["some water","biraz su","sam <b>wo</b>tır"]]],
+["some / any","Olumlu cümlede <b>some</b>, olumsuz ve soru cümlesinde <b>any</b>. İkram ve ricada soruda da some: Would you like some tea?",[["There is some milk in the fridge.","Buzdolabında biraz süt var.",""],["There aren't any eggs.","Hiç yumurta yok.",""]]],
+["much / many","Sayılabilen → <b>many</b>, sayılamayan → <b>much</b>. Olumlu cümlede genelde <b>a lot of</b> denir.",[["How many apples do you want?","Kaç elma istiyorsun?",""],["How much water do you drink?","Ne kadar su içiyorsun?",""]]]]},
+{t:'Şimdiki zaman',lv:'A1',tip:'Şu an olan şeyler için: am / is / are + fiil-ing. I am working. -e ile bitenlerde e düşer (write → writing), kısa fiillerde son harf ikilenir (run → running).',
+w:[['now','nau','şimdi'],['right now','rayt nau','tam şu an'],['at the moment','et dı <b>mou</b>mınt','şu anda'],['working','<b>wör</b>king','çalışıyor'],['reading','<b>rii</b>ding','okuyor'],['writing','<b>ray</b>ting','yazıyor'],['running','<b>ra</b>ning','koşuyor'],['sleeping','<b>slii</b>ping','uyuyor'],['raining','<b>rey</b>ning','yağmur yağıyor'],['wearing','<b>we</b>ring','giyiyor']],
+s:[['I am reading a book now.','ay em <b>rii</b>ding ı buk nau','Şimdi kitap okuyorum.'],['She is talking on the phone.','şii iz <b>too</b>king on dı foun','O telefonla konuşuyor.'],['It is raining.','it iz <b>rey</b>ning','Yağmur yağıyor.'],["We aren't watching TV.",'wii arnt <b>wo</b>çing tii<b>vii</b>','Televizyon izlemiyoruz.'],['What are you doing?','wat ar yuu <b>duu</b>ing','Ne yapıyorsun?'],['Are you listening to me?','ar yuu <b>lis</b>ning tu mi','Beni dinliyor musun?'],['He is wearing a black jacket.','hii iz <b>we</b>ring ı blek <b>ce</b>kit','Siyah bir ceket giyiyor.']],
+d:[["Yapısı","<b>am / is / are + fiil-ing</b>. Türkçedeki <b>-iyor</b> ekinin karşılığıdır.",[["I am reading a book now.","Şimdi kitap okuyorum.",""],["It is raining.","Yağmur yağıyor.",""]]],
+["Olumsuz ve soru","Olumsuz: am not / isn't / aren't + -ing. Soru: am / is / are başa geçer.",[["We aren't watching TV.","Televizyon izlemiyoruz.",""],["What are you doing?","Ne yapıyorsun?",""]]],
+["Geniş zamanla farkı","Geniş zaman alışkanlık (I work every day), şimdiki zaman şu an olan iş (I am working now).",[["I drink tea every morning.","Her sabah çay içerim.","ay drink tii <b>ev</b>ri <b>mor</b>ning"],["I am drinking tea now.","Şu an çay içiyorum.","ay em <b>drin</b>king tii nau"]]]]},
+{t:'like + -ing',lv:'A1',tip:'Sevdiğin ve sevmediğin işleri söylerken like, love, enjoy, hate, don\'t mind\'dan sonra fiil -ing alır: I like reading.',
+w:[['love','lav','çok sevmek'],['like','layk','sevmek'],['enjoy','in<b>coy</b>','zevk almak'],["don't mind",'dount maynd','sorun etmemek'],["don't like",'dount layk','sevmemek'],['hate','heyt','nefret etmek'],['reading','<b>rii</b>ding','okumak'],['swimming','<b>swi</b>ming','yüzmek'],['cooking','<b>ku</b>king','yemek yapmak'],['dancing','<b>den</b>sing','dans etmek'],['shopping','<b>şo</b>ping','alışveriş yapmak'],['drawing','<b>droo</b>ing','çizim yapmak']],
+s:[['I like reading books.','ay layk <b>rii</b>ding buks','Kitap okumayı severim.'],['She loves dancing.','şii lavz <b>den</b>sing','O dans etmeyi çok sever.'],["I don't like getting up early.",'ay dount layk <b>ge</b>ting ap <b>ör</b>li','Erken kalkmayı sevmem.'],['He hates waiting.','hii heyts <b>wey</b>ting','O beklemekten nefret eder.'],['Do you enjoy cooking?','duu yuu in<b>coy</b> <b>ku</b>king','Yemek yapmaktan zevk alır mısın?'],["I don't mind working at the weekend.",'ay dount maynd <b>wör</b>king et dı wiik<b>end</b>','Hafta sonu çalışmayı dert etmem.'],['I enjoy drawing in CATIA.','ay in<b>coy</b> <b>droo</b>ing in <b>ka</b>tya','CATIA\'da çizim yapmaktan keyif alırım.']],
+d:[["Sevgi ölçeği","love ❤️❤️ → like ❤️ → don't mind 😐 → don't like 👎 → hate 👎👎.",[["She loves dancing.","O dans etmeyi çok sever.",""],["He hates waiting.","O beklemekten nefret eder.",""]]],
+["Fiil + -ing","Bu fiillerden sonra gelen iş <b>-ing</b> alır. Türkçedeki -mayı, -mekten gibidir.",[["I like reading books.","Kitap okumayı severim.",""],["Do you enjoy cooking?","Yemek yapmaktan zevk alır mısın?",""]]]]},
+{t:'was / were',lv:'A1',tip:'am / is / are\'ın geçmiş hâli: I, he, she, it → was; you, we, they → were. Olumsuz: wasn\'t, weren\'t.',
+w:[['was','woz','idi (I, he, she, it)'],['were','wör','idi (you, we, they)'],["wasn't",'<b>wo</b>zınt','değildi'],["weren't",'wörnt','değildi (çoğul)'],['yesterday','<b>yes</b>tırdey','dün'],['last night','last nayt','dün gece'],['last week','last wiik','geçen hafta'],['ago','ı<b>gou</b>','önce'],['born','born','doğmuş'],['at home','et houm','evde']],
+s:[['I was at home yesterday.','ay woz et houm <b>yes</b>tırdey','Dün evdeydim.'],['They were very tired.','dey wör <b>ve</b>ri <b>tay</b>ırd','Onlar çok yorgundu.'],["The film wasn't good.",'dı film <b>wo</b>zınt gud','Film iyi değildi.'],['Where were you last night?','wer wör yuu last nayt','Dün gece neredeydin?'],['Was it cold?','woz it kould','Hava soğuk muydu?'],['I was born in Sivas.','ay woz born in Sivas','Sivas\'ta doğdum.'],['We were at school two hours ago.','wii wör et skuul tuu <b>au</b>ırz ı<b>gou</b>','İki saat önce okuldaydık.']],
+d:[["Geçmişte olmak","Türkçedeki <b>-di, -ydi</b> (evdeydim, yorgundu). I, he, she, it → <b>was</b>; you, we, they → <b>were</b>.",[["I was at home yesterday.","Dün evdeydim.",""],["They were very tired.","Onlar çok yorgundu.",""]]],
+["Olumsuz ve soru","Olumsuz: wasn't, weren't. Soruda was / were başa geçer.",[["The film wasn't good.","Film iyi değildi.",""],["Where were you last night?","Dün gece neredeydin?",""]]],
+["Doğum yeri ve zamanı","Doğduğun yeri söylerken: <b>I was born in…</b>",[["I was born in Sivas.","Sivas'ta doğdum.",""]]]]},
+{t:'Geçmiş zaman',lv:'A1',tip:'Düzenli fiillere -ed eklenir: work → worked. Düzensizleri ezberle: go → went, have → had, see → saw, eat → ate, buy → bought, make → made.',
+w:[['worked','wörkt','çalıştı'],['watched','woçt','izledi'],['studied','<b>sta</b>did','ders çalıştı'],['played','pleyd','oynadı'],['went','went','gitti (go)'],['had','hed','vardı, yedi (have)'],['saw','soo','gördü (see)'],['ate','eyt','yedi (eat)'],['bought','boot','satın aldı (buy)'],['made','meyd','yaptı (make)'],['came','keym','geldi (come)'],['wrote','rout','yazdı (write)'],['took','tuk','aldı (take)'],['met','met','tanıştı, buluştu (meet)']],
+s:[['I worked yesterday.','ay wörkt <b>yes</b>tırdey','Dün çalıştım.'],['We watched a film last night.','wii woçt ı film last nayt','Dün gece bir film izledik.'],['She went to Istanbul last week.','şii went tu is<b>tan</b>bul last wiik','Geçen hafta İstanbul\'a gitti.'],['I had breakfast at eight.','ay hed <b>brek</b>fıst et eyt','Sekizde kahvaltı yaptım.'],['They bought a new car.','dey boot ı nyuu kar','Yeni bir araba aldılar.'],['I saw your brother in the market.','ay soo yor <b>bra</b>dır in dı <b>mar</b>kit','Kardeşini markette gördüm.'],['He made a technical drawing.','hii meyd ı <b>tek</b>nikıl <b>droo</b>ing','Bir teknik resim yaptı.']],
+d:[["Düzenli fiiller","Fiile <b>-ed</b> eklenir: work → worked, play → played. -e ile bitene sadece -d: live → lived. Sessiz + y → <b>-ied</b>: study → studied. Türkçedeki <b>-di</b> ekidir ve her kişiyle aynıdır.",[["I worked yesterday.","Dün çalıştım.",""],["We watched a film last night.","Dün gece bir film izledik.",""]]],
+["Düzensiz fiiller","Bunlar -ed almaz, ezberlenir: go → went, have → had, see → saw, eat → ate, buy → bought, make → made, come → came, take → took, write → wrote, meet → met.",[["She went to Istanbul last week.","Geçen hafta İstanbul'a gitti.",""],["They bought a new car.","Yeni bir araba aldılar.",""]]],
+["Zaman ifadeleri","yesterday, last night, last week, last year, two days ago, in 2020.",[["I saw your brother in the market.","Kardeşini markette gördüm.",""]]]]},
+{t:'Geçmiş: soru ve olumsuz',lv:'A2',tip:'Olumsuz: didn\'t + fiilin yalın hâli. Soru: Did you…? did kullanınca fiil geçmiş olmaz: Did you go? (Did you went değil).',
+w:[["didn't",'<b>di</b>dınt','…medi'],['Did you…?','did yuu','… mı? (geçmiş)'],['Yes, I did.','yes, ay did','Evet.'],["No, I didn't.",'nou, ay <b>di</b>dınt','Hayır.'],['call','kool','aramak'],['finish','<b>fi</b>niş','bitirmek'],['sleep well','sliip wel','iyi uyumak'],['understand','andır<b>stend</b>','anlamak']],
+s:[["I didn't go to work yesterday.",'ay <b>di</b>dınt gou tu wörk <b>yes</b>tırdey','Dün işe gitmedim.'],["She didn't call me.",'şii <b>di</b>dınt kool mi','Beni aramadı.'],['Did you finish your homework?','did yuu <b>fi</b>niş yor <b>houm</b>wörk','Ödevini bitirdin mi?'],["Yes, I did.",'yes, ay did','Evet, bitirdim.'],['Did you sleep well?','did yuu sliip wel','İyi uyudun mu?'],['Where did you go last weekend?','wer did yuu gou last wiik<b>end</b>','Geçen hafta sonu nereye gittin?'],['What did you eat?','wat did yuu iit','Ne yedin?'],["We didn't understand the question.",'wii <b>di</b>dınt andır<b>stend</b> dı <b>kues</b>çın','Soruyu anlamadık.']],
+d:[["Olumsuz","Her kişiyle <b>didn't</b> + fiilin <b>yalın</b> hâli. Fiil geçmiş hâle girmez: I didn't go (I didn't went değil).",[["I didn't go to work yesterday.","Dün işe gitmedim.",""],["She didn't call me.","Beni aramadı.",""]]],
+["Soru","Başa <b>Did</b> gelir, fiil yalın kalır. Kısa cevap: Yes, I did. / No, I didn't.",[["Did you finish your homework?","Ödevini bitirdin mi?",""],["Did you sleep well?","İyi uyudun mu?",""]]],
+["Soru kelimesiyle","Soru kelimesi + did + kişi + fiil.",[["Where did you go last weekend?","Geçen hafta sonu nereye gittin?",""],["What did you eat?","Ne yedin?",""]]]]},
+{t:'Geçmiş sürekli zaman',lv:'A2',tip:'Geçmişte bir anda devam eden iş: was / were + fiil-ing. Genelde when ile kısa bir olayla birlikte kullanılır: I was sleeping when you called.',
+w:[['was working','woz <b>wör</b>king','çalışıyordu'],['were playing','wör <b>pley</b>ing','oynuyorlardı'],['when','wen','…dığında'],['while','wayl','…iken'],['suddenly','<b>sa</b>dınli','aniden'],['at 8 pm yesterday','et eyt pii em <b>yes</b>tırdey','dün akşam 8\'de'],['ring (rang)','ring (reng)','çalmak (telefon)'],['start (started)','start (<b>star</b>tid)','başlamak']],
+s:[['I was sleeping when you called.','ay woz <b>slii</b>ping wen yuu koold','Aradığında uyuyordum.'],['What were you doing at 8 pm yesterday?','wat wör yuu <b>duu</b>ing et eyt pii em <b>yes</b>tırdey','Dün akşam 8\'de ne yapıyordun?'],['We were watching TV.','wii wör <b>wo</b>çing tii<b>vii</b>','Televizyon izliyorduk.'],['It was raining when I left home.','it woz <b>rey</b>ning wen ay left houm','Evden çıktığımda yağmur yağıyordu.'],['While I was cooking, the phone rang.','wayl ay woz <b>ku</b>king, dı foun reng','Ben yemek yaparken telefon çaldı.'],["She wasn't listening to the teacher.",'şii <b>wo</b>zınt <b>lis</b>ning tu dı <b>tii</b>çır','Öğretmeni dinlemiyordu.']],
+d:[["Yapısı","<b>was / were + fiil-ing</b>. Türkçedeki <b>-iyordu</b> ekidir.",[["We were watching TV.","Televizyon izliyorduk.",""],["She wasn't listening to the teacher.","Öğretmeni dinlemiyordu.",""]]],
+["Uzun iş + kısa olay","Devam eden iş geçmiş sürekli, araya giren kısa olay geçmiş zaman olur.",[["I was sleeping when you called.","Aradığında uyuyordum.",""],["While I was cooking, the phone rang.","Ben yemek yaparken telefon çaldı.",""]]]]},
+{t:'Karşılaştırma',lv:'A2',tip:'Kısa sıfat + -er + than: bigger than. Uzun sıfat: more + sıfat + than: more expensive than. Düzensiz: good → better, bad → worse.',
+w:[['bigger','<b>bi</b>gır','daha büyük'],['smaller','<b>smoo</b>lır','daha küçük'],['older','<b>oul</b>dır','daha yaşlı, daha eski'],['cheaper','<b>çii</b>pır','daha ucuz'],['easier','<b>ii</b>ziır','daha kolay'],['more expensive','mor ik<b>spen</b>siv','daha pahalı'],['more beautiful','mor <b>byuu</b>tifıl','daha güzel'],['better','<b>be</b>tır','daha iyi'],['worse','wörs','daha kötü'],['than','den','-den (daha)'],['as … as','ez … ez','kadar']],
+s:[['My brother is older than me.','may <b>bra</b>dır iz <b>oul</b>dır den mi','Ağabeyim benden büyük.'],['Istanbul is bigger than Sivas.','is<b>tan</b>bul iz <b>bi</b>gır den Sivas','İstanbul Sivas\'tan büyük.'],['This phone is more expensive than that one.','dis foun iz mor ik<b>spen</b>siv den det wan','Bu telefon şundan daha pahalı.'],['English is easier than German.','<b>ing</b>liş iz <b>ii</b>ziır den <b>cör</b>mın','İngilizce Almancadan daha kolay.'],['Your drawing is better than mine.','yor <b>droo</b>ing iz <b>be</b>tır den mayn','Senin çizimin benimkinden daha iyi.'],['The weather is worse today.','dı <b>we</b>dır iz wörs tı<b>dey</b>','Hava bugün daha kötü.'],['She is as tall as her mother.','şii iz ez tool ez hör <b>ma</b>dır','Annesi kadar uzun.']],
+d:[["Kısa sıfatlar","Tek heceli sıfatlara <b>-er</b> eklenir: old → older. Sessiz-sesli-sessiz ile bitenlerde son harf ikilenir: big → bigger. -y ile bitenlerde <b>-ier</b>: easy → easier. Kıyaslanan şeyden önce <b>than</b> gelir.",[["Istanbul is bigger than Sivas.","İstanbul Sivas'tan büyük.",""],["English is easier than German.","İngilizce Almancadan daha kolay.",""]]],
+["Uzun sıfatlar","İki ve daha fazla heceli sıfatlarda <b>more</b> kullanılır: more expensive, more interesting.",[["This phone is more expensive than that one.","Bu telefon şundan daha pahalı.",""]]],
+["Düzensizler ve as…as","good → <b>better</b>, bad → <b>worse</b>, far → <b>further</b>. Eşitlik için <b>as + sıfat + as</b>.",[["Your drawing is better than mine.","Senin çizimin benimkinden daha iyi.",""],["She is as tall as her mother.","Annesi kadar uzun.",""]]]]},
+{t:'En üstünlük',lv:'A2',tip:'the + kısa sıfat + -est: the biggest. Uzun sıfat: the most + sıfat: the most expensive. Düzensiz: the best, the worst.',
+w:[['the biggest','dı <b>bi</b>gist','en büyük'],['the tallest','dı <b>too</b>list','en uzun'],['the cheapest','dı <b>çii</b>pist','en ucuz'],['the happiest','dı <b>he</b>piist','en mutlu'],['the most expensive','dı moust ik<b>spen</b>siv','en pahalı'],['the most famous','dı moust <b>fey</b>mıs','en ünlü'],['the best','dı best','en iyi'],['the worst','dı wörst','en kötü'],['in the world','in dı wörld','dünyada'],['in my class','in may klas','sınıfımda']],
+s:[['Everest is the highest mountain in the world.','<b>e</b>vırest iz dı <b>ha</b>yist <b>maun</b>tın in dı wörld','Everest dünyanın en yüksek dağı.'],['Ali is the tallest student in my class.','Ali iz dı <b>too</b>list <b>styuu</b>dınt in may klas','Ali sınıfımdaki en uzun öğrenci.'],['This is the cheapest phone in the shop.','dis iz dı <b>çii</b>pist foun in dı şop','Bu dükkandaki en ucuz telefon.'],['It was the best day of my life.','it woz dı best dey ov may layf','Hayatımın en güzel günüydü.'],['Who is the most famous singer in Turkey?','huu iz dı moust <b>fey</b>mıs <b>sin</b>gır in <b>tör</b>ki','Türkiye\'deki en ünlü şarkıcı kim?'],['That was the worst film.','det woz dı wörst film','O en kötü filmdi.']],
+d:[["Kısa sıfatlar","<b>the</b> + sıfat + <b>-est</b>: tall → the tallest, big → the biggest, happy → the happiest.",[["Ali is the tallest student in my class.","Ali sınıfımdaki en uzun öğrenci.",""],["Everest is the highest mountain in the world.","Everest dünyanın en yüksek dağı.",""]]],
+["Uzun sıfatlar","<b>the most</b> + sıfat: the most expensive, the most famous.",[["Who is the most famous singer in Turkey?","Türkiye'deki en ünlü şarkıcı kim?",""]]],
+["Düzensizler","good → better → <b>the best</b>, bad → worse → <b>the worst</b>.",[["It was the best day of my life.","Hayatımın en güzel günüydü.",""],["That was the worst film.","O en kötü filmdi.",""]]]]},
+{t:'going to',lv:'A2',tip:'Önceden karar verilmiş planlar için: am / is / are + going to + fiil. I am going to visit my grandmother. Kanıta dayalı tahmin için de: Look at the clouds, it\'s going to rain.',
+w:[['going to','<b>go</b>ing tu','-ecek (plan)'],['tomorrow','tı<b>mo</b>rou','yarın'],['next week','nekst wiik','gelecek hafta'],['next year','nekst yiır','seneye'],['this weekend','dis wiik<b>end</b>','bu hafta sonu'],['tonight','tı<b>nayt</b>','bu akşam'],['visit','<b>vi</b>zit','ziyaret etmek'],['buy','bay','satın almak'],['learn','lörn','öğrenmek'],['move','muuv','taşınmak']],
+s:[['I am going to visit my grandmother this weekend.','ay em <b>go</b>ing tu <b>vi</b>zit may <b>grend</b>madır dis wiik<b>end</b>','Bu hafta sonu büyükannemi ziyaret edeceğim.'],['We are going to buy a new house.','wii ar <b>go</b>ing tu bay ı nyuu haus','Yeni bir ev alacağız.'],['She is going to learn German next year.','şii iz <b>go</b>ing tu lörn <b>cör</b>mın nekst yiır','Seneye Almanca öğrenecek.'],["I'm not going to work tomorrow.",'aym not <b>go</b>ing tu wörk tı<b>mo</b>rou','Yarın çalışmayacağım.'],['What are you going to do tonight?','wat ar yuu <b>go</b>ing tu duu tı<b>nayt</b>','Bu akşam ne yapacaksın?'],["Look at the clouds. It's going to rain.",'luk et dı klaudz. its <b>go</b>ing tu reyn','Bulutlara bak. Yağmur yağacak.']],
+d:[["Planlar","Önceden düşünülmüş planlar: <b>am / is / are + going to + fiil</b>.",[["I am going to visit my grandmother this weekend.","Bu hafta sonu büyükannemi ziyaret edeceğim.",""],["We are going to buy a new house.","Yeni bir ev alacağız.",""]]],
+["Olumsuz ve soru","Olumsuz: I'm not / isn't / aren't going to. Soru: am / is / are başa geçer.",[["I'm not going to work tomorrow.","Yarın çalışmayacağım.",""],["What are you going to do tonight?","Bu akşam ne yapacaksın?",""]]],
+["Görünen tahmin","Şu an gördüğün bir işarete dayanan tahmin.",[["Look at the clouds. It's going to rain.","Bulutlara bak. Yağmur yağacak.",""]]]]},
+{t:'will',lv:'A2',tip:'Anlık kararlar, söz, teklif ve düşünceye dayalı tahminler için: will + fiil. Olumsuzu won\'t. I think it will be sunny tomorrow.',
+w:[['will','wil','-ecek'],["I'll",'ayl','yapacağım (kısa)'],["won't",'wount','-meyecek'],['I think','ay think','bence, sanırım'],['probably','<b>pro</b>bıbli','muhtemelen'],['maybe','<b>mey</b>bi','belki'],['promise','<b>pro</b>mis','söz vermek'],['future','<b>fyuu</b>çır','gelecek']],
+s:[['I think it will be sunny tomorrow.','ay think it wil bii <b>sa</b>ni tı<b>mo</b>rou','Sanırım yarın hava güneşli olacak.'],["The phone is ringing. I'll answer it.",'dı foun iz <b>rin</b>ging. ayl <b>en</b>sır it','Telefon çalıyor. Ben açarım.'],["I'll help you with your homework.",'ayl help yuu wid yor <b>houm</b>wörk','Ödevine yardım ederim.'],["I won't be late, I promise.",'ay wount bii leyt, ay <b>pro</b>mis','Geç kalmayacağım, söz.'],['Will you come to the party?','wil yuu kam tu dı <b>par</b>ti','Partiye gelecek misin?'],['People will live on Mars in the future.','<b>pii</b>pıl wil liv on marz in dı <b>fyuu</b>çır','Gelecekte insanlar Mars\'ta yaşayacak.']],
+d:[["Anlık karar ve teklif","Konuşurken o an verilen karar: I'll…",[["The phone is ringing. I'll answer it.","Telefon çalıyor. Ben açarım.",""],["I'll help you with your homework.","Ödevine yardım ederim.",""]]],
+["Tahmin ve söz","Düşünceye dayalı tahminler (I think, probably ile) ve sözler.",[["I think it will be sunny tomorrow.","Sanırım yarın hava güneşli olacak.",""],["I won't be late, I promise.","Geç kalmayacağım, söz.",""]]],
+["going to ile farkı","Önceden plan → going to. O an karar → will.",[["I am going to visit my grandmother this weekend.","Bu hafta sonu büyükannemi ziyaret edeceğim.",""],["The phone is ringing. I'll answer it.","Telefon çalıyor. Ben açarım.",""]]]]},
+{t:'Present perfect',lv:'A2',tip:'have / has + fiilin 3. hâli. Hayatın boyunca yaşadığın deneyimler için: Have you ever been to London? I have never seen snow.',
+w:[['have been','hev biin','bulundu, gitti'],['have seen','hev siin','gördü'],['have eaten','hev <b>ii</b>tın','yedi'],['have visited','hev <b>vi</b>zitid','ziyaret etti'],['have done','hev dan','yaptı'],['have met','hev met','tanıştı'],['ever','<b>e</b>vır','hiç (soruda)'],['never','<b>ne</b>vır','hiç (olumsuz)'],['once','wans','bir kez'],['twice','tways','iki kez']],
+s:[['Have you ever been to London?','hev yuu <b>e</b>vır biin tu <b>lan</b>dın','Hiç Londra\'ya gittin mi?'],["No, I haven't. I have never been abroad.",'nou, ay <b>he</b>vınt. ay hev <b>ne</b>vır biin ı<b>brood</b>','Hayır. Hiç yurt dışına çıkmadım.'],['I have seen this film twice.','ay hev siin dis film tways','Bu filmi iki kez izledim.'],['She has visited Italy once.','şii hez <b>vi</b>zitid <b>i</b>tıli wans','O İtalya\'ya bir kez gitti.'],['Have you ever eaten sushi?','hev yuu <b>e</b>vır <b>ii</b>tın <b>suu</b>şi','Hiç suşi yedin mi?'],['We have met before.','wii hev met bi<b>for</b>','Daha önce tanıştık.']],
+d:[["Yapısı","<b>have / has + fiilin 3. hâli</b>. Düzenli fiillerde 3. hâl -ed ile aynıdır (visited). Düzensizler ezberlenir: be → been, see → seen, eat → eaten, do → done, go → gone, write → written.",[["I have seen this film twice.","Bu filmi iki kez izledim.",""],["She has visited Italy once.","O İtalya'ya bir kez gitti.",""]]],
+["Deneyim: ever / never","Zamanı belli olmayan, hayat boyu deneyimler. Soruda <b>ever</b> (hiç), olumsuzda <b>never</b> (hiç).",[["Have you ever been to London?","Hiç Londra'ya gittin mi?",""],["No, I haven't. I have never been abroad.","Hayır. Hiç yurt dışına çıkmadım.",""]]],
+["Geçmiş zamanla farkı","Zaman belliyse geçmiş zaman: I went to Istanbul last year. Zaman belli değilse present perfect: I have been to Istanbul.",[["I went to Istanbul last year.","Geçen yıl İstanbul'a gittim.","ay went tu is<b>tan</b>bul last yiır"],["I have been to Istanbul.","İstanbul'a gittim (bulundum).","ay hev biin tu is<b>tan</b>bul"]]]]},
+{t:'just / already / yet',lv:'A2',tip:'Present perfect ile: just (az önce), already (çoktan, zaten), yet (henüz; olumsuz ve soruda, cümle sonunda).',
+w:[['just','cast','az önce'],['already','ool<b>re</b>di','çoktan, zaten'],['yet','yet','henüz, daha'],['finished','<b>fi</b>nişt','bitirdi'],['arrived','ı<b>rayvd</b>','vardı'],['sent','sent','gönderdi'],['started','<b>star</b>tid','başladı'],['heard','hörd','duydu']],
+s:[['I have just finished my homework.','ay hev cast <b>fi</b>nişt may <b>houm</b>wörk','Ödevimi az önce bitirdim.'],['The bus has just arrived.','dı bas hez cast ı<b>rayvd</b>','Otobüs az önce geldi.'],['I have already sent the email.','ay hev ool<b>re</b>di sent dı <b>ii</b>meyl','E-postayı çoktan gönderdim.'],["She hasn't called me yet.",'şii <b>he</b>zınt koold mi yet','Henüz beni aramadı.'],['Have you finished the drawing yet?','hev yuu <b>fi</b>nişt dı <b>droo</b>ing yet','Çizimi bitirdin mi?'],["The film has already started.",'dı film hez ool<b>re</b>di <b>star</b>tid','Film çoktan başladı.']],
+d:[["just","Az önce olan şeyler. have / has ile fiil arasına gelir.",[["I have just finished my homework.","Ödevimi az önce bitirdim.",""],["The bus has just arrived.","Otobüs az önce geldi.",""]]],
+["already","Beklenenden önce olmuş: çoktan, zaten.",[["I have already sent the email.","E-postayı çoktan gönderdim.",""]]],
+["yet","Olumsuz ve soru cümlelerinde, <b>sonda</b>: henüz, daha.",[["She hasn't called me yet.","Henüz beni aramadı.",""],["Have you finished the drawing yet?","Çizimi bitirdin mi?",""]]]]},
+{t:'must / have to',lv:'A2',tip:'must ve have to = zorunda olmak. mustn\'t = yasak. don\'t have to = gerek yok. He / she ile has to.',
+w:[['must','mast','-meli, zorunda'],["mustn't",'<b>ma</b>sınt','-memeli (yasak)'],['have to','hev tu','zorunda olmak'],['has to','hez tu','zorunda (he/she/it)'],["don't have to",'dount hev tu','gerek yok'],['wear','wer','giymek, takmak'],['seat belt','siit belt','emniyet kemeri'],['smoke','smouk','sigara içmek'],['rule','ruul','kural'],['uniform','<b>yuu</b>niform','üniforma']],
+s:[['You must wear a seat belt.','yuu mast wer ı siit belt','Emniyet kemeri takmalısın.'],["You mustn't smoke here.",'yuu <b>ma</b>sınt smouk hiır','Burada sigara içmemelisin.'],['I have to get up at six.','ay hev tu get ap et siks','Altıda kalkmak zorundayım.'],['She has to wear a uniform at work.','şii hez tu wer ı <b>yuu</b>niform et wörk','İşte üniforma giymek zorunda.'],["You don't have to come. It's optional.",'yuu dount hev tu kam. its <b>op</b>şınıl','Gelmek zorunda değilsin. İsteğe bağlı.'],['Do you have to work on Saturdays?','duu yuu hev tu wörk on <b>se</b>tırdeyz','Cumartesileri çalışmak zorunda mısın?']],
+d:[["Zorunluluk","<b>must</b> ve <b>have to</b>: zorunda olmak. must kişisel ya da kurallar için, have to dışarıdan gelen zorunluluklar için daha çok kullanılır.",[["You must wear a seat belt.","Emniyet kemeri takmalısın.",""],["I have to get up at six.","Altıda kalkmak zorundayım.",""]]],
+["Dikkat: mustn't ≠ don't have to","<b>mustn't</b> = yasak, yapmamalısın. <b>don't have to</b> = gerek yok, istersen yaparsın.",[["You mustn't smoke here.","Burada sigara içmemelisin.",""],["You don't have to come. It's optional.","Gelmek zorunda değilsin. İsteğe bağlı.",""]]],
+["has to","he, she, it ile <b>has to</b>. Soru: Do you have to…? Does she have to…?",[["She has to wear a uniform at work.","İşte üniforma giymek zorunda.",""],["Do you have to work on Saturdays?","Cumartesileri çalışmak zorunda mısın?",""]]]]},
+{t:'should',lv:'A2',tip:'Tavsiye vermek için: should + fiil (-meli, -malı). Olumsuz: shouldn\'t. Fikir sormak: Should I…?',
+w:[['should','şud','-meli (tavsiye)'],["shouldn't",'<b>şu</b>dınt','-memeli'],['Should I…?','şud ay','…meli miyim?'],['advice','ıd<b>vays</b>','tavsiye'],['see a doctor','sii ı <b>dak</b>tır','doktora görünmek'],['rest','rest','dinlenmek'],['practice','<b>prek</b>tis','pratik yapmak'],['healthy','<b>hel</b>thi','sağlıklı']],
+s:[['You should see a doctor.','yuu şud sii ı <b>dak</b>tır','Doktora görünmelisin.'],["You shouldn't eat so much sugar.",'yuu <b>şu</b>dınt iit sou maç <b>şu</b>gır','Bu kadar çok şeker yememelisin.'],['You should practice English every day.','yuu şud <b>prek</b>tis <b>ing</b>liş <b>ev</b>ri dey','Her gün İngilizce pratik yapmalısın.'],['We should leave now.','wii şud liiv nau','Şimdi çıkmalıyız.'],['What should I do?','wat şud ay duu','Ne yapmalıyım?'],['Should I call him?','şud ay kool him','Onu aramalı mıyım?']],
+d:[["Tavsiye","Birine öneri, tavsiye verirken <b>should + fiil</b>. must'tan daha yumuşaktır.",[["You should see a doctor.","Doktora görünmelisin.",""],["You should practice English every day.","Her gün İngilizce pratik yapmalısın.",""]]],
+["Olumsuz ve soru","<b>shouldn't</b> = yapmamalısın. Fikir sorarken: Should I…? What should I do?",[["You shouldn't eat so much sugar.","Bu kadar çok şeker yememelisin.",""],["What should I do?","Ne yapmalıyım?",""]]]]},
+{t:'would like / could',lv:'A2',tip:'Kibar istek: I would like (I\'d like) a coffee. Kibar rica: Could you…? Teklif: Would you like…?',
+w:[["I'd like",'ayd layk','… isterim (kibar)'],['Would you like…?','wud yuu layk','… ister misin?'],['Could you…?','kud yuu','… -ebilir misiniz? (kibar)'],['Could I…?','kud ay','… -ebilir miyim?'],['the bill','dı bil','hesap'],['a table for two','ı <b>tey</b>bıl for tuu','iki kişilik masa'],['repeat','ri<b>piit</b>','tekrar etmek'],['borrow','<b>bo</b>rou','ödünç almak']],
+s:[["I'd like a cup of tea, please.",'ayd layk ı kap ov tii, pliiz','Bir fincan çay alabilir miyim lütfen?'],['Would you like some coffee?','wud yuu layk sam <b>ko</b>fi','Biraz kahve ister misin?'],["Yes, please. / No, thank you.",'yes, pliiz. nou, thenk yuu','Evet, lütfen. / Hayır, teşekkürler.'],['Could you repeat that, please?','kud yuu ri<b>piit</b> det, pliiz','Tekrar eder misiniz lütfen?'],['Could I borrow your pen?','kud ay <b>bo</b>rou yor pen','Kalemini ödünç alabilir miyim?'],["We'd like a table for two.",'wiid layk ı <b>tey</b>bıl for tuu','İki kişilik bir masa istiyoruz.'],['Could we have the bill, please?','kud wii hev dı bil, pliiz','Hesabı alabilir miyiz lütfen?']],
+d:[["would like","<b>want</b>'ın kibar hâli. Restoranda, dükkanda kullanılır: I'd like…",[["I'd like a cup of tea, please.","Bir fincan çay alabilir miyim lütfen?",""],["We'd like a table for two.","İki kişilik bir masa istiyoruz.",""]]],
+["Teklif","<b>Would you like…?</b> ile bir şey ikram edilir.",[["Would you like some coffee?","Biraz kahve ister misin?",""],["Yes, please. / No, thank you.","Evet, lütfen. / Hayır, teşekkürler.",""]]],
+["could ile rica","<b>Could you…?</b> can'den daha kibardır.",[["Could you repeat that, please?","Tekrar eder misiniz lütfen?",""],["Could I borrow your pen?","Kalemini ödünç alabilir miyim?",""]]]]},
+{t:'Zarflar',lv:'A2',tip:'Bir işin nasıl yapıldığını anlatır. Çoğu sıfata -ly eklenir: slow → slowly. Düzensiz: good → well, fast → fast, hard → hard.',
+w:[['slowly','<b>slou</b>li','yavaşça'],['quickly','<b>kuik</b>li','hızlıca'],['carefully','<b>ker</b>fıli','dikkatlice'],['easily','<b>ii</b>zıli','kolayca'],['quietly','<b>kuay</b>ıtli','sessizce'],['happily','<b>he</b>pili','mutlulukla'],['well','wel','iyi (zarf)'],['fast','fast','hızlı'],['hard','hard','sıkı, çok'],['badly','<b>bed</b>li','kötü bir şekilde']],
+s:[['Please speak slowly.','pliiz spiik <b>slou</b>li','Lütfen yavaş konuşun.'],['He drives carefully.','hii drayvz <b>ker</b>fıli','Dikkatli araba sürer.'],['She speaks English very well.','şii spiiks <b>ing</b>liş <b>ve</b>ri wel','Çok iyi İngilizce konuşuyor.'],['I work hard every day.','ay wörk hard <b>ev</b>ri dey','Her gün sıkı çalışırım.'],['He runs fast.','hii ranz fast','Hızlı koşar.'],['The children played quietly.','dı <b>çil</b>drın pleyd <b>kuay</b>ıtli','Çocuklar sessizce oynadı.']],
+d:[["Sıfat mı, zarf mı?","Sıfat ismi anlatır (a slow car), zarf fiili anlatır (he drives slowly). Zarf genelde fiilden ve nesneden sonra gelir.",[["Please speak slowly.","Lütfen yavaş konuşun.",""],["He drives carefully.","Dikkatli araba sürer.",""]]],
+["Düzensizler","good → <b>well</b>, fast → <b>fast</b>, hard → <b>hard</b>. “I speak English good” yanlış, doğrusu <b>well</b>.",[["She speaks English very well.","Çok iyi İngilizce konuşuyor.",""],["I work hard every day.","Her gün sıkı çalışırım.",""]]]]},
+{t:'too / enough',lv:'A2',tip:'too + sıfat = fazla, gereğinden çok (too hot). sıfat + enough = yeterince (old enough). enough + isim = yeterli (enough money).',
+w:[['too','tuu','fazla, aşırı'],['enough','i<b>naf</b>','yeterince, yeterli'],['too hot','tuu hot','fazla sıcak'],['too expensive','tuu ik<b>spen</b>siv','fazla pahalı'],['big enough','big i<b>naf</b>','yeterince büyük'],['enough money','i<b>naf</b> <b>ma</b>ni','yeterli para'],['enough time','i<b>naf</b> taym','yeterli zaman'],['too much','tuu maç','fazla (sayılamayan)'],['too many','tuu <b>me</b>ni','fazla (sayılabilen)']],
+s:[['This tea is too hot.','dis tii iz tuu hot','Bu çay fazla sıcak.'],['The jacket is too expensive for me.','dı <b>ce</b>kit iz tuu ik<b>spen</b>siv for mi','Ceket benim için fazla pahalı.'],["He isn't old enough to drive.",'hii <b>i</b>zınt ould i<b>naf</b> tu drayv','Araba sürecek kadar büyük değil.'],["I don't have enough money.",'ay dount hev i<b>naf</b> <b>ma</b>ni','Yeterli param yok.'],['There are too many people here.','der ar tuu <b>me</b>ni <b>pii</b>pıl hiır','Burada çok fazla insan var.'],['Is the room big enough?','iz dı ruum big i<b>naf</b>','Oda yeterince büyük mü?']],
+d:[["too","Sıfattan <b>önce</b>, olumsuz anlamda: gereğinden fazla.",[["This tea is too hot.","Bu çay fazla sıcak.",""],["There are too many people here.","Burada çok fazla insan var.",""]]],
+["enough","Sıfattan <b>sonra</b> (big enough), isimden <b>önce</b> (enough money).",[["Is the room big enough?","Oda yeterince büyük mü?",""],["I don't have enough money.","Yeterli param yok.",""]]]]},
+{t:'a few / a little',lv:'A2',tip:'a few + sayılabilen çoğul (a few friends). a little + sayılamayan (a little sugar). İkisi de "biraz, birkaç" demek.',
+w:[['a few','ı fyuu','birkaç'],['a little','ı <b>li</b>tıl','biraz'],['few','fyuu','çok az (sayılabilen)'],['little','<b>li</b>tıl','çok az (sayılamayan)'],['a bit','ı bit','biraz (konuşma)'],['sugar','<b>şu</b>gır','şeker'],['salt','soolt','tuz'],['minute','<b>mi</b>nit','dakika'],['friend','frend','arkadaş']],
+s:[['I have a few friends in Istanbul.','ay hev ı fyuu frendz in is<b>tan</b>bul','İstanbul\'da birkaç arkadaşım var.'],['Can I have a little sugar?','ken ay hev ı <b>li</b>tıl <b>şu</b>gır','Biraz şeker alabilir miyim?'],['Wait a few minutes, please.','weyt ı fyuu <b>mi</b>nits, pliiz','Birkaç dakika bekleyin lütfen.'],['I speak a little English.','ay spiik ı <b>li</b>tıl <b>ing</b>liş','Biraz İngilizce konuşurum.'],['Add a little salt.','ed ı <b>li</b>tıl soolt','Biraz tuz ekle.'],["I'm a bit tired.",'aym ı bit <b>tay</b>ırd','Biraz yorgunum.']],
+d:[["a few / a little","Sayılabilen çoğul → <b>a few</b>. Sayılamayan → <b>a little</b>.",[["I have a few friends in Istanbul.","İstanbul'da birkaç arkadaşım var.",""],["Can I have a little sugar?","Biraz şeker alabilir miyim?",""]]],
+["a olmadan","<b>few / little</b> (a olmadan) “çok az, yetersiz” demektir, olumsuz bir anlam katar: I have little time = Neredeyse hiç vaktim yok.",[["I speak a little English.","Biraz İngilizce konuşurum.",""]]]]},
+{t:'Birinci koşul',lv:'A2',tip:'Gerçek ve olası durumlar: If + geniş zaman, will + fiil. If it rains, I will stay at home. If\'li kısımda will kullanılmaz.',
+w:[['if','if','eğer'],['unless','ın<b>les</b>','-medikçe'],['stay','stey','kalmak'],['miss the bus','mis dı bas','otobüsü kaçırmak'],['pass the exam','pas di ig<b>zem</b>','sınavı geçmek'],['be late','bii leyt','geç kalmak'],['get tired','get <b>tay</b>ırd','yorulmak'],['call you','kool yuu','seni aramak']],
+s:[['If it rains, I will stay at home.','if it reynz, ay wil stey et houm','Yağmur yağarsa evde kalacağım.'],['If you study, you will pass the exam.','if yuu <b>sta</b>di, yuu wil pas di ig<b>zem</b>','Çalışırsan sınavı geçersin.'],["If we don't hurry, we will miss the bus.",'if wii dount <b>ha</b>ri, wii wil mis dı bas','Acele etmezsek otobüsü kaçıracağız.'],["I'll call you if I have time.",'ayl kool yuu if ay hev taym','Vaktim olursa seni ararım.'],['What will you do if you lose your job?','wat wil yuu duu if yuu luuz yor cob','İşini kaybedersen ne yapacaksın?']],
+d:[["Yapısı","<b>If + geniş zaman, will + fiil</b>. Türkçedeki -rsa / -rse ... -ecek. If'li kısımda <b>will kullanılmaz</b>: If it rains (If it will rain değil).",[["If it rains, I will stay at home.","Yağmur yağarsa evde kalacağım.",""],["If you study, you will pass the exam.","Çalışırsan sınavı geçersin.",""]]],
+["Sıra değişebilir","if'li kısım sonda da olabilir, o zaman virgül konmaz.",[["I'll call you if I have time.","Vaktim olursa seni ararım.",""]]]]},
+{t:'who / which / that',lv:'A2',tip:'İnsanlar için who, şeyler ve hayvanlar için which kullanılır. that ikisi için de olur: the man who lives here, the car which is red.',
+w:[['who','huu','ki o (insan)'],['which','wiç','ki o (şey)'],['that','det','ki o (ikisi de)'],['where','wer','… olduğu yer'],['the man who…','dı men huu','… olan adam'],['the book which…','dı buk wiç','… olan kitap'],['the town where…','dı taun wer','… olduğu kasaba']],
+s:[['The man who lives next door is a doctor.','dı men huu livz nekst dor iz ı <b>dak</b>tır','Yan dairede oturan adam doktor.'],['This is the book which I told you about.','dis iz dı buk wiç ay tould yuu ı<b>baut</b>','Bu sana bahsettiğim kitap.'],['I have a friend who speaks four languages.','ay hev ı frend huu spiiks for <b>leng</b>gwiciz','Dört dil konuşan bir arkadaşım var.'],['The phone that I bought is very fast.','dı foun det ay boot iz <b>ve</b>ri fast','Aldığım telefon çok hızlı.'],['This is the town where I was born.','dis iz dı taun wer ay woz born','Burası doğduğum kasaba.']],
+d:[["İnsanlar: who","İnsanları tanımlarken <b>who</b>. Türkçede -an, -en, -dığı (oturan adam).",[["The man who lives next door is a doctor.","Yan dairede oturan adam doktor.",""],["I have a friend who speaks four languages.","Dört dil konuşan bir arkadaşım var.",""]]],
+["Şeyler: which / that","Şeyler ve hayvanlar için <b>which</b> ya da <b>that</b>. Yer için <b>where</b>.",[["The phone that I bought is very fast.","Aldığım telefon çok hızlı.",""],["This is the town where I was born.","Burası doğduğum kasaba.",""]]]]},
+{t:'Fiil + to / -ing',lv:'A2',tip:'want, need, decide, hope, plan, would like\'tan sonra to + fiil. enjoy, finish, stop, mind\'dan sonra fiil-ing.',
+w:[['want to','wont tu','-mek istemek'],['need to','niid tu','-mesi gerekmek'],['decide to','di<b>sayd</b> tu','-meye karar vermek'],['hope to','houp tu','-meyi ummak'],['plan to','plen tu','-meyi planlamak'],['learn to','lörn tu','-meyi öğrenmek'],['enjoy -ing','in<b>coy</b>','-mekten keyif almak'],['finish -ing','<b>fi</b>niş','-meyi bitirmek'],['stop -ing','stop','-meyi bırakmak'],['keep -ing','kiip','-meye devam etmek']],
+s:[['I want to learn English.','ay wont tu lörn <b>ing</b>liş','İngilizce öğrenmek istiyorum.'],['She decided to change her job.','şii di<b>say</b>did tu çeync hör cob','İşini değiştirmeye karar verdi.'],['We need to talk.','wii niid tu took','Konuşmamız gerek.'],['I hope to see you soon.','ay houp tu sii yuu suun','Seni yakında görmeyi umuyorum.'],['He finished drawing the part.','hii <b>fi</b>nişt <b>droo</b>ing dı part','Parçayı çizmeyi bitirdi.'],['My father stopped smoking.','may <b>faa</b>dır stopt <b>smou</b>king','Babam sigarayı bıraktı.'],['I enjoy learning new words.','ay in<b>coy</b> <b>lör</b>ning nyuu wördz','Yeni kelimeler öğrenmekten keyif alırım.']],
+d:[["to + fiil","Gelecekle, istekle ve kararla ilgili fiillerden sonra: want, need, decide, hope, plan, learn, would like.",[["I want to learn English.","İngilizce öğrenmek istiyorum.",""],["She decided to change her job.","İşini değiştirmeye karar verdi.",""]]],
+["fiil-ing","Zevk, bitirme ve bırakma fiillerinden sonra: enjoy, like, love, hate, finish, stop, keep, don't mind.",[["He finished drawing the part.","Parçayı çizmeyi bitirdi.",""],["My father stopped smoking.","Babam sigarayı bıraktı.",""]]]]},
+];
+T.push(...MORE);
+T.push({t:'Genel tekrar',tip:'Tekrar günü: tüm konulardan karışık sorular. Zorlandığın konuya üstteki düğmelerden geri dönebilirsin.',w:T.flatMap(x=>x.w),s:T.flatMap(x=>x.s)});
+
+const D={
+"Soru kelimeleri":[
+["Soru kelimeleri ne işe yarar?","“Evet” ya da “hayır” ile cevaplanamayan sorular sorarız. Soru kelimesi her zaman cümlenin <b>başına</b> gelir: <b>soru kelimesi + am / is / are + kişi</b>.",[["Where is your house?","Evin nerede?"],["What is your name?","Adın ne?"]]],
+["Kim, ne, nerede, ne zaman, neden","<b>who</b> kişiyi, <b>what</b> şeyi, <b>where</b> yeri, <b>when</b> zamanı, <b>why</b> sebebi sorar. “Why” sorusuna <b>because</b> (çünkü) ile cevap verilir.",[["Who is that?","Şu kim?"],["When is your birthday?","Doğum günün ne zaman?"],["Why are you tired? Because I work a lot.","Neden yorgunsun? Çünkü çok çalışıyorum."]]],
+["How ile kurulan sorular","<b>how</b> tek başına “nasıl” demektir. Arkasına kelime gelince anlamı değişir: <b>how old</b> yaş, <b>how many</b> sayılabilen şeylerin sayısı, <b>how much</b> sayılamayanlar ve fiyat, <b>how often</b> sıklık sorar.",[["How are things at work?","İşler nasıl?"],["How old is your father?","Baban kaç yaşında?"],["How many people are there?","Kaç kişi var?"],["How much is it?","Bu ne kadar?"]]],
+["Saat sorarken","Belirli bir saati sorarken <b>what time</b>, genel olarak zamanı sorarken <b>when</b> kullanılır.",[["What time is it?","Saat kaç?"],["What time is the meeting?","Toplantı saat kaçta?"]]]],
+"Zamirler":[
+["Özne zamirleri","Cümlede işi yapan ya da hakkında konuşulan kişidir. <b>I</b> her zaman büyük harfle yazılır. <b>you</b> hem “sen” hem “siz” demektir. Türkçede tek bir “o” vardır, İngilizcede üç tane: erkek için <b>he</b>, kadın için <b>she</b>, cansız ya da hayvan için <b>it</b>.",[["I am a designer.","Ben tasarımcıyım."],["She is an engineer.","O bir mühendis."],["It is a book.","Bu bir kitap."]]],
+["Sahiplik sıfatları","Türkçedeki -im, -in, -i eklerinin karşılığıdır. Her zaman bir <b>isimden önce</b> gelir: my room (odam), our house (evimiz).",[["This is my room.","Bu benim odam."],["We love our house.","Evimizi seviyoruz."],["Their car is red.","Onların arabası kırmızı."]]],
+["his mi, her mi?","Sahibine bakılır, eşyaya değil. Ayşe'nin babası → <b>her</b> father. Ali'nin annesi → <b>his</b> mother.",[["Ali is my friend. His mother is a doctor.","Ali benim arkadaşım. Annesi doktor."],["Ayşe is here. Her father is at work.","Ayşe burada. Babası işte."]]],
+["Aynı okunan üç kelime","<b>their</b> (onların), <b>there</b> (orada, there is = var) ve <b>they're</b> (they are) üçü de “der” diye okunur. Yazarken karıştırma.",[["Their house is big.","Onların evi büyük."],["There is a garden.","Bir bahçe var."]]]],
+"am / is / are":[
+["Ne işe yarar?","Türkçedeki <b>-im, -sin, -dir</b> eklerinin karşılığıdır. Cümlede başka fiil yoksa am / is / are gerekir. “Ben tasarımcıyım” cümlesinde fiil yok, o yüzden: I <b>am</b> a designer.",[["I am a designer.","Ben tasarımcıyım."],["You are my friend.","Sen benim arkadaşımsın."]]],
+["Hangisi ne zaman?","<b>I</b> → am. <b>he, she, it</b> ve tekil isimler → is. <b>you, we, they</b> ve çoğul isimler → are. Konuşurken kısaltılır: I'm, you're, he's, she's, it's, we're, they're.",[["He is nineteen years old.","O on dokuz yaşında."],["We are from Turkey.","Biz Türkiye'deniz."],["The children are in the garden.","Çocuklar bahçede."]]],
+["Olumsuz","am / is / are'dan sonra <b>not</b> gelir. Kısaltmaları: isn't, aren't. “I am not” kısaltılınca <b>I'm not</b> olur.",[["She isn't a doctor.","O doktor değil."],["I'm not tired.","Yorgun değilim."],["They aren't at home.","Onlar evde değil."]]],
+["Soru","am / is / are <b>başa</b> geçer. Kısa cevapta tekrar kullanılır: Yes, I am. / No, I'm not.",[["Are you Turkish? Yes, I am.","Türk müsün? Evet."],["Is it cold? No, it isn't.","Hava soğuk mu? Hayır."]]]],
+"a / an / the":[
+["a / an = bir","Sadece <b>tekil ve sayılabilen</b> isimlerle kullanılır. Çoğulla kullanılmaz: “a books” yanlış, “books” doğru.",[["I have a book.","Bir kitabım var."],["There is a chair in the room.","Odada bir sandalye var."]]],
+["a mı, an mı?","Yazılışa değil, <b>ilk sese</b> bakılır. Sesli bir sesle başlıyorsa <b>an</b>, sessizle başlıyorsa <b>a</b>. Hour'da h okunmadığı için an hour; university “yu” sesiyle başladığı için a university.",[["an apple, an engineer, an hour","bir elma, bir mühendis, bir saat"],["a doctor, a university, a European car","bir doktor, bir üniversite, bir Avrupa arabası"]]],
+["Meslek söylerken","Türkçede “O mühendis” deriz, ama İngilizcede meslekten önce <b>a / an</b> unutulmaz.",[["She is an engineer.","O bir mühendis."],["He is a doctor.","O bir doktor."]]],
+["the = belirli olan","Konuştuğumuz kişinin hangi şeyden bahsettiğimizi bildiği durumlarda <b>the</b> kullanılır. Türkçede çoğu zaman -ı eki ile karşılanır.",[["Give me the book.","Bana kitabı ver."],["The children are in the garden.","Çocuklar bahçede."]]]],
+"Çoğullar":[
+["Çoğu isim -s alır","Türkçedeki -ler, -lar ekinin karşılığıdır.",[["apple → apples","elma → elmalar"],["car → cars","araba → arabalar"]]],
+["-es ve -ies alanlar","Sonu <b>s, x, ch, sh</b> ile bitenler -es alır. Sessiz harf + <b>y</b> ile bitenlerde y düşer, <b>-ies</b> gelir.",[["box → boxes","kutu → kutular"],["city → cities","şehir → şehirler"]]],
+["Düzensiz çoğullar","Bunlar kurala uymaz, ezberlemek gerekir: man → men, woman → women, child → children, foot → feet, tooth → teeth, mouse → mice, person → people, fish → fish.",[["The women are here.","Kadınlar burada."],["My teeth are white.","Dişlerim beyaz."]]],
+["Sayıdan sonra çoğul","Türkçede “iki elma” deriz, ama İngilizcede sayıdan sonra isim <b>çoğul</b> olur.",[["two apples","iki elma"],["three children","üç çocuk"]]]],
+"There is / are":[
+["Ne demek?","Bir yerde bir şeyin <b>var</b> olduğunu söyler. Tekil ve sayılamayan isimlerle <b>there is</b>, çoğul isimlerle <b>there are</b>.",[["There is a bed in my room.","Odamda bir yatak var."],["There are two windows.","İki pencere var."],["There is water in the glass.","Bardakta su var."]]],
+["Olumsuz: yok","is / are'dan sonra not gelir: there isn't, there aren't.",[["There isn't a desk in my room.","Odamda masa yok."],["There aren't many people in the classroom.","Sınıfta çok insan yok."]]],
+["Soru: var mı?","is / are <b>başa</b> geçer: Is there…? Are there…?",[["Is there a pencil case on Muhammed's desk?","Muhammed'in sırasında kalemlik var mı?"],["Are there cars parked outside?","Dışarıda park etmiş arabalar var mı?"]]],
+["have ile farkı","Türkçede ikisine de “var” deriz. Bir yerde bir şey varsa <b>there is / are</b>, birinin bir şeyi varsa <b>have</b>.",[["There is a car outside.","Dışarıda bir araba var."],["I have a car.","Benim bir arabam var."]]]],
+"Ülkeler":[
+["Ülke ve milliyet farklıdır","Nereli olduğunu söylerken <b>I am from + ülke</b>, milliyetini söylerken <b>I am + milliyet</b> kullanılır. “I am Turkey” yanlış, “Ben Türkiye'yim” demek olur.",[["I am from Turkey.","Türkiye'denim."],["I am Turkish.","Ben Türk'üm."]]],
+["Büyük harf","Ülke, milliyet ve dil adları her zaman <b>büyük harfle</b> başlar.",[["She is German.","O Alman."],["He is an Italian engineer.","O İtalyan bir mühendis."]]],
+["Dil adı","Dilin adı çoğunlukla milliyetle aynıdır: Turkish hem “Türk” hem “Türkçe” demektir.",[["I speak Turkish.","Türkçe konuşuyorum."],["English is easy.","İngilizce kolay."]]]],
+"Selamlaşma":[
+["Selam vermek","Günün saatine göre selam verilir: sabah <b>good morning</b>, öğleden sonra <b>good afternoon</b>, akşam <b>good evening</b>. Her saatte <b>hello</b> ya da daha samimi <b>hi</b> denebilir.",[["Hello! Good morning.","Merhaba! Günaydın."],["Good evening, everyone.","Herkese iyi akşamlar."]]],
+["Hal hatır sormak","En çok kullanılanlar: <b>How are you?</b> (Nasılsın?), <b>How is it going?</b> (Nasıl gidiyor?), <b>How is everything?</b> (Her şey nasıl?). Arkadaşlar arasında: <b>What's up?</b> (Naber?), <b>What's new?</b> (Ne var ne yok?).",[["How are you?","Nasılsın?"],["What's up?","Naber?"]]],
+["Cevap vermek","<b>I'm fine</b> (iyiyim), <b>not bad</b> (fena değil), <b>so-so</b> (idare eder), <b>not much</b> (pek bir şey yok). Sonra karşı tarafa da sorulur: <b>Thank you. And you?</b>",[["I'm fine, thank you. And you?","İyiyim, teşekkürler. Sen?"],["Not bad.","Fena değil."]]],
+["Vedalaşmak ve tanışmak","Ayrılırken: <b>goodbye</b>, <b>see you</b>, <b>see you later</b>, <b>have a nice day</b>. <b>Good night</b> sadece akşam ayrılırken ya da yatarken söylenir. İlk kez tanışınca: <b>Nice to meet you</b>.",[["See you later!","Sonra görüşürüz!"],["Nice to meet you.","Tanıştığımıza memnun oldum."]]]],
+"Sıfatlar":[
+["Sıfat nedir?","Bir kişinin ya da şeyin nasıl olduğunu anlatır. İngilizcede sıfat <b>çoğul olmaz</b> ve isimden <b>önce</b> gelir: a kind man, kind people.",[["She is a kind teacher.","O nazik bir öğretmen."],["They are funny.","Onlar komik."]]],
+["am / is / are ile","Fiil yoksa sıfattan önce am / is / are gelir. “O mutlu” → She <b>is</b> happy.",[["I am tired.","Yorgunum."],["We are excited.","Heyecanlıyız."]]],
+["Zıt anlamlılar","Birlikte öğrenmek kolaylaştırır: <b>kind</b> ↔ <b>rude</b>, <b>honest</b> ↔ <b>dishonest</b>, <b>generous</b> ↔ <b>selfish</b>, <b>happy</b> ↔ <b>sad</b>, <b>calm</b> ↔ <b>excited</b>.",[["He isn't rude, he is kind.","O kaba değil, nazik."],["She is honest.","O dürüst."]]]],
+"This / that":[
+["Yakın ve uzak","Yakındaki şey için <b>this</b> (bu), uzaktaki şey için <b>that</b> (şu, o) kullanılır.",[["This is my bag.","Bu benim çantam."],["That is a vampire!","Şu bir vampir!"]]],
+["Çoğulları","<b>this</b> → <b>these</b> (bunlar), <b>that</b> → <b>those</b> (şunlar). Çoğulda <b>are</b> kullanılır.",[["These are my friends.","Bunlar benim arkadaşlarım."],["Those cars are expensive.","Şu arabalar pahalı."]]],
+["İsimden önce","İsimden önce gelince “bu kitap”, “şu araba” anlamı verir: this book, that car, these apples.",[["Is this your phone?","Bu senin telefonun mu?"],["Who is that man?","Şu adam kim?"]]]],
+"Have got":[
+["Ne demek?","Birinin bir şeye <b>sahip olduğunu</b> anlatır. Türkçede “…im var” deriz: I have got a car (Arabam var).",[["I have got a new phone.","Yeni bir telefonum var."],["She has got blue eyes.","Onun mavi gözleri var."]]],
+["have mı, has mı?","<b>I, you, we, they</b> → have got. <b>he, she, it</b> → has got. Konuşurken kısaltılır: I've got, she's got.",[["We have got a lot of homework.","Çok ödevimiz var."],["My friend has got a dog.","Arkadaşımın bir köpeği var."]]],
+["Olumsuz ve soru","Olumsuz: <b>haven't got / hasn't got</b>. Soruda have / has <b>başa</b> geçer: Have you got…? Has he got…?",[["I haven't got a car.","Arabam yok."],["Have you got a pen?","Kalemin var mı?"]]],
+["there is ile farkı","Türkçede ikisine de “var” deriz. Bir yerde bir şey varsa <b>there is / are</b>, birinin bir şeyi varsa <b>have / has got</b>. Cümleler bölümünde hocanın çeviri sayfasındaki 29 cümle var, ikisini karıştırmadan çevirmeyi dene.",[["There is a TV in the room.","Odada bir televizyon var."],["Ali has got a TV.","Ali'nin bir televizyonu var."]]]],
+"Kimin? ('s)":[
+["'s ile sahiplik","Türkçedeki -nın, -nin ekinin karşılığıdır. Sahibin adına <b>'s</b> eklenir: Mert's laptop (Mert'in dizüstü bilgisayarı).",[["This is Mert's laptop.","Bu Mert'in dizüstü bilgisayarı."],["Tuba's bag is red.","Tuba'nın çantası kırmızı."]]],
+["Düzensiz çoğullar","Sonu -s ile bitmeyen çoğullarda da 's gelir: <b>women's, children's, men's</b>. Sonu -s ile biten çoğullarda sadece kesme işareti gelir: the students' books.",[["children's books","çocukların kitapları"],["the students' books","öğrencilerin kitapları"]]],
+["of ile","Şeyler için <b>of</b> da kullanılabilir: the bag of Tuba = Tuba's bag. Ama insanlar için 's daha yaygındır.",[["the color of the car","arabanın rengi"]]],
+["Whose = kimin","Bir şeyin kime ait olduğunu sormak için <b>whose</b> kullanılır.",[["Whose jacket is this?","Bu kimin ceketi?"],["This is Göktuğ's jacket.","Bu Göktuğ'un ceketi."]]]],
+"Saat ve mevsimler":[
+["Mevsimler ve aylar","Mevsimler: <b>spring</b> (ilkbahar), <b>summer</b> (yaz), <b>autumn / fall</b> (sonbahar), <b>winter</b> (kış). Ay adları her zaman <b>büyük harfle</b> yazılır ve önlerine <b>in</b> gelir: in June.",[["My birthday is in June.","Doğum günüm haziranda."],["It is cold in winter.","Kışın hava soğuk."]]],
+["Saati sormak","<b>What time is it?</b> Tam saatlerde <b>o'clock</b> kullanılır: It's three o'clock.",[["What time is it?","Saat kaç?"],["It's three o'clock.","Saat üç."]]],
+["past ve to","Dakika geçiyorsa <b>past</b> (geçiyor), kala ise <b>to</b> (var) kullanılır. 15 dakika <b>quarter</b> (çeyrek), 30 dakika <b>half</b> (buçuk).",[["It's quarter past two.","İkiyi çeyrek geçiyor."],["It's half past six.","Saat altı buçuk."],["It's ten to five.","Beşe on var."]]]],
+"Genel tekrar":[
+["Bugün tekrar günü","Yeni konu yok. Bütün konulardan karışık kartlar, test ve cümleler var. Zorlandığın konuya yukarıdaki düğmelerden dönüp anlatımını tekrar okuyabilirsin.",[]],
+["En önemli 5 kural","1. Soru kelimesi başa gelir. 2. I → am, he / she / it → is, you / we / they → are. 3. a / an tekil isimle, ilk sese göre seçilir. 4. Sayıdan sonra isim çoğul olur. 5. Tekil → there is, çoğul → there are.",[["Where are you from? I am from Turkey.","Nerelisin? Türkiye'denim."],["There are three women in the classroom.","Sınıfta üç kadın var."]]]]
+};
+
+MORE.forEach(x=>D[x.t]=x.d);
+const OKX={"What is your name?":"wat iz yor neym","Why are you tired? Because I work a lot.":"way ar yuu <b>tay</b>ırd? bi<b>koz</b> ay wörk ı lot","How many people are there?":"hau <b>me</b>ni <b>pii</b>pıl ar der","It is a book.":"it iz ı buk","Ali is my friend. His mother is a doctor.":"Ali iz may frend. hiz <b>ma</b>dır iz ı <b>dak</b>tır","Ayşe is here. Her father is at work.":"Ayşe iz hiır. hör <b>faa</b>dır iz et wörk","Their house is big.":"der haus iz big","There is a garden.":"der iz ı <b>gar</b>dın","They aren't at home.":"dey arnt et houm","Are you Turkish? Yes, I am.":"ar yuu <b>tör</b>kiş? yes, ay em","Is it cold? No, it isn't.":"iz it kould? nou, it <b>i</b>zınt","I have a book.":"ay hev ı buk","an apple, an engineer, an hour":"ın <b>e</b>pıl, ın enci<b>niır</b>, ın <b>au</b>ır","a doctor, a university, a European car":"ı <b>dak</b>tır, ı yuni<b>vör</b>siti, ı yuro<b>pii</b>ın kar","car → cars":"kar → karz","The women are here.":"dı <b>wi</b>min ar hiır","two apples":"tuu <b>e</b>pılz","three children":"thrii <b>çil</b>drın","There is a bed in my room.":"der iz ı bed in may ruum","There are two windows.":"der ar tuu <b>win</b>douz","There isn't a desk in my room.":"der <b>i</b>zınt ı desk in may ruum","There is a car outside.":"der iz ı kar aut<b>sayd</b>","I have a car.":"ay hev ı kar","I am from Turkey.":"ay em from <b>tör</b>ki","I speak Turkish.":"ay spiik <b>tör</b>kiş","English is easy.":"<b>ing</b>liş iz <b>ii</b>zi","Hello! Good morning.":"he<b>lou</b>! gud <b>mor</b>ning","Good evening, everyone.":"gud <b>iiv</b>ning, <b>ev</b>riwan","She is a kind teacher.":"şii iz ı kaynd <b>tii</b>çır","They are funny.":"dey ar <b>fa</b>ni","I am tired.":"ay em <b>tay</b>ırd","We are excited.":"wii ar ik<b>say</b>tid","He isn't rude, he is kind.":"hii <b>i</b>zınt ruud, hii iz kaynd","She is honest.":"şii iz <b>o</b>nıst","She has got blue eyes.":"şii hez got bluu ayz","We have got a lot of homework.":"wii hev got ı lot ov <b>houm</b>wörk","I haven't got a car.":"ay <b>he</b>vınt got ı kar","There is a TV in the room.":"der iz ı tii<b>vii</b> in dı ruum","Ali has got a TV.":"Ali hez got ı tii<b>vii</b>","children's books":"<b>çil</b>drınz buks","the color of the car":"dı <b>ka</b>lır ov dı kar","Where are you from? I am from Turkey.":"wer ar yuu from? ay em from <b>tör</b>ki","There are three women in the classroom.":"der ar thrii <b>wi</b>min in dı <b>klas</b>ruum"};
+const OKS={};T.forEach(t=>{t.w.forEach(x=>OKS[x[0]]=x[1]);t.s.forEach(x=>OKS[x[0]]=x[1])});
+const okOf=e=>OKX[e]||OKS[e]||'';
+const LV=x=>x.lv||(x.t==='Genel tekrar'?'':'A1');
+const $=i=>document.getElementById(i),KEY='gunluk-ingilizce-v1';
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=ymd(new Date()),yest=ymd(new Date(Date.now()-864e5));
+let U='',UID=null,ROLE=null,lastAct=Date.now();
+let P={lessons:0,streak:0,last:''};
+const app=firebase.initializeApp(FB_CONFIG),auth=firebase.auth(),fs=firebase.firestore(),FV=firebase.firestore.FieldValue;
+const me=()=>UID?fs.collection('students').doc(UID):null;
+let REF=null;
+const save=()=>{if(me())me().set({lessons:P.lessons,streak:P.streak,last:P.last},{merge:true}).catch(()=>{})};
+const logAns=(ok,o)=>{if(!me())return;const k='stats.t'+S.topic+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[S.topic].t},o)).catch(()=>{})};
+const newer=(a,b)=>a.lessons>b.lessons||(a.lessons===b.lessons&&(a.last||'')>(b.last||''));
+const doneToday=()=>P.last===today;
+const lessonIdx=()=>Math.max(0,doneToday()?P.lessons-1:P.lessons)%T.length;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=h=>h.replace(/<[^>]+>/g,'');
+const q_=s=>s.replace(/"/g,'&quot;');
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[.?!,]/g,'').replace(/\s+/g,' ').trim();
+const prev=t=>T.slice(0,Math.min(t,T.length-1)).flatMap(x=>x.w);
+
+let S={};
+const fresh=t=>({topic:t,mode:prev(t).length&&!doneToday()?'r':'d',i:0,f:false,q:null,r:null,ci:0,cs:false,ans:'',cl:null,cw:[],cretry:0,cwhy:'',cqs:{}});
+S=fresh(lessonIdx());let resetArm=false;
+
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…','').replace(/→/g,','));u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+
+function mkQuiz(w,n){const pool=w.length>=4?w:T.flatMap(x=>x.w);
+ return shuf(w).slice(0,n).map((x,k)=>{const en=k%2==0,others=shuf(pool.filter(y=>y!==x)).slice(0,3);
+  const oe=shuf([x,...others]);return{p:en?x[0]:x[2],en,src:x,oe,opts:oe.map(y=>en?y[2]:y[0]),a:en?x[2]:x[0],pick:null}})}
+
+/* ---- Yanlışları tekrar + açıklama ---- */
+const RULES=[
+ [['am','is','are',"isn't","aren't","i'm","he's","she's","it's","we're","you're","they're"],'<b>am / is / are:</b> I → <b>am</b>; he, she, it ve tekil isimler → <b>is</b>; you, we, they ve çoğul isimler → <b>are</b>.'],
+ [['a','an'],'<b>a / an:</b> Tekil bir isimden önce a / an unutulmaz. Kelime sesli bir <i>sesle</i> başlıyorsa <b>an</b> (an apple, an hour), sessiz sesle başlıyorsa <b>a</b> (a book, a university).'],
+ [['he','she','it','his','her','its','him'],'<b>he / she / it:</b> erkek → he, his; kadın → she, her; cansız ya da hayvan → it, its. “his / her” sahibine göre seçilir.'],
+ [['i','you','we','they','my','your','our','their','me','us','them'],'<b>Zamirler:</b> I → my, you → your, we → our, they → their. Zamirden sonra isim geliyorsa sahiplik sıfatı kullanılır (my book).'],
+ [['have','has',"haven't","hasn't","i've","she's"],'<b>have / has:</b> I, you, we, they → <b>have</b>; he, she, it → <b>has</b>. Olumsuzu haven\'t / hasn\'t got.'],
+ [['got'],'<b>have got:</b> “Sahip olmak” anlamında have / has’ten sonra <b>got</b> gelir: I have got a car.'],
+ [['there','their',"they're"],'<b>there / their / they\'re:</b> there is = var, their = onların, they\'re = they are. Üçü de “der” okunur ama anlamları farklı.'],
+ [['this','that','these','those'],'<b>this / that:</b> yakın tekil → this, uzak tekil → that, yakın çoğul → these, uzak çoğul → those.'],
+ [['past','to',"o'clock",'quarter','half'],'<b>Saat:</b> dakika geçiyorsa <b>past</b>, kala ise <b>to</b>. 15 dakika = quarter, 30 dakika = half.'],
+ [['much','many'],'<b>much / many:</b> sayılabilen şeyler → many (many people), sayılamayanlar ve fiyat → much (much water).'],
+ [['who','what','where','when','why','how','which','whose'],'<b>Soru kelimeleri:</b> who kim, what ne, where nerede, when ne zaman, why neden, how nasıl, whose kimin.'],
+ [['in','on','at','under','behind','near'],'<b>Yer bildiren kelimeler:</b> in içinde, on üstünde, at -de/-da (bir noktada), under altında, behind arkasında, near yakınında.'],
+ [['the'],'<b>the:</b> Hangi şeyden bahsettiğimiz belliyse (in the fridge, the book) isimden önce <b>the</b> gelir.'],
+ [['some','any'],'<b>some / any:</b> olumlu cümlede some, olumsuz ve soru cümlesinde any: There isn\'t any water.']
+];
+const toks=s=>strip(String(s)).toLowerCase().replace(/[’]/g,"'").replace(/[.?!,()…→]/g,' ').split(/\s+/).filter(Boolean);
+function ruleHints(A,B){const a=toks(A),b=toks(B),d=[...a.filter(t=>!b.includes(t)),...b.filter(t=>!a.includes(t))];
+ return RULES.filter(([ws])=>d.some(t=>ws.includes(t))).map(r=>r[1])}
+function exampleFor(word){const w=toks(word).filter(t=>t.length>1);if(!w.length)return null;
+ for(const t of [T[S.topic],...T])for(const s of t.s){const st=toks(s[0]);if(w.every(x=>st.includes(x)))return s}return null}
+function why(q){const x=q.src,pe=q.oe.find(e=>(q.en?e[2]:e[0])===q.pick)||[];
+ let h=`<b>Neden yanlış?</b><br><b>${x[0]}</b> <span class="mut">(🗣 ${x[1]})</span> = <b>${x[2]}</b> demek.`;
+ if(pe[0])h+=`<br>Senin seçtiğin <b>${q.en?pe[2]:pe[0]}</b> ise ${q.en?`<b>${pe[0]}</b> kelimesinin Türkçesi.`:`“${pe[2]}” demek.`}`;
+ const r=ruleHints(x[0],pe[0]||'');if(r.length)h+='<br>'+r.join('<br>');
+ const ex=exampleFor(x[0]);if(ex)h+=`<br>Örnek: <b>${ex[0]}</b> <span class="mut">— ${ex[2]}</span>`;
+ else h+=`<br><span class="mut">İpucu: ${T[S.topic].tip}</span>`;
+ return h}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function diffExplain(ans,cor){const A=toks(ans),C=toks(cor);
+ const miss=C.slice(),extra=[];A.forEach(t=>{const k=miss.indexOf(t);if(k>=0)miss.splice(k,1);else extra.push(t)});
+ const out=[];
+ if(!miss.length&&!extra.length){out.push('Kelimelerin hepsi doğru ama <b>sıraları farklı</b>. İngilizcede sıra genelde: <b>kişi + fiil (am / is / are, have) + gerisi</b>. Soruda am / is / are ya da have / has başa geçer.')}
+ const typo=[];extra.slice().forEach(e=>{const k=miss.findIndex(m=>lev(e,m)<=2&&Math.max(e.length,m.length)>3);if(k>=0){typo.push([e,miss[k]]);miss.splice(k,1);extra.splice(extra.indexOf(e),1)}});
+ typo.forEach(([e,m])=>out.push(`<b>${esc(e)}</b> yazımı yanlış, doğrusu <b>${m}</b>.`));
+ if(miss.length)out.push('Eksik kalan: '+miss.map(m=>`<b>${m}</b>`).join(', '));
+ if(extra.length)out.push('Fazladan yazdığın: '+extra.map(m=>`<b>${esc(m)}</b>`).join(', '));
+ if(/'s\b/i.test(cor)&&!/'s\b/i.test(ans))out.push("<b>'s:</b> Sahiplik için isme 's eklenir: Ali's bag = Ali'nin çantası.");
+ ruleHints(ans,cor).forEach(r=>out.push(r));
+ return '<b>Neden yanlış?</b><br>'+out.join('<br>')+`<br>Doğrusu: <b>${cor}</b>`}
+function redoQuiz(Q){return{qs:Q.qs.filter(q=>q.pick!==q.a).map(q=>{const oe=shuf(q.oe);return Object.assign({},q,{oe,opts:oe.map(y=>q.en?y[2]:y[0]),pick:null,why:''})}),i:0,retry:(Q.retry||0)+1}}
+const curIdx=()=>S.cl?S.cl[S.ci]:S.ci,curS=()=>T[S.topic].s[curIdx()],nS=()=>S.cl?S.cl.length:T[S.topic].s.length;
+function checkS(){const x=curS();say(x[0]);S.cwhy='';if(!S.ans.trim())return;const ok=norm(S.ans)===norm(x[0]);
+ logAns(ok,{mode:S.cretry?'Cümle (tekrar)':'Cümle',prompt:x[2],correct:x[0],given:S.ans.trim()});
+ if(!ok){if(!S.cw.includes(curIdx()))S.cw.push(curIdx());if(S.cretry)S.cwhy=diffExplain(S.ans,x[0])}}
+
+/* ---- Cümlelerde şıklı soru ---- */
+const ALT={am:['is','are'],is:['are','am'],are:['is','am'],was:['were'],were:['was'],has:['have'],have:['has'],does:['do'],do:['does'],"doesn't":["don't"],"don't":["doesn't"],"isn't":["aren't"],"aren't":["isn't"],"wasn't":["weren't"],"weren't":["wasn't"],"haven't":["hasn't"],"hasn't":["haven't"],a:['an'],an:['a'],this:['these'],these:['this'],that:['those'],those:['that'],him:['he'],me:['my'],my:['me'],our:['us'],us:['our'],in:['on'],on:['in'],much:['many'],many:['much'],some:['any'],their:['there'],there:['their'],than:['then'],who:['which'],which:['who'],did:['does'],went:['goed'],bought:['buyed'],saw:['seed'],ate:['eated'],had:['haved'],made:['maked'],came:['comed'],took:['taked'],better:['more good'],worse:['badder'],best:['goodest'],to:['for'],can:['cans'],will:['wills'],should:['should to'],must:['must to'],"i'm":['I is'],"it's":["it are"],"he's":["he are"],"she's":["she are"],"we're":["we is"],"they're":["they is"],"i'll":["I'll to"],"won't":["willn't"],never:['ever'],just:['yet'],yet:['just'],already:['yet'],too:['enough'],enough:['too'],well:['good'],slowly:['slow'],carefully:['careful'],quickly:['quick'],where:['what'],when:['where'],what:['who'],how:['what'],whose:["who's"]};
+const DROP=['a','an','the','to','got','is','are','am','do','does','did','will','of','there'];
+function distract(c){const W=c.split(' '),core=w=>w.replace(/[.?!,]+$/,''),tail=w=>w.slice(core(w).length);
+ const cap=(o,n)=>o[0]&&o[0]!==o[0].toLowerCase()?n[0].toUpperCase()+n.slice(1):n;
+ const sub=[],rem=[],swp=[],seen=new Set([norm(c)]);
+ const put=(arr,ws)=>{const s=ws.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();const k=norm(s);if(s&&!seen.has(k)){seen.add(k);arr.push(s)}};
+ W.forEach((w,i)=>{const k=core(w).toLowerCase(),t=tail(w);
+  (ALT[k]||[]).forEach(r=>{const n=W.slice();n[i]=cap(core(w),r)+t;put(sub,n)});
+  const p=(W[i-1]||'').toLowerCase();
+  if(['he','she','it'].includes(p)&&/[a-z]{2,}s$/.test(k)&&!ALT[k]){const n=W.slice();n[i]=core(w).replace(/(ch|sh|ss|x|o)es$/,'$1').replace(/ies$/,'y').replace(/s$/,'')+t;put(sub,n)}
+  if(/[a-z]{3,}ing$/.test(k)){const n=W.slice();n[i]=core(w).replace(/ing$/,'')+t;put(sub,n)}
+  if(/[a-z]{3,}ed$/.test(k)&&!ALT[k]){const n=W.slice();n[i]=core(w).replace(/ed$/,'')+t;put(sub,n)}
+  if(/'s$/.test(k)&&!ALT[k]){const n=W.slice();n[i]=core(w).replace(/'s$/,'')+t;put(sub,n)}
+  if(DROP.includes(k)&&W.length>3){const n=W.slice();n[i]='';if(i===0&&n[1])n[1]=n[1][0].toUpperCase()+n[1].slice(1);if(t&&i>0)n[i-1]=n[i-1]+t;put(rem,n)}});
+ for(let i=1;i<W.length-1;i++){const n=W.slice(),a=core(n[i]),b=core(n[i+1]),tb=tail(n[i+1]);n[i]=b;n[i+1]=a+tb;put(swp,n)}
+ const out=[...shuf(sub),...shuf(rem),...shuf(swp)].slice(0,3);
+ if(out.length<3){shuf(T[S.topic].s.map(x=>x[0]).concat(T.flatMap(x=>x.s).map(x=>x[0]))).forEach(s=>{if(out.length<3&&!seen.has(norm(s))){seen.add(norm(s));out.push(s)}})}
+ return out}
+const isTyped=()=>S.ci%3===2;
+const ansCard=(en,ok,tr)=>`<div class="ansc"><div><span class="al">✍️ Yazılışı</span><b class="ae">${en}</b><button class="say sm" data-a="say" data-x="${q_(strip(en))}" aria-label="Dinle">🔊</button></div><div><span class="al">🗣 Okunuşu</span><span class="ao">${ok}</span></div><div><span class="al">🇹🇷 Türkçesi</span><span class="at">${tr}</span></div></div>`;
+function mcqView(){const x=curS(),nn=nS(),id=curIdx();
+ if(!S.cqs[id])S.cqs[id]={opts:shuf([x[0],...distract(x[0])]),pick:null,why:''};
+ const Q=S.cqs[id],ok=Q.pick===x[0];
+ return`<div class="cnt">${S.cretry?'↻ Yanlış cümleler · '+S.cretry+'. tur · ':''}Cümle ${S.ci+1} / ${nn} · Doğru İngilizcesini seç</div>
+  <div class="q">${x[2]}</div>
+  <div class="opts">${Q.opts.map(o=>`<button data-a="spick" data-o="${q_(o)}" class="${Q.pick?(o===x[0]?'g':o===Q.pick?'b':''):''}" ${Q.pick?'disabled':''}>${o}</button>`).join('')}</div>
+  ${Q.pick?`<div class="fb ${ok?'g':'b'}">${ok?'Doğru!':'Yanlış, doğrusu aşağıda.'}</div>${ansCard(x[0],x[1],x[2])}`:''}
+  ${Q.why?`<div class="why">${Q.why}</div>`:''}
+  <div class="row"><button class="say" data-a="say" data-x="${q_(x[0])}">🔊 Dinle</button>
+  <button data-a="cprev" ${S.ci?'':'disabled'}>← Önceki</button><button class="pri" data-a="cnext">${S.ci<nn-1?'Sonraki →':'Baştan'}</button>${S.ci===nn-1&&S.cw.length?`<button class="pri" data-a="credo">↻ Yanlışlarını tekrar dene (${S.cw.length})</button>`:''}</div>
+  ${S.ci===nn-1?'<p class="mut">Son cümle. Bitirdiysen aşağıdan bugünkü dersi tamamla.</p>':''}`}
+function spick(o){const x=curS(),id=curIdx(),Q=S.cqs[id];if(!Q||Q.pick)return;Q.pick=o;const ok=o===x[0];say(x[0]);
+ logAns(ok,{mode:S.cretry?'Cümle şık (tekrar)':'Cümle şık',prompt:x[2],correct:x[0],given:o});
+ if(!ok){if(!S.cw.includes(id))S.cw.push(id);if(S.cretry)Q.why=diffExplain(o,x[0])}}
+
+function header(){
+ $('streak').textContent=P.streak;$('lessons').textContent=P.lessons;$('donetoday').textContent=doneToday()?'Tamam ✓':'Bekliyor';
+ const li=lessonIdx(),cyc=P.lessons%T.length;
+ $('today').innerHTML=`${doneToday()?'Bugün tamamlandı':'Bugünün dersi'}: <b>${T[li].t}</b> · tekrar → ders → kartlar → test → cümleler`;
+ $('path').innerHTML=T.map((x,i)=>`<i class="${(doneToday()&&cyc===0)||i<cyc?'d':i===li?'n':''}" title="${x.t}"></i>`).join('');
+ $('topics').innerHTML=T.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===S.topic}">${LV(x)?`<small class="lvl lv-${LV(x)}">${LV(x)}</small>`:''}${i+1}. ${i===li?'★ ':''}${x.t}</button>`).join('');
+ $('tab-r').hidden=!prev(S.topic).length;
+ document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.mode));
+ $('tip').innerHTML='<b>Hatırlatma:</b> '+T[S.topic].tip;
+ $('finish').textContent=doneToday()?'Bugünkü ders tamamlandı ✓ Yarın yeni konu':'Bugünkü dersi tamamla ✓';$('finish').disabled=doneToday();sideList();
+}
+
+function quizView(Q,label,end){const q=Q.qs[Q.i];
+ if(!q){const sc=Q.qs.filter(x=>x.pick===x.a).length;return`<div class="cnt">${label} bitti</div><div class="big">${sc} / ${Q.qs.length}</div>
+  <p>${sc===Q.qs.length?'Mükemmel, hepsi doğru!':sc>=Q.qs.length*.6?'Güzel iş! Yanlışlarına bir kez daha bak.':'Biraz daha tekrar iyi olur, testi yeniden dene.'}</p>${Q.qs.some(x=>x.pick!==x.a)?`<div class="row" style="margin-top:0"><button class="pri" data-a="redo">↻ Yanlışlarını tekrar yap (${Q.qs.filter(x=>x.pick!==x.a).length})</button></div>`:''}${end}`}
+ return`<div class="cnt">${Q.retry?'↻ Yanlışlar · '+Q.retry+'. tur · ':''}${label} · soru ${Q.i+1} / ${Q.qs.length} · ${q.en?'Türkçesi hangisi?':'İngilizcesi hangisi?'}</div>
+  <div class="q">${q.p}${q.en?` <button class="say" data-a="say" data-x="${q_(strip(q.p))}" aria-label="Dinle">🔊</button>`:''}</div>
+  <div class="opts">${q.opts.map(o=>`<button data-a="pick" data-o="${q_(o)}" class="${q.pick?(o===q.a?'g':o===q.pick?'b':''):''}" ${q.pick?'disabled':''}>${o}</button>`).join('')}</div>
+  ${q.pick&&q.src?ansCard(q.src[0],q.src[1],q.src[2]):''}
+  ${q.why?`<div class="why">${q.why}</div>`:''}
+  ${q.pick?`<div class="row"><span class="fb ${q.pick===q.a?'g':'b'}">${q.pick===q.a?'Doğru!':'Doğrusu: '+q.a}</span><button class="pri" data-a="qnext">Devam →</button></div>`:''}`}
+
+function lesList(){$('leslist').innerHTML=T.map((x,i)=>`${!i||LV(x)!==LV(T[i-1])?`<li class="lvh">${LV(x)?LV(x)+' seviyesi':'Tekrar'}</li>`:''}<li><button data-t="${i}">${i+1}. ${x.t}<small>${x.w.length} kelime · ${x.s.length} cümle</small></button></li>`).join('')}
+function render(){header();const tp=T[S.topic],st=$('stage');
+ if(S.mode==='r'){if(!S.r)S.r={qs:mkQuiz(prev(S.topic),8),i:0};
+  st.innerHTML=quizView(S.r,'Günlük tekrar (önceki konular)',`<div class="row"><button data-a="rretest">Tekrarı yeniden yap</button><button class="pri" data-a="tod">Bugünkü derse geç →</button></div>`)}
+ else if(S.mode==='d'){st.innerHTML=`<div class="cnt">${LV(tp)?LV(tp)+' · ':''}Ders ${S.topic+1} · anlatım</div><div class="big">${tp.t}</div>`+D[tp.t].map(([h,p,ex])=>`<div class="les"><h3>${h}</h3><p>${p}</p>${ex.map(([e,t,o])=>`<div class="ex"><button class="say sm" data-a="say" data-x="${q_(e)}" aria-label="Dinle">🔊</button><div><b>${e}</b>${(o||okOf(e))?`<span class="exo">${o||okOf(e)}</span>`:'<br>'}<span class="mut">${t}</span></div></div>`).join('')}</div>`).join('')+`<div class="row"><button class="pri" data-a="tok">Anladım, kartlara geç →</button></div>`}
+ else if(S.mode==='k'){const x=tp.w[S.i];st.innerHTML=`
+  <div class="cnt">Kart ${S.i+1} / ${tp.w.length} · önce Türkçesini tahmin et, sonra çevir</div>
+  <div class="big">${x[0]}</div><div class="ok">okunuşu: <b>${x[1]}</b></div>
+  ${S.f?`<div class="tr">${x[2]}</div>`:''}
+  <div class="row"><button class="say" data-a="say" data-x="${q_(strip(x[0]))}">🔊 Dinle</button>
+  <button data-a="flip">${S.f?'Gizle':'Türkçesini göster'}</button>
+  <button data-a="prev" ${S.i?'':'disabled'}>← Önceki</button><button class="pri" data-a="next">${S.i<tp.w.length-1?'Sonraki →':'Teste geç →'}</button></div>`}
+ else if(S.mode==='t'){if(!S.q)S.q={qs:mkQuiz(tp.w,8),i:0};
+  st.innerHTML=quizView(S.q,'Test',`<div class="row"><button data-a="retest">Testi yeniden yap</button><button class="pri" data-a="tocs">Cümlelere geç →</button></div>`)}
+ else if(!isTyped()){st.innerHTML=mcqView()}
+ else{const x=curS(),nn=nS();st.innerHTML=`
+  <div class="cnt">${S.cretry?'↻ Yanlış cümleler · '+S.cretry+'. tur · ':''}Cümle ${S.ci+1} / ${nn} · İngilizcesini yaz, sonra sesli oku</div>
+  <div class="q">${x[2]}</div>
+  <input type="text" id="ans" placeholder="İngilizcesini buraya yaz" autocomplete="off" autocapitalize="off" spellcheck="false" value="${q_(S.ans)}">
+  ${S.cs?ansCard(x[0],x[1],x[2]):''}
+  ${S.cs&&S.ans?`<div class="fb ${norm(S.ans)===norm(x[0])?'g':'b'}">${norm(S.ans)===norm(x[0])?'Tam doğru yazmışsın!':'Kendi cevabınla karşılaştır, farkı bul.'}</div>`:''}
+  ${S.cs&&S.cwhy?`<div class="why">${S.cwhy}</div>`:''}
+  <div class="row"><button data-a="check">${S.cs?'Gizle':'Kontrol et'}</button><button class="say" data-a="say" data-x="${q_(x[0])}">🔊 Dinle</button>
+  <button data-a="cprev" ${S.ci?'':'disabled'}>← Önceki</button><button class="pri" data-a="cnext">${S.ci<nn-1?'Sonraki →':'Baştan'}</button>${S.ci===nn-1&&S.cw.length?`<button class="pri" data-a="credo">↻ Yanlış yazdıklarını tekrar dene (${S.cw.length})</button>`:''}</div>
+  ${S.ci===nn-1?'<p class="mut">Son cümle. Bitirdiysen aşağıdan bugünkü dersi tamamla.</p>':''}`}
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,tp=T[S.topic];
+ if(b.id!=='reset')resetArm=false;
+ if(b.dataset.t!==undefined){S=fresh(+b.dataset.t);if(S.mode==='r'&&+b.dataset.t!==lessonIdx())S.mode='d';if(b.closest('#leslist,#sidelist')){closeSide();$('smain').scrollIntoView()}}
+ else if(b.dataset.m){S.mode=b.dataset.m}
+ else if(a==='say'){say(b.dataset.x);return}
+ else if(a==='flip')S.f=!S.f;
+ else if(a==='prev'){S.i--;S.f=false}
+ else if(a==='next'){if(S.i<tp.w.length-1){S.i++;S.f=false}else S.mode='t'}
+ else if(a==='pick'){const Q=S.mode==='r'?S.r:S.q,q=Q.qs[Q.i];q.pick=b.dataset.o;if(Q.retry&&q.pick!==q.a)q.why=why(q);if(q.pick===q.a&&!q.en)say(q.a);logAns(q.pick===q.a,{mode:S.mode==='r'?'Tekrar':'Test',prompt:strip(q.p),correct:q.a,given:q.pick})}
+ else if(a==='qnext')(S.mode==='r'?S.r:S.q).i++;
+ else if(a==='retest')S.q=null;
+ else if(a==='rretest')S.r=null;
+ else if(a==='tod')S.mode='d';
+ else if(a==='tok'){S.mode='k';scrollTo(0,0)}
+ else if(a==='tocs')S.mode='c';
+ else if(a==='check'){S.cs=!S.cs;if(S.cs)checkS()}
+ else if(a==='cprev'){S.ci--;S.cs=false;S.ans='';S.cwhy=''}
+ else if(a==='cnext'){S.ci=S.ci<nS()-1?S.ci+1:0;S.cs=false;S.ans='';S.cwhy=''}
+ else if(a==='spick'){spick(b.dataset.o)}
+ else if(a==='credo'){S.cl=S.cw.slice();S.cw=[];S.cqs={};S.ci=0;S.cretry++;S.cs=false;S.ans='';S.cwhy=''}
+ else if(a==='redo'){if(S.mode==='r')S.r=redoQuiz(S.r);else S.q=redoQuiz(S.q)}
+ else if(b.id==='finish'){if(!doneToday()){P.streak=P.last===yest?P.streak+1:1;P.lessons++;P.last=today;save()}}
+ else if(b.id==='reset'){if(!resetArm){resetArm=true}else{resetArm=false;P={lessons:0,streak:0,last:''};save();S=fresh(0);scrollTo(0,0)}}
+ else return;
+ render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='ans')S.ans=e.target.value});
+document.addEventListener('keydown',e=>{if(e.target.id==='ans'&&e.key==='Enter'&&!S.cs){S.cs=true;checkS();render()}});
+
+let signingUp=false;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=n=>n.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9]/g,'');
+const mail=n=>slug(n)+SDOM;
+const msg=(t,ok)=>{$('lmsg').textContent=t;$('lmsg').className=ok?'okm':''};
+const ERR={'auth/invalid-credential':'E-posta/kullanıcı adı ya da şifre yanlış.','auth/wrong-password':'Şifre yanlış.','auth/user-not-found':'Böyle bir kullanıcı yok. "Yeni hesap aç" ile kayıt ol.','auth/email-already-in-use':'Bu e-postayla zaten bir hesap var, giriş yap.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/too-many-requests':'Çok fazla deneme oldu, biraz bekle.','auth/invalid-email':'Geçersiz e-posta adresi.','auth/missing-password':'Şifreni yaz.','auth/network-request-failed':'İnternet bağlantını kontrol et.'};
+const em=e=>ERR[e&&e.code]||('Bir hata oldu: '+((e&&e.code)||e));
+function tab(t){$('lt-s').setAttribute('aria-selected',t!=='t');$('lt-t').setAttribute('aria-selected',t==='t');$('sform').hidden=t!=='s';$('rform').hidden=t!=='r';$('tform').hidden=t!=='t';msg('')}
+$('lt-s').onclick=()=>tab('s');$('lt-t').onclick=()=>tab('t');
+$('toreg').onclick=()=>tab('r');$('tologin').onclick=()=>tab('s');
+const ROLEKEY='su-role',setRole=r=>{try{localStorage.setItem(ROLEKEY,r)}catch(e){}},getRole=()=>{try{return localStorage.getItem(ROLEKEY)}catch(e){return null}};
+const loginMail=v=>{v=v.trim();return v.includes('@')?v:mail(v)};
+$('sform').addEventListener('submit',async e=>{e.preventDefault();msg('Giriş yapılıyor…',1);setRole('s');try{await auth.signInWithEmailAndPassword(loginMail($('slogin').value),$('spass').value)}catch(x){msg(em(x))}});
+$('sreset').onclick=async()=>{const v=$('slogin').value.trim();if(!v.includes('@')){msg('E-posta adresini yaz, sıfırlama bağlantısını oraya gönderelim.');return}try{await auth.sendPasswordResetEmail(v);msg('Şifre sıfırlama bağlantısı e-postana gönderildi. Gereksiz (spam) klasörüne de bak.',1)}catch(x){msg(em(x))}};
+$('rform').addEventListener('submit',async e=>{e.preventDefault();const n=$('rname').value.trim();if(n.length<2){msg('Kullanıcı adı en az 2 karakter olmalı.');return}
+ msg('Hesap açılıyor…',1);setRole('s');signingUp=true;
+ try{const c=await auth.createUserWithEmailAndPassword($('remail').value.trim(),$('rpass').value);await c.user.updateProfile({displayName:n});
+  await fs.collection('students').doc(c.user.uid).set({name:n,email:c.user.email,created:FV.serverTimestamp(),lessons:0,streak:0,last:'',totalSec:0,lastSeen:FV.serverTimestamp()});signingUp=false;start2(c.user)}
+ catch(x){signingUp=false;msg(em(x))}});
+$('tform').addEventListener('submit',async e=>{e.preventDefault();msg('Giriş yapılıyor…',1);setRole('t');try{await auth.signInWithEmailAndPassword($('temail').value.trim(),$('tpass').value)}catch(x){msg(em(x))}});
+$('treset').onclick=async()=>{const m=$('temail').value.trim();if(!m){msg('Önce e-posta adresini yaz.');return}try{await auth.sendPasswordResetEmail(m);msg('Şifre sıfırlama bağlantısı e-postana gönderildi.',1)}catch(x){msg(em(x))}};
+function hello(){if(ROLE==='s'){helloAv();return}const h=$('hello');h.textContent='Merhaba, '+U+'!';const b=document.createElement('button');b.id='logout';b.textContent='Çıkış yap';h.append(b)}
+document.addEventListener('click',e=>{if(e.target.id==='logout'){auth.signOut()}});
+['pointerdown','keydown','scroll'].forEach(x=>addEventListener(x,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(ROLE==='s'&&me()&&document.visibilityState==='visible'&&Date.now()-lastAct<120000)me().update({totalSec:FV.increment(30),['days.'+today]:FV.increment(30),lastSeen:FV.serverTimestamp()}).catch(()=>{})},30000);
+let started=null;
+async function start2(u){if(started===u.uid)return;started=u.uid;
+ const isT=getRole()==='t';
+ if(isT){await u.getIdToken(true);try{await fs.collection('config').doc('teachers').get()}catch(x){msg('Bu hesap öğretmen olarak tanımlı değil. Öğretmen girişi sadece site yöneticisinin verdiği hesapla yapılır.');setRole('s');started=null;await auth.signOut();return}
+  ROLE='t';$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=true;$('hakkinda').hidden=true;$('sozluk').hidden=true;$('sor').hidden=true;$('profil').hidden=true;$('side').hidden=true;document.body.classList.remove('hasside');$('teacher').hidden=false;U=u.email;hello();$('today').textContent='Öğretmen paneli';loadTeacher();return}
+ ROLE='s';UID=u.uid;U=u.displayName||(u.email||'').split('@')[0];
+ try{const d=await me().get();const R=d.exists?d.data():{};if(R.name)U=R.name;ME={avatar:R.avatar||'',color:R.color||''};P={lessons:R.lessons|0,streak:R.streak|0,last:R.last||''};if(!d.exists)await me().set({name:U,created:FV.serverTimestamp(),lessons:0,streak:0,last:'',totalSec:0},{merge:true});me().update({lastSeen:FV.serverTimestamp()}).catch(()=>{})}catch(x){}
+ S=fresh(lessonIdx());$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('sozluk').hidden=false;$('sor').hidden=false;$('szback').hidden=true;$('side').hidden=false;document.body.classList.add('hasside');$('teacher').hidden=true;hello();render()}
+auth.onAuthStateChanged(u=>{if(u){if(!signingUp)start2(u)}else{started=null;ROLE=null;UID=null;P={lessons:0,streak:0,last:''};$('teacher').hidden=true;$('smain').hidden=false;$('login').hidden=false;msg('')}});
+const fmt=s=>{s=s|0;const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} sa ${m} dk`:`${m} dk`};
+const ago=t=>{if(!t)return'—';const d=t.toDate?t.toDate():new Date(t),m=(Date.now()-d)/6e4|0;return m<1?'şimdi':m<60?m+' dk önce':m<1440?(m/60|0)+' sa önce':(m/1440|0)+' gün önce'};
+let ST=[];
+async function loadTeacher(){try{const q=await fs.collection('students').get();ST=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.totalSec|0)-(a.totalSec|0));
+ $('tinfo').textContent=ST.length+' öğrenci · bir öğrenciye tıklayınca yanlışlarını görürsün';
+ $('tbody').innerHTML=ST.map(x=>{const st=Object.values(x.stats||{}),ok=st.reduce((a,b)=>a+(b.ok|0),0),bad=st.reduce((a,b)=>a+(b.bad|0),0),r=ok+bad?Math.round(ok*100/(ok+bad)):null;
+  return`<tr data-sid="${esc(x.id)}"><td>${avHtml(x.avatar,x.color,x.name)} <b>${esc(x.name)}</b>${x.email?`<br><small class="mut">${esc(x.email)}</small>`:''}</td><td>${fmt(x.totalSec)}</td><td>${fmt((x.days||{})[today])}</td><td>${x.lessons|0}</td><td>${r===null?'—':`<div class="bar"><i style="width:${r}%"></i></div> %${r} (${ok}/${ok+bad})`}</td><td>${ago(x.lastSeen)}</td></tr>`}).join('')||'<tr><td colspan="6">Henüz öğrenci yok.</td></tr>'}
+ catch(x){$('tinfo').textContent='Veriler okunamadı: '+(x.code||x)}}
+$('tbody').addEventListener('click',async e=>{const tr=e.target.closest('[data-sid]');if(!tr)return;const x=ST.find(y=>y.id===tr.dataset.sid);if(!x)return;const box=$('tdetail');box.innerHTML='<p class="mut">Yükleniyor…</p>';
+ try{const q=await fs.collection('mistakes').where('uid','==',x.id).get();const M=q.docs.map(d=>d.data()).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0));
+  const topics=T.map((t,i)=>{const v=(x.stats||{})['t'+i]||{};const n=(v.ok|0)+(v.bad|0);return n?`<div><b>${esc(t.t)}</b><br>${v.ok|0} doğru · ${v.bad|0} yanlış</div>`:''}).join('');
+  box.innerHTML=`<h2 style="margin-top:28px">${esc(x.name)}</h2><p class="mut">Toplam ${fmt(x.totalSec)} · ${x.lessons|0} ders tamamladı · seri ${x.streak|0} gün</p>
+  <h3>Konulara göre</h3><div class="tg">${topics||'<div>Henüz cevap yok.</div>'}</div>
+  <h3>Yanlışları (${M.length})</h3>`+(M.map(m=>`<div class="mis"><span class="mut">${esc(m.topic)} · ${esc(m.mode)} · ${ago(m.ts)}</span><br>Soru: ${esc(m.prompt)}<br>Verdiği cevap: <b>${esc(m.given)}</b><br>Doğrusu: <span class="c">${esc(m.correct)}</span></div>`).join('')||'<p>Yanlış yok.</p>');box.scrollIntoView({behavior:'smooth'})}
+ catch(err){box.innerHTML='<p>Yanlışlar okunamadı: '+esc(err.code||err)+'</p>'}});
+/* ---- Sözlük ---- */
+const SZ_RAW="#Günlük ifadeler\nhello=merhaba\nhi=selam\ngoodbye=hoşça kal\nbye=güle güle\nplease=lütfen\nthank you=teşekkür ederim\nthanks=teşekkürler\nyou're welcome=rica ederim\nsorry=özür dilerim, pardon\nexcuse me=affedersiniz\nyes=evet\nno=hayır\nokay=tamam\nof course=tabii ki\nmaybe=belki\nwelcome=hoş geldin\ncongratulations=tebrikler\ngood luck=iyi şanslar\ncheers=şerefe\ntake care=kendine iyi bak\nI don't know=bilmiyorum\nI don't understand=anlamıyorum\nCan you repeat?=tekrar eder misin?\nWhat does it mean?=ne demek?\nHow do you say…?=… nasıl denir?\nHelp!=imdat!\nno problem=sorun değil\nnever mind=boş ver\nReally?=gerçekten mi?\nThat's right=doğru\nI agree=katılıyorum\nLet's go=hadi gidelim\nwait=bekle\nlook=bak\nlisten=dinle\n#Aile ve insanlar\nfamily=aile\nmother=anne\nfather=baba\nmom=anne (samimi)\ndad=baba (samimi)\nparents=ebeveynler\nbrother=erkek kardeş\nsister=kız kardeş\nson=oğul\ndaughter=kız evlat\nchild=çocuk\nchildren=çocuklar\nbaby=bebek\ngrandmother=büyükanne, nine\ngrandfather=büyükbaba, dede\ngrandparents=büyükanne ve büyükbaba\nuncle=amca, dayı\naunt=teyze, hala, yenge\ncousin=kuzen\nhusband=koca, eş\nwife=karı, eş\nnephew=erkek yeğen\nniece=kız yeğen\ntwins=ikizler\nrelative=akraba\nman=adam\nwoman=kadın\nmen=adamlar\nwomen=kadınlar\nboy=erkek çocuk\ngirl=kız çocuk\nperson=kişi\npeople=insanlar\nfriend=arkadaş\nbest friend=en yakın arkadaş\nboyfriend=erkek arkadaş\ngirlfriend=kız arkadaş\nneighbor=komşu\nguest=misafir\nteenager=genç, ergen\nadult=yetişkin\nname=ad, isim\nsurname=soyadı\nage=yaş\nbirthday=doğum günü\nwedding=düğün\n#Meslekler\njob=iş, meslek\ndoctor=doktor\nnurse=hemşire\nteacher=öğretmen\nstudent=öğrenci\nengineer=mühendis\ndesigner=tasarımcı\narchitect=mimar\nlawyer=avukat\npolice officer=polis memuru\nsoldier=asker\nfirefighter=itfaiyeci\ndriver=şoför\npilot=pilot\ncook=aşçı\nchef=şef aşçı\nwaiter=garson\nfarmer=çiftçi\nworker=işçi\nmanager=müdür, yönetici\nboss=patron\nsecretary=sekreter\naccountant=muhasebeci\ndentist=diş hekimi\npharmacist=eczacı\nvet=veteriner\nmechanic=tamirci\nelectrician=elektrikçi\nplumber=tesisatçı\nbuilder=inşaat ustası\npainter=boyacı, ressam\nartist=sanatçı\nsinger=şarkıcı\nactor=aktör\nwriter=yazar\njournalist=gazeteci\nphotographer=fotoğrafçı\nhairdresser=kuaför\nshop assistant=tezgahtar\ncashier=kasiyer\nprogrammer=programcı\ntechnician=teknisyen\nscientist=bilim insanı\nfootballer=futbolcu\nathlete=sporcu\ntechnical drawer=teknik ressam\n#Vücut\nbody=vücut\nhead=baş, kafa\nhair=saç\nface=yüz\neye=göz\neyes=gözler\near=kulak\nnose=burun\nmouth=ağız\nlip=dudak\ntooth=diş\nteeth=dişler\ntongue=dil\nneck=boyun\nshoulder=omuz\narm=kol\nhand=el\nfinger=parmak\nnail=tırnak\nchest=göğüs\nback=sırt\nstomach=mide, karın\nleg=bacak\nknee=diz\nfoot=ayak\nfeet=ayaklar\ntoe=ayak parmağı\nheart=kalp\nskin=cilt, ten\nblood=kan\nbone=kemik\nbeard=sakal\nmoustache=bıyık\nheadache=baş ağrısı\ntoothache=diş ağrısı\ncold=soğuk algınlığı\nfever=ateş\ncough=öksürük\nill=hasta\nsick=hasta\nhealthy=sağlıklı\nmedicine=ilaç\nhospital=hastane\n#Ev ve eşyalar\nhouse=ev\nhome=ev, yuva\napartment=daire\nflat=daire\nroom=oda\nbedroom=yatak odası\nliving room=oturma odası\nkitchen=mutfak\nbathroom=banyo\ntoilet=tuvalet\ngarden=bahçe\nbalcony=balkon\ngarage=garaj\nroof=çatı\nwall=duvar\nfloor=zemin, kat\nceiling=tavan\ndoor=kapı\nwindow=pencere\nstairs=merdiven\nkey=anahtar\nbed=yatak\npillow=yastık\nblanket=battaniye\nsofa=kanepe\narmchair=koltuk\nchair=sandalye\ntable=masa\ndesk=çalışma masası, sıra\nshelf=raf\nbookcase=kitaplık\nwardrobe=gardırop, dolap\ncupboard=dolap\ndrawer=çekmece\nmirror=ayna\ncarpet=halı\ncurtain=perde\nlamp=lamba\nlight=ışık\nclock=saat (duvar)\npicture=resim\nplant=bitki\nfridge=buzdolabı\noven=fırın\ncooker=ocak\nwashing machine=çamaşır makinesi\ndishwasher=bulaşık makinesi\ntelevision=televizyon\nTV=televizyon\nradio=radyo\nshower=duş\nbath=küvet\nsink=lavabo\ntowel=havlu\nsoap=sabun\nshampoo=şampuan\ntoothbrush=diş fırçası\ntoothpaste=diş macunu\nrubbish=çöp\nbin=çöp kutusu\nbox=kutu\nbag=çanta\numbrella=şemsiye\n#Mutfak ve yemek\nfood=yemek, yiyecek\nbreakfast=kahvaltı\nlunch=öğle yemeği\ndinner=akşam yemeği\nmeal=öğün\nbread=ekmek\nbutter=tereyağı\ncheese=peynir\negg=yumurta\nhoney=bal\njam=reçel\nolive=zeytin\nolive oil=zeytinyağı\noil=yağ\nsalt=tuz\npepper=biber, karabiber\nsugar=şeker\nflour=un\nrice=pirinç, pilav\npasta=makarna\nsoup=çorba\nsalad=salata\nmeat=et\nchicken=tavuk\nbeef=sığır eti\nlamb=kuzu eti\nfish=balık\nsausage=sosis\nsandwich=sandviç\nburger=hamburger\npizza=pizza\nchips=patates kızartması\ncake=pasta, kek\nbiscuit=bisküvi\nchocolate=çikolata\nice cream=dondurma\nsweet=tatlı\ndessert=tatlı (yemek sonu)\nyogurt=yoğurt\nplate=tabak\nbowl=kase\ncup=fincan\nglass=bardak\nmug=kupa\nfork=çatal\nknife=bıçak\nspoon=kaşık\npan=tava\npot=tencere\nbottle=şişe\nmenu=menü\nbill=hesap, fatura\ndelicious=lezzetli\nhungry=aç\nthirsty=susamış\nfull=tok, dolu\nspicy=acı\nsalty=tuzlu\nsour=ekşi\nfresh=taze\n#Meyve ve sebze\nfruit=meyve\napple=elma\nbanana=muz\norange=portakal\nlemon=limon\ngrape=üzüm\nstrawberry=çilek\ncherry=kiraz\nwatermelon=karpuz\nmelon=kavun\npeach=şeftali\npear=armut\napricot=kayısı\nplum=erik\nfig=incir\npomegranate=nar\npineapple=ananas\nkiwi=kivi\nmandarin=mandalina\nvegetable=sebze\ntomato=domates\npotato=patates\nonion=soğan\ngarlic=sarımsak\ncarrot=havuç\ncucumber=salatalık\nlettuce=marul\ncabbage=lahana\naubergine=patlıcan\neggplant=patlıcan\ngreen pepper=yeşil biber\nbean=fasulye\npea=bezelye\ncorn=mısır\nmushroom=mantar\nspinach=ıspanak\nlentil=mercimek\nnut=kuruyemiş, fındık\nwalnut=ceviz\nhazelnut=fındık\n#İçecekler\ndrink=içecek\nwater=su\ntea=çay\ncoffee=kahve\nmilk=süt\njuice=meyve suyu\norange juice=portakal suyu\nlemonade=limonata\ncola=kola\nsoda=gazoz, soda\nbuttermilk=ayran\nhot chocolate=sıcak çikolata\nmineral water=maden suyu\nice=buz\n#Giysiler\nclothes=kıyafetler\nshirt=gömlek\nT-shirt=tişört\ntrousers=pantolon\npants=pantolon\njeans=kot pantolon\nskirt=etek\ndress=elbise\njacket=ceket\ncoat=palto, mont\nsweater=kazak\njumper=kazak\nsuit=takım elbise\ntie=kravat\nshorts=şort\nsocks=çorap\nshoes=ayakkabı\nboots=bot, çizme\ntrainers=spor ayakkabı\nsneakers=spor ayakkabı\nslippers=terlik\nhat=şapka\ncap=kep\nscarf=atkı, eşarp\ngloves=eldiven\nbelt=kemer\npocket=cep\nbutton=düğme\nwatch=kol saati\nglasses=gözlük\nsunglasses=güneş gözlüğü\nring=yüzük\nnecklace=kolye\nearring=küpe\nwallet=cüzdan\nuniform=üniforma\npyjamas=pijama\n#Renkler\ncolor=renk\nred=kırmızı\nblue=mavi\ngreen=yeşil\nyellow=sarı\nblack=siyah\nwhite=beyaz\ngray=gri\ngrey=gri\nbrown=kahverengi\norange=turuncu\npink=pembe\npurple=mor\nnavy blue=lacivert\nlight blue=açık mavi\ndark=koyu, karanlık\nlight=açık (renk)\ngold=altın\nsilver=gümüş\n#Sayılar\nzero=sıfır\none=bir\ntwo=iki\nthree=üç\nfour=dört\nfive=beş\nsix=altı\nseven=yedi\neight=sekiz\nnine=dokuz\nten=on\neleven=on bir\ntwelve=on iki\nthirteen=on üç\nfourteen=on dört\nfifteen=on beş\nsixteen=on altı\nseventeen=on yedi\neighteen=on sekiz\nnineteen=on dokuz\ntwenty=yirmi\nthirty=otuz\nforty=kırk\nfifty=elli\nsixty=altmış\nseventy=yetmiş\neighty=seksen\nninety=doksan\nhundred=yüz\nthousand=bin\nmillion=milyon\nfirst=birinci\nsecond=ikinci\nthird=üçüncü\nfourth=dördüncü\nfifth=beşinci\nlast=son\nhalf=yarım\nnumber=sayı, numara\n#Zaman\ntime=zaman\nsecond=saniye\nminute=dakika\nhour=saat\nday=gün\nweek=hafta\nmonth=ay\nyear=yıl\ntoday=bugün\ntomorrow=yarın\nyesterday=dün\ntonight=bu gece\nnow=şimdi\nlater=sonra\nsoon=yakında\nearly=erken\nlate=geç\nmorning=sabah\nafternoon=öğleden sonra\nevening=akşam\nnight=gece\nmidnight=gece yarısı\nnoon=öğle\nweekend=hafta sonu\nMonday=pazartesi\nTuesday=salı\nWednesday=çarşamba\nThursday=perşembe\nFriday=cuma\nSaturday=cumartesi\nSunday=pazar\nJanuary=ocak\nFebruary=şubat\nMarch=mart\nApril=nisan\nMay=mayıs\nJune=haziran\nJuly=temmuz\nAugust=ağustos\nSeptember=eylül\nOctober=ekim\nNovember=kasım\nDecember=aralık\nseason=mevsim\nspring=ilkbahar\nsummer=yaz\nautumn=sonbahar\nfall=sonbahar\nwinter=kış\nholiday=tatil\ndate=tarih\ncalendar=takvim\nalways=her zaman\nusually=genellikle\noften=sık sık\nsometimes=bazen\nrarely=nadiren\nnever=asla, hiç\nevery day=her gün\nagain=tekrar\n#Hava ve doğa\nweather=hava durumu\nsun=güneş\nsunny=güneşli\nrain=yağmur\nrainy=yağmurlu\ncloud=bulut\ncloudy=bulutlu\nwind=rüzgar\nwindy=rüzgarlı\nsnow=kar\nsnowy=karlı\nstorm=fırtına\nfog=sis\nhot=sıcak\nwarm=ılık\ncool=serin\ncold=soğuk\ntemperature=sıcaklık\nsky=gökyüzü\nstar=yıldız\nmoon=ay\nworld=dünya\nearth=toprak, dünya\nnature=doğa\nsea=deniz\nocean=okyanus\nlake=göl\nriver=nehir\nbeach=plaj\nisland=ada\nmountain=dağ\nhill=tepe\nforest=orman\ntree=ağaç\nflower=çiçek\ngrass=çim\nleaf=yaprak\nstone=taş\nsand=kum\nfire=ateş\nair=hava\nfield=tarla\nvillage=köy\n#Hayvanlar\nanimal=hayvan\ndog=köpek\ncat=kedi\nbird=kuş\nfish=balık\nhorse=at\ncow=inek\nsheep=koyun\ngoat=keçi\npig=domuz\nchicken=tavuk\nduck=ördek\nrabbit=tavşan\nmouse=fare\nmice=fareler\nlion=aslan\ntiger=kaplan\nbear=ayı\nwolf=kurt\nfox=tilki\nelephant=fil\nmonkey=maymun\nsnake=yılan\nfrog=kurbağa\nturtle=kaplumbağa\nbee=arı\nbutterfly=kelebek\nfly=sinek\nspider=örümcek\nant=karınca\ndonkey=eşek\ncamel=deve\ndeer=geyik\ngiraffe=zürafa\ndolphin=yunus\nshark=köpek balığı\neagle=kartal\nowl=baykuş\npet=evcil hayvan\n#Şehir ve yerler\ncity=şehir\ntown=kasaba\nstreet=sokak, cadde\nroad=yol\nsquare=meydan\npark=park\nbridge=köprü\nbuilding=bina\nshop=dükkan\nstore=mağaza\nmarket=market, pazar\nsupermarket=süpermarket\nbakery=fırın\nbutcher=kasap\npharmacy=eczane\nbank=banka\npost office=postane\npolice station=karakol\nhospital=hastane\nschool=okul\nuniversity=üniversite\nlibrary=kütüphane\nmuseum=müze\ncinema=sinema\ntheatre=tiyatro\nrestaurant=restoran\ncafe=kafe\nhotel=otel\nmosque=cami\nchurch=kilise\nstadium=stadyum\ngym=spor salonu\noffice=ofis\nfactory=fabrika\nairport=havalimanı\nstation=istasyon\nbus stop=otobüs durağı\ncar park=otopark\nmall=alışveriş merkezi\ncorner=köşe\ncenter=merkez\nnear=yakın\nfar=uzak\nhere=burada\nthere=orada\nleft=sol\nright=sağ\nstraight=düz\nmap=harita\naddress=adres\n#Ulaşım\ncar=araba\nbus=otobüs\ntrain=tren\nplane=uçak\nship=gemi\nboat=tekne\nbike=bisiklet\nbicycle=bisiklet\nmotorbike=motosiklet\ntaxi=taksi\nmetro=metro\nunderground=metro\ntram=tramvay\ntruck=kamyon\nticket=bilet\npassport=pasaport\nluggage=bagaj\nsuitcase=valiz\ntrip=gezi, yolculuk\njourney=yolculuk\ntravel=seyahat etmek\ntraffic=trafik\ntraffic light=trafik ışığı\ndriver's license=ehliyet\npetrol=benzin\nseat=koltuk\n#Okul ve eğitim\nclass=sınıf, ders\nclassroom=sınıf\nlesson=ders\nhomework=ödev\nexam=sınav\ntest=test\nquestion=soru\nanswer=cevap\nbook=kitap\nnotebook=defter\npen=tükenmez kalem\npencil=kurşun kalem\npencil case=kalemlik\neraser=silgi\nrubber=silgi\nruler=cetvel\npaper=kağıt\npage=sayfa\nboard=tahta\nbag=çanta\nschoolbag=okul çantası\ndictionary=sözlük\nword=kelime\nsentence=cümle\nletter=harf, mektup\ngrammar=dil bilgisi\nlanguage=dil\nEnglish=İngilizce\nTurkish=Türkçe\nmath=matematik\nscience=fen, bilim\nhistory=tarih\ngeography=coğrafya\nart=sanat, resim\nmusic=müzik\ncourse=kurs\ngrade=not, sınıf\nmistake=hata\nexample=örnek\n#İş ve ofis\nwork=iş, çalışmak\ncompany=şirket\nmeeting=toplantı\nproject=proje\nplan=plan\nteam=takım, ekip\ncustomer=müşteri\nprice=fiyat\nmoney=para\nsalary=maaş\ncontract=sözleşme\ndocument=belge\nfile=dosya\nemail=e-posta\nreport=rapor\ndrawing=çizim\ndesign=tasarım\nmodel=model\npart=parça\ntool=alet\nmachine=makine\nmaterial=malzeme\nsize=boyut, beden\nmeasure=ölçü, ölçmek\ndeadline=son teslim tarihi\ninterview=mülakat\nexperience=deneyim\nskill=beceri\ninternship=staj\n#Teknoloji\ncomputer=bilgisayar\nlaptop=dizüstü bilgisayar\nphone=telefon\nmobile phone=cep telefonu\ntablet=tablet\nscreen=ekran\nkeyboard=klavye\nmouse=fare (bilgisayar)\nprinter=yazıcı\ncamera=kamera, fotoğraf makinesi\ninternet=internet\nwebsite=web sitesi\napp=uygulama\npassword=şifre\nmessage=mesaj\nvideo=video\nphoto=fotoğraf\ncharger=şarj aleti\nbattery=pil, batarya\nheadphones=kulaklık\n#Spor ve hobiler\nsport=spor\nfootball=futbol\nbasketball=basketbol\nvolleyball=voleybol\ntennis=tenis\nswimming=yüzme\nrunning=koşu\ncycling=bisiklet sürme\ngame=oyun, maç\nmatch=maç\nteam=takım\nplayer=oyuncu\nball=top\ngoal=gol, hedef\nhobby=hobi\nmusic=müzik\nsong=şarkı\nguitar=gitar\npiano=piyano\nfilm=film\nmovie=film\nbook=kitap\nreading=okuma\npainting=resim yapma\ndancing=dans\ncamping=kamp\nfishing=balık tutma\nchess=satranç\nparty=parti\nconcert=konser\n#Duygular ve karakter\nhappy=mutlu\nsad=üzgün\nangry=kızgın\ntired=yorgun\nbored=sıkılmış\nboring=sıkıcı\nexcited=heyecanlı\nexciting=heyecan verici\nscared=korkmuş\nafraid=korkmuş\nnervous=gergin\nworried=endişeli\nsurprised=şaşırmış\ncalm=sakin\nkind=nazik\nrude=kaba\nmean=kaba, cimri\nhonest=dürüst\ndishonest=dürüst olmayan\npatient=sabırlı\noutgoing=dışa dönük\nshy=utangaç\nfunny=komik\njealous=kıskanç\nlazy=tembel\nhardworking=çalışkan\nselfish=bencil\ngenerous=cömert\nfriendly=arkadaş canlısı\nclever=zeki\nsmart=akıllı\nstupid=aptal\npolite=kibar\nbrave=cesur\nproud=gururlu\nlonely=yalnız\nin love=aşık\n#Sıfatlar\nbig=büyük\nsmall=küçük\nlittle=küçük, az\nlong=uzun\nshort=kısa\ntall=uzun boylu\nhigh=yüksek\nlow=alçak\nwide=geniş\nnarrow=dar\nfat=şişman\nthin=zayıf, ince\nheavy=ağır\nlight=hafif\nold=yaşlı, eski\nyoung=genç\nnew=yeni\ngood=iyi\nbad=kötü\nbeautiful=güzel\npretty=hoş, güzel\nhandsome=yakışıklı\nugly=çirkin\nnice=hoş, güzel\neasy=kolay\ndifficult=zor\nhard=zor, sert\nsoft=yumuşak\nfast=hızlı\nslow=yavaş\nquick=çabuk\nrich=zengin\npoor=fakir\ncheap=ucuz\nexpensive=pahalı\nclean=temiz\ndirty=kirli\nempty=boş\nfull=dolu\nopen=açık\nclosed=kapalı\nright=doğru\nwrong=yanlış\ntrue=doğru, gerçek\nfalse=yanlış\nsame=aynı\ndifferent=farklı\nimportant=önemli\ninteresting=ilginç\nfamous=ünlü\npopular=popüler\nquiet=sessiz\nnoisy=gürültülü\nloud=yüksek sesli\nsafe=güvenli\ndangerous=tehlikeli\nbusy=meşgul, yoğun\nfree=boş, ücretsiz, özgür\nready=hazır\npossible=mümkün\nstrong=güçlü\nweak=zayıf\nwet=ıslak\ndry=kuru\nsweet=tatlı\nbitter=acı (tat)\nperfect=mükemmel\ngreat=harika\nwonderful=harika\nterrible=berbat\nfavorite=en sevilen\n#Fiiller\nbe=olmak\nhave=sahip olmak\ndo=yapmak\nmake=yapmak, üretmek\ngo=gitmek\ncome=gelmek\nget=almak, elde etmek\ngive=vermek\ntake=almak, götürmek\nbring=getirmek\nput=koymak\nsee=görmek\nlook=bakmak\nwatch=izlemek\nhear=duymak\nlisten=dinlemek\nsay=söylemek\ntell=anlatmak\nspeak=konuşmak\ntalk=konuşmak, sohbet etmek\nask=sormak\nanswer=cevaplamak\nknow=bilmek\nthink=düşünmek\nunderstand=anlamak\nlearn=öğrenmek\nteach=öğretmek\nstudy=ders çalışmak\nread=okumak\nwrite=yazmak\ndraw=çizmek\nwork=çalışmak\nplay=oynamak, çalmak\neat=yemek\ndrink=içmek\ncook=yemek pişirmek\nsleep=uyumak\nwake up=uyanmak\nget up=kalkmak\nsit=oturmak\nstand=ayakta durmak\nwalk=yürümek\nrun=koşmak\nswim=yüzmek\nfly=uçmak\ndrive=araba sürmek\nride=binmek, sürmek\ntravel=seyahat etmek\nlive=yaşamak\nlove=sevmek\nlike=hoşlanmak\nhate=nefret etmek\nwant=istemek\nneed=ihtiyaç duymak\nbuy=satın almak\nsell=satmak\npay=ödemek\nopen=açmak\nclose=kapatmak\nstart=başlamak\nfinish=bitirmek\nstop=durmak\nwait=beklemek\nhelp=yardım etmek\ncall=aramak, çağırmak\nmeet=buluşmak, tanışmak\nvisit=ziyaret etmek\nfind=bulmak\nlose=kaybetmek\nwin=kazanmak\ntry=denemek\nuse=kullanmak\nwear=giymek\nwash=yıkamak\nclean=temizlemek\ncarry=taşımak\nsend=göndermek\nchange=değiştirmek\nmove=taşınmak, hareket etmek\nleave=ayrılmak\narrive=varmak\nstay=kalmak\nforget=unutmak\nremember=hatırlamak\nbelieve=inanmak\nfeel=hissetmek\nshow=göstermek\nkeep=tutmak, saklamak\nbegin=başlamak\nbuild=inşa etmek\ngrow=büyümek\nfall=düşmek\ncut=kesmek\nbreak=kırmak\nfix=tamir etmek\nchoose=seçmek\nspend=harcamak\nborrow=ödünç almak\nlend=ödünç vermek\ndance=dans etmek\nsing=şarkı söylemek\nlaugh=gülmek\nsmile=gülümsemek\ncry=ağlamak\nshout=bağırmak\nagree=katılmak\nexplain=açıklamak\nrepeat=tekrar etmek\npractice=pratik yapmak\n#Edatlar ve küçük kelimeler\nin=içinde\non=üstünde\nunder=altında\nnext to=yanında\nbehind=arkasında\nin front of=önünde\nbetween=arasında\nnear=yakınında\nopposite=karşısında\nabove=yukarısında\nbelow=aşağısında\nat=-de, -da\nto=-e, -a\nfrom=-den, -dan\nwith=ile\nwithout=-sız, -siz\nfor=için\nabout=hakkında\nbefore=önce\nafter=sonra\nduring=sırasında\nuntil=-e kadar\nand=ve\nor=veya\nbut=ama\nbecause=çünkü\nso=bu yüzden\nif=eğer\nalso=ayrıca\ntoo=de, da, çok\nvery=çok\nreally=gerçekten\nonly=sadece\njust=sadece, henüz\nall=hepsi\nsome=biraz, bazı\nany=hiç, herhangi\nmany=çok (sayılabilen)\nmuch=çok (sayılamayan)\na lot of=çok\nfew=az (sayılabilen)\nevery=her\neach=her bir\nother=diğer\nanother=başka\nsomething=bir şey\nnothing=hiçbir şey\neverything=her şey\nsomeone=biri\neveryone=herkes\nnobody=hiç kimse\nsomewhere=bir yerde\neverywhere=her yerde\nhere=burada\nthere=orada\ninside=içeride\noutside=dışarıda\nup=yukarı\ndown=aşağı\ntogether=birlikte\nalone=yalnız\nstill=hâlâ\nalready=zaten\nyet=henüz\n#Sorular ve zamirler\nwho=kim\nwhat=ne\nwhere=nerede\nwhen=ne zaman\nwhy=neden\nhow=nasıl\nwhich=hangi\nwhose=kimin\nhow many=kaç tane\nhow much=ne kadar\nhow old=kaç yaşında\nhow often=ne sıklıkla\nwhat time=saat kaçta\nI=ben\nyou=sen, siz\nhe=o (erkek)\nshe=o (kadın)\nit=o (cansız, hayvan)\nwe=biz\nthey=onlar\nmy=benim\nyour=senin, sizin\nhis=onun (erkek)\nher=onun (kadın)\nits=onun (cansız)\nour=bizim\ntheir=onların\nme=beni, bana\nhim=onu, ona (erkek)\nus=bizi, bize\nthem=onları, onlara\nthis=bu\nthat=şu, o\nthese=bunlar\nthose=şunlar\n#Ülkeler ve milliyetler\ncountry=ülke\nTurkey=Türkiye\nTurkish=Türk, Türkçe\nEngland=İngiltere\nEnglish=İngiliz, İngilizce\nGermany=Almanya\nGerman=Alman, Almanca\nFrance=Fransa\nFrench=Fransız, Fransızca\nItaly=İtalya\nItalian=İtalyan, İtalyanca\nSpain=İspanya\nSpanish=İspanyol, İspanyolca\nRussia=Rusya\nRussian=Rus, Rusça\nAmerica=Amerika\nAmerican=Amerikalı\nJapan=Japonya\nJapanese=Japon, Japonca\nChina=Çin\nChinese=Çinli, Çince\nGreece=Yunanistan\nGreek=Yunan, Yunanca\nNetherlands=Hollanda\nDutch=Hollandalı\nAzerbaijan=Azerbaycan\nIran=İran\nEgypt=Mısır\nBrazil=Brezilya\nCanada=Kanada\nnationality=milliyet\ncapital=başkent";
+const SZ=[],SZC=[];
+{let c='';SZ_RAW.split('\n').forEach(l=>{if(!l)return;if(l[0]==='#'){c=l.slice(1);SZC.push(c);return}const k=l.indexOf('='),en=l.slice(0,k),tr=l.slice(k+1);if(SZ.some(x=>x[0]===en&&x[1]===tr))return;SZ.push([en,tr,c])})}
+const OKN={};T.forEach(x=>x.w.forEach(w=>{if(!w[0].includes('→'))OKN[w[0].toLowerCase()]=w[1]}));
+const fold=s=>s.replace(/İ/g,'i').replace(/I/g,'i').toLowerCase().replace(/[ıİ]/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[âà]/g,'a').replace(/[’']/g,"'").trim();
+SZ.forEach(x=>{x[3]=fold(x[0]);x[4]=fold(x[1])});
+let SZcat='',SZn=60;
+function szRender(){const q=fold($('szq').value),list=$('szlist');let R;
+ if(q){const sc=x=>{if(x[3]===q)return 0;if(x[4].split(/,\s*/).includes(q))return 1;if(x[3].startsWith(q))return 2;if(x[4].split(/,\s*/).some(t=>t.startsWith(q)))return 3;if(x[3].includes(q))return 4;if(x[4].includes(q))return 5;return 9};
+  R=SZ.map(x=>[sc(x),x]).filter(a=>a[0]<9&&(!SZcat||a[1][2]===SZcat)).sort((a,b)=>a[0]-b[0]||a[1][0].length-b[1][0].length).map(a=>a[1])}
+ else R=SZcat?SZ.filter(x=>x[2]===SZcat):SZ;
+ $('szinfo').textContent=q?`“${$('szq').value.trim()}” için ${R.length} sonuç${SZcat?' · '+SZcat:''}`:`${SZ.length} kelime · ${SZC.length} kategori. İngilizce ya da Türkçe yazarak ara, 🔊 ile dinle.`;
+ list.innerHTML=R.slice(0,SZn).map(x=>{const o=OKN[x[0].toLowerCase()];return`<li><button class="say" data-a="say" data-x="${q_(x[0])}" aria-label="${q_(x[0])} dinle">🔊</button><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${o?`<span class="sz-ok">🗣 ${o}</span>`:''}<i>${esc(x[2])}</i></div></li>`}).join('')||'<li><div><b>Bulunamadı</b><span>Başka bir yazımla dene ya da kategoriyi “Tümü” yap.</span></div></li>';
+ $('szmore').hidden=R.length<=SZn;
+ $('szcats').innerHTML=['',...SZC].map(c=>`<button type="button" data-szc="${q_(c)}" aria-pressed="${c===SZcat}">${c||'Tümü'}</button>`).join('')}
+$('szq').addEventListener('input',()=>{SZn=60;szRender()});
+$('szcats').addEventListener('click',e=>{const b=e.target.closest('[data-szc]');if(!b)return;SZcat=b.dataset.szc;SZn=60;szRender()});
+$('szmore').onclick=()=>{SZn+=120;szRender()};
+$('szopen').onclick=()=>{$('login').hidden=true;$('smain').hidden=true;$('hakkinda').hidden=true;$('teacher').hidden=true;$('side').hidden=true;document.body.classList.remove('hasside');document.querySelector('header').hidden=true;$('sozluk').hidden=false;$('szback').hidden=false;scrollTo(0,0);$('szq').focus()};
+$('szback').onclick=()=>{$('szback').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('login').hidden=false};
+szRender();
+/* ---- Nasıl söylenir? (serbest çeviri + okunuş) ---- */
+const PR={};
+{const tk=s=>strip(s).replace(/[.?!,…()]/g,' ').replace(/[’]/g,"'").split(/\s+/).filter(Boolean);
+ const add=(e,o)=>{const k=e.toLowerCase();if(k&&!PR[k])PR[k]=o};
+ T.forEach(t=>{t.w.forEach(w=>{if(!/[ →…\/]/.test(w[0]))add(w[0],w[1])});
+  t.s.forEach(s=>{const E=tk(s[0]),O=s[1].replace(/[.?!,]/g,' ').split(/\s+/).filter(Boolean);if(E.length===O.length)E.forEach((e,i)=>add(e,O[i]))})});
+ Object.values(D).forEach(L=>L.forEach(([h,p,ex])=>ex.forEach(([e,t,o])=>{const oo=o||okOf(e);if(!oo)return;const E=tk(e),O=oo.replace(/[.?!,]/g,' ').split(/\s+/).filter(Boolean);if(E.length===O.length)E.forEach((x,i)=>add(x,O[i]))})))}
+const IPA=[['tʃ','ç'],['dʒ','c'],['eɪ','ey'],['aɪ','ay'],['ɔɪ','oy'],['aʊ','au'],['əʊ','ou'],['oʊ','ou'],['ɪə','iı'],['ɛə','e'],['eə','e'],['ʊə','uı'],['ɜː','ö'],['ɝ','ör'],['ɜ','ö'],['ɚ','ır'],['iː','ii'],['uː','uu'],['ɑː','aa'],['ɔː','oo'],['ʃ','ş'],['ʒ','j'],['θ','th'],['ð','d'],['ŋ','ng'],['j','y'],['ɹ','r'],['ɾ','r'],['ɫ','l'],['ɡ','g'],['ɪ','i'],['ɛ','e'],['æ','e'],['ʌ','a'],['ɑ','a'],['ɒ','o'],['ɔ','o'],['ʊ','u'],['ə','ı'],['ɐ','a'],['ᵻ','ı'],['ɨ','ı'],['ʍ','w'],['x','h'],['i','i'],['u','u'],['e','e'],['o','o'],['a','a']];
+const VOW=/[aeıioöuü]/;
+function ipaTr(ipa){let s=ipa.replace(/[\/\[\]()ʔ.ˌ]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');s=s.split(/[ ,]/)[0];
+ const parts=[];let st=-1;
+ for(let i=0;i<s.length;){if(s[i]==='ˈ'){st=parts.length;i++;continue}if(s[i]==='ː'){i++;continue}
+  let m=IPA.find(([k])=>s.startsWith(k,i));if(m){parts.push(m[1]);i+=m[0].length}else{parts.push(s[i]);i++}}
+ const out=parts.join('');if(st<0)return out;
+ let a=st,b=st;while(b<parts.length&&!VOW.test(parts[b]))b++;while(b<parts.length&&VOW.test(parts[b]))b++;
+ let c=b;while(c<parts.length&&!VOW.test(parts[c]))c++;if(c<parts.length&&c-b>1)b=c-1;else if(c>=parts.length)b=parts.length;
+ const vowels=parts.join('').match(/[aeıioöuü]+/g)||[];if(vowels.length<2)return out;
+ return parts.slice(0,a).join('')+'<b>'+parts.slice(a,b).join('')+'</b>'+parts.slice(b).join('')}
+const IPAC={};
+async function wordOk(w){const k=w.toLowerCase().replace(/[^a-z']/g,'');if(!k)return{o:w,src:'x'};
+ if(PR[k])return{o:PR[k],src:'site'};
+ if(IPAC[k])return IPAC[k];
+ try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(k));if(r.ok){const j=await r.json();const P=j.flatMap(e=>e.phonetics||[]).filter(p=>p.text);const ph=j.map(e=>e.phonetic).filter(Boolean).concat(P.map(p=>p.text));
+  const best=(P.find(p=>/-us\b|_us_|-us\./.test(p.audio||''))||{}).text||ph.find(p=>/ɹ/.test(p))||ph[0];if(best){let o=ipaTr(best);if(/(er|or|ar|re|ur|ir)$/.test(k)&&!/r(<\/b>)?$/.test(o))o+='r';return IPAC[k]={o,src:'ipa'}}}}catch(e){}
+ return IPAC[k]={o:k.replace(/th/g,'th').replace(/sh/g,'ş').replace(/ch/g,'ç').replace(/ee/g,'ii').replace(/oo/g,'uu').replace(/j/g,'c').replace(/y/g,'y').replace(/c(?=[eiy])/g,'s').replace(/c/g,'k').replace(/qu/g,'kw'),src:'guess'}}
+async function sentOk(en){const ws=en.split(/\s+/).filter(Boolean);const R=await Promise.all(ws.map(w=>wordOk(w.replace(/[.?!,;:"]/g,''))));
+ return{o:R.map(r=>r.o).join(' '),approx:R.some(r=>r.src!=='site'),guess:R.some(r=>r.src==='guess')}}
+async function gtx(q,sl,tl){const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=`+encodeURIComponent(q));if(!r.ok)throw new Error(r.status);const j=await r.json();return{t:(j[0]||[]).map(x=>x[0]).join('').trim(),lang:j[2]}}
+const SORK='su-sor';let SORH=[];try{SORH=JSON.parse(localStorage.getItem(SORK)||'[]')}catch(e){}
+function sorHist(){$('sorh').innerHTML=SORH.length?'<span class="mut">Son sorduklarım:</span> '+SORH.map(h=>`<button type="button" data-sorq="${q_(h)}">${esc(h)}</button>`).join(''):''}
+async function sorAsk(q){q=q.trim();if(!q)return;const box=$('sorres');box.innerHTML='<p class="mut">Çevriliyor…</p>';
+ SORH=[q,...SORH.filter(x=>x!==q)].slice(0,8);try{localStorage.setItem(SORK,JSON.stringify(SORH))}catch(e){}sorHist();
+ const fq=fold(q).replace(/[.?!,]/g,'');
+ const local=T.flatMap(t=>t.s).find(s=>fold(s[2]).replace(/[.?!,]/g,'')===fq||fold(s[0]).replace(/[.?!,]/g,'')===fq);
+ if(local){box.innerHTML=ansCard(local[0],local[1],local[2])+'<p class="mut sorn">Bu cümle derslerde de var.</p>';return}
+ try{let en,tr;const a=await gtx(q,'auto','en');
+  if(a.lang==='en'){en=q;tr=(await gtx(q,'en','tr')).t}else{en=a.t;tr=q}
+  const ok=await sentOk(en);
+  box.innerHTML=ansCard(esc(en),ok.o,esc(tr))+`<p class="mut sorn">${ok.approx?'Okunuş otomatik hazırlandı, yaklaşıktır'+(ok.guess?' (bazı kelimeler tahmin)':'')+'. Doğrusunu 🔊 ile dinle.':'Okunuş derslerdeki kelimelerden alındı.'}</p>`;
+  const sz=SZ.filter(x=>en.toLowerCase().split(/[^a-z']+/).includes(x[0].toLowerCase())).slice(0,6);
+  if(sz.length)box.innerHTML+=`<div class="sorw"><span class="mut">Cümledeki kelimeler:</span> ${sz.map(x=>`<span><b>${esc(x[0])}</b> = ${esc(x[1])}</span>`).join('')}</div>`}
+ catch(e){box.innerHTML='<p class="fb b">Çeviri şu an yapılamadı. İnternet bağlantını kontrol edip tekrar dene.</p>'}}
+$('sorform').addEventListener('submit',e=>{e.preventDefault();sorAsk($('sorq').value)});
+$('sorh').addEventListener('click',e=>{const b=e.target.closest('[data-sorq]');if(!b)return;$('sorq').value=b.dataset.sorq;sorAsk(b.dataset.sorq)});
+sorHist();
+/* ---- Profil ve avatar ---- */
+const AVS=['🦊','🐼','🐯','🦁','🐨','🐸','🐙','🦉','🐬','🐝','🦄','🐧','🐢','🦋','🚀','⚽','🎧','🎨','📐','🧠'];
+const AVC=['#5b3df5','#ff6f52','#0f9d74','#e0a100','#2a7fff','#c2338a'];
+let ME={avatar:'',color:''};
+const avHtml=(a,c,n)=>a?`<span class="avt" style="background:${c||'#5b3df5'}">${a}</span>`:`<span class="avt" style="background:${c||'#5b3df5'}">${esc((n||'?').trim()[0]||'?').toLocaleUpperCase('tr')}</span>`;
+function helloAv(){const h=$('hello');if(!h||ROLE!=='s')return;h.innerHTML='';const b=document.createElement('button');b.type='button';b.id='pfopen';b.className='pfbtn';b.innerHTML=avHtml(ME.avatar,ME.color,U)+' '+esc(U);h.append(b);const o=document.createElement('button');o.id='logout';o.textContent='Çıkış yap';h.append(o)}
+async function openProfile(){if(ROLE!=='s')return;['smain','hakkinda','sozluk','sor'].forEach(i=>$(i).hidden=true);$('profil').hidden=false;closeSide();scrollTo(0,0);
+ $('pfname').textContent=U;$('pfav').innerHTML=avHtml(ME.avatar,ME.color,U);
+ $('pfgrid').innerHTML=AVS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${a===ME.avatar}">${a}</button>`).join('')+`<div class="pf-cols">${AVC.map(c=>`<button type="button" data-avc="${c}" style="background:${c}" aria-label="Renk" aria-pressed="${c===ME.color}"></button>`).join('')}</div>`;
+ ['pftiles','pfweek','pfweak','pftopics','pfmis'].forEach(i=>$(i).innerHTML='<p class="mut">Yükleniyor…</p>');
+ let R={};try{const d=await me().get();R=d.exists?d.data():{}}catch(x){}
+ const st=R.stats||{},ok=Object.values(st).reduce((a,b)=>a+(b.ok|0),0),bad=Object.values(st).reduce((a,b)=>a+(b.bad|0),0),rate=ok+bad?Math.round(ok*100/(ok+bad)):null,days=R.days||{};
+ const tiles=[['⏱️',fmt(R.totalSec),'toplam çalışma'],['📅',fmt(days[today]),'bugün'],['🔥',(R.streak|0)+' gün','seri'],['📚',(R.lessons|0)+' / '+T.length,'tamamlanan ders'],['🎯',rate===null?'—':'%'+rate,'doğru oranı'],['✅',ok+' / '+(ok+bad),'doğru cevap']];
+ $('pftiles').innerHTML=tiles.map(([i,v,l])=>`<div><span>${i}</span><b>${v}</b><small>${l}</small></div>`).join('');
+ const W=[...Array(7)].map((_,k)=>{const d=new Date(Date.now()-(6-k)*864e5);return[['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][d.getDay()],days[ymd(d)]|0]}),mx=Math.max(60,...W.map(w=>w[1]));
+ $('pfweek').innerHTML=W.map(([n,s])=>`<div class="pf-day"><div class="pf-barw"><i style="height:${Math.round(s*100/mx)}%"></i></div><b>${s?Math.round(s/60)+' dk':'—'}</b><small>${n}</small></div>`).join('');
+ const rows=T.map((t,i)=>{const v=st['t'+i]||{};return{t:t.t,i,ok:v.ok|0,bad:v.bad|0}}).filter(r=>r.ok+r.bad);
+ const weak=rows.filter(r=>r.bad).sort((a,b)=>b.bad/(b.ok+b.bad)-a.bad/(a.ok+a.bad)||b.bad-a.bad).slice(0,3);
+ $('pfweak').innerHTML=weak.length?`<div class="pf-weak">${weak.map(r=>`<button type="button" data-t="${r.i}"><b>${esc(r.t)}</b><span>%${Math.round(r.bad*100/(r.ok+r.bad))} yanlış · ${r.bad} hata</span><small>Bu konuyu tekrar çalış →</small></button>`).join('')}</div>`:'<p class="mut">Henüz takıldığın bir konu yok. Test ve cümle çözdükçe burada görünecek.</p>';
+ $('pftopics').innerHTML=rows.length?`<div class="pf-tt">${rows.map(r=>{const p=Math.round(r.ok*100/(r.ok+r.bad));return`<div><span>${esc(r.t)}</span><div class="pf-bar"><i style="width:${p}%"></i></div><small>%${p} · ${r.ok}✓ ${r.bad}✗</small></div>`}).join('')}</div>`:'<p class="mut">Henüz cevap yok.</p>';
+ try{const q=await fs.collection('mistakes').where('uid','==',UID).get();const M=q.docs.map(d=>d.data()).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0)).slice(0,30);
+  $('pfmis').innerHTML=M.length?M.map(m=>`<div class="mis"><span class="mut">${esc(m.topic)} · ${esc(m.mode)} · ${ago(m.ts)}</span><br>Soru: ${esc(m.prompt)}<br>Senin cevabın: <b>${esc(m.given)}</b><br>Doğrusu: <span class="c">${esc(m.correct)}</span></div>`).join(''):'<p class="mut">Hiç yanlışın yok 🎉</p>'}
+ catch(x){$('pfmis').innerHTML='<p class="mut">Yanlışların listesi şu an okunamadı. Konulara göre sayıların yukarıda.</p>'}}
+function closeProfile(){$('profil').hidden=true;['smain','hakkinda','sozluk','sor'].forEach(i=>$(i).hidden=false);scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(!$('profil').hidden&&!b.closest('#profil')&&(b.dataset.t!==undefined||(b.tagName==='A'&&b.getAttribute('href')?.startsWith('#')))){closeProfile();return}
+ if(b.tagName==='A')return;
+ if(b.id==='pfopen'||b.id==='sdprof'){openProfile()}
+ else if(b.id==='pfback'){closeProfile()}
+ else if(b.dataset.av||b.dataset.avc){if(b.dataset.av)ME.avatar=b.dataset.av;if(b.dataset.avc)ME.color=b.dataset.avc;
+  if(me())me().set({avatar:ME.avatar,color:ME.color},{merge:true}).catch(()=>{});
+  $('pfav').innerHTML=avHtml(ME.avatar,ME.color,U);document.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.av===ME.avatar));document.querySelectorAll('[data-avc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.avc===ME.color));helloAv()}
+ else if(b.dataset.t!==undefined&&b.closest('#profil')){closeProfile();$('smain').scrollIntoView()}},true);
+/* ---- Sol menü ---- */
+function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
+ T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
+  const dn=(doneToday()&&cyc===0)||i<cyc;
+  out+=`<button data-t="${i}" aria-current="${i===S.topic}" title="${q_(x.t)}"><span class="n">${i+1}</span><span class="t">${i===li?'★ ':''}${x.t}</span>${dn?'<span class="ok2">✓</span>':''}</button>`});
+ box.innerHTML=out||'<p class="em">Bu adla bir ders yok.</p>'}
+const closeSide=()=>document.body.classList.remove('sideopen');
+$('menubtn').onclick=()=>document.body.classList.toggle('sideopen');
+$('scrim').onclick=closeSide;
+$('sdq').addEventListener('input',sideList);
+$('side').addEventListener('click',e=>{const a=e.target.closest('a.sd-link');if(!a)return;closeSide();if(a.dataset.sd==='today'){e.preventDefault();S=fresh(lessonIdx());render();$('smain').scrollIntoView()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+/* ---- Uygulama olarak yükleme ---- */
+let deferredPrompt=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!standalone)$('installbtn').hidden=false});
+$('installbtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice.catch(()=>{});deferredPrompt=null;$('installbtn').hidden=true}else{$('ioshint').hidden=!$('ioshint').hidden}};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('installbtn').hidden=false;
+addEventListener('appinstalled',()=>{$('installbtn').hidden=true;$('ioshint').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.claude?.hot?.snapshot(()=>S);
+lesList();
+
+const start=d=>{if(d&&d.topic!==undefined&&d.mode)S=Object.assign(S,d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<style id="theme2">
+:root{--bg:light-dark(#f6f4fe,#110f22);--card:light-dark(#ffffff,#1b1834);--ink:light-dark(#1c1838,#f2f0ff);--blue:light-dark(#5b3df5,#8f7bff);--soft:light-dark(#efebff,#252047);--line:light-dark(#e3ddfb,#342e60);--red:light-dark(#f25c3f,#ff8466);--yel:#ffcf5c;--mut:light-dark(#6c6893,#a9a4cf);--ok:light-dark(#0f9d74,#4fd6a8);--grad:linear-gradient(135deg,#4f35e8 0%,#7b4dff 50%,#ff6f52 100%);--sh:0 1px 2px rgba(40,25,120,.06),0 10px 30px -12px rgba(40,25,120,.22);--hd:'Outfit',Nunito,system-ui,sans-serif}
+body{background:var(--bg)}
+h1,h2,h3,.big,.q,.brand{font-family:var(--hd);letter-spacing:-.01em}
+button{border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
+button:hover:not(:disabled){border-color:var(--blue)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--blue) 70%,transparent)}
+.pri:hover:not(:disabled){background:color-mix(in srgb,var(--blue) 88%,#000);border-color:transparent}
+/* başlık */
+header{background:var(--grad);border-bottom:0;border-radius:0 0 28px 28px;padding:30px 0 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;width:340px;height:340px;right:-90px;top:-150px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
+header .w{position:relative;z-index:1}
+h1{font-weight:800}
+.st{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:16px;backdrop-filter:blur(6px)}
+.path i{height:7px;background:rgba(255,255,255,.25)}
+.path i.d{background:var(--yel)}.path i.n{background:#fff}
+header a{text-underline-offset:3px}
+/* konu ve sekmeler */
+.topics{padding:20px 2px 6px}
+.topics button{background:var(--card);border-color:var(--line);font-weight:700}
+.topics button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:5px;box-shadow:var(--sh)}
+.tabs button{border-radius:13px;color:var(--mut);background:transparent}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--blue) 70%,transparent)}
+/* kart */
+.card{background:var(--card);border:0;border-radius:26px;box-shadow:var(--sh);padding:26px}
+.big{color:var(--blue)!important;font-weight:800}
+.ok{color:var(--mut)}.ok b{color:var(--blue)}
+.tr{background:var(--yel);border-radius:12px}
+.cnt{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:800;color:var(--blue)}
+.say{border-color:transparent;background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.say:hover:not(:disabled){border-color:var(--red)}
+.opts button{background:var(--bg);border-color:var(--line)}
+.tip{background:var(--card);border-inline-start:4px solid var(--yel);border-radius:16px;box-shadow:var(--sh)}
+input[type=text],input[type=search],.lg input{background:var(--bg);border:1.5px solid var(--line)}
+input:focus{outline:none;border-color:var(--blue)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+/* ders anlatımı */
+.les{border-top:1.5px dashed var(--line)}
+.les h3{font-weight:700}
+.ex{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;align-items:flex-start}
+.ex .sm{border-radius:50%;width:44px;height:44px}
+.ex b{font-size:17px}
+.exo{display:block;color:var(--blue);font-size:15px;font-weight:600;margin:1px 0}
+.exo b{font-size:inherit;font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.exo::before{content:"🗣 ";font-size:13px}
+/* hakkında */
+.about{background:transparent;border-top:0;margin-top:34px}
+.about .w{background:var(--card);border-radius:28px;padding:30px 24px;box-shadow:var(--sh)}
+.steps li{background:var(--bg);border:1.5px solid var(--line)}
+.steps li::before{background:var(--grad)}
+.les-list button{background:var(--bg);border:1.5px solid var(--line)}
+/* sözlük */
+.sz{border-top:0;margin-top:34px}
+.sz .w{background:var(--card);border-radius:28px;padding:26px 24px 28px;box-shadow:var(--sh)}
+.sz h2{margin-top:4px}
+.sz-cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sz-list li{background:var(--bg);border:1.5px solid var(--line);border-radius:16px}
+.sz-list li button{border-radius:50%;width:44px;height:44px}
+.sz-list i{color:var(--mut)}.sz-list i b{color:var(--blue)}
+.sz-ok{display:block;color:var(--blue);font-size:14px;font-weight:600}
+.sz-ok b{font-weight:900;text-decoration:underline;text-underline-offset:2px}
+/* giriş */
+#login{background:var(--grad)}
+.lg{background:var(--card);border-radius:28px;box-shadow:0 30px 80px -20px rgba(20,10,80,.5)}
+.brand{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:800}
+.ltabs{background:var(--soft)}
+.ltabs button[aria-selected=true]{background:var(--card)}
+.lg .szlink{background:var(--soft);border-color:transparent}
+/* öğretmen */
+#teacher .scroll{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:4px 12px;margin-top:14px;overflow-x:auto}
+.mis,.tg div{background:var(--card);border:1.5px solid var(--line)}
+footer{padding-top:28px}
+.topics{scrollbar-width:thin;scrollbar-color:var(--line) transparent}.topics::-webkit-scrollbar{height:6px}.topics::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}.topics::-webkit-scrollbar-track{background:transparent}
+.opts button{line-height:1.35}.opts button:disabled{opacity:.55}.opts button.g,.opts button.b{opacity:1;color:var(--ink);font-weight:800}
+.lvl{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px;margin-inline-end:6px;vertical-align:1px;background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.lvl.lv-A2{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.topics button[aria-pressed=true] .lvl{background:rgba(255,255,255,.22);color:inherit}
+.les-list .lvh{grid-column:1/-1;font-family:var(--hd);font-weight:800;font-size:18px;margin-top:10px;color:var(--blue)}
+.why{background:color-mix(in srgb,var(--yel) 22%,var(--card));border:1.5px solid color-mix(in srgb,var(--yel) 70%,transparent);border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.55}
+.why .mut{color:var(--mut)}
+.about a{color:var(--blue);font-weight:700}
+.sz .w,.about .w{width:calc(100% - 32px);max-width:848px}
+</style>
+<style id="sidecss">
+
+.ansc{display:grid;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.ansc>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.ansc .al{flex:none;min-width:112px;font-size:13px;font-weight:800;color:var(--mut)}
+.ansc .ae{font-size:20px;font-weight:800;color:var(--ink)}
+.ansc .ao{font-size:17px;font-weight:600;color:var(--blue)}
+.ansc .ao b{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.ansc .at{font-size:17px}
+.ansc .say.sm{min-height:34px;width:34px;height:34px;padding:0;border-radius:50%}
+
+.sz-top button{flex:none}
+#sorres{display:grid;gap:10px;margin-top:6px}
+.sorn{font-size:13px;margin:6px 0 0}
+.sorh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px}
+.sorh button{min-height:34px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.sorw{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+#sor[hidden]{display:none}
+
+#profil[hidden]{display:none}
+.avt{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:17px;vertical-align:middle;flex:none}
+.pfbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff}
+.pf-top{display:flex;gap:16px;align-items:center}
+.pf-av .avt{width:84px;height:84px;font-size:46px;box-shadow:var(--sh)}
+.pf-top h2{margin:0}
+.pf-pick{margin:12px 0 4px}.pf-pick summary{cursor:pointer;font-weight:800;color:var(--blue)}
+.pf-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pf-grid>button{width:48px;height:48px;padding:0;font-size:24px;border-radius:14px}
+.pf-grid button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 30%,transparent)}
+.pf-cols{display:flex;gap:8px;width:100%}.pf-cols button{width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;border:3px solid transparent}
+.pf-cols button[aria-pressed=true]{border-color:var(--ink)}
+.pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:16px 0}
+.pf-tiles div{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:grid}
+.pf-tiles span{font-size:20px}.pf-tiles b{font-family:var(--hd);font-size:24px;line-height:1.2}.pf-tiles small{color:var(--mut);font-weight:700}
+#profil h3{font-family:var(--hd);margin:20px 0 8px}
+.pf-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.pf-day{display:grid;justify-items:center;gap:2px;font-size:12px}.pf-day b{font-size:12px}.pf-day small{color:var(--mut);font-weight:700}
+.pf-barw{height:110px;width:100%;max-width:44px;background:var(--soft);border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.pf-barw i{display:block;width:100%;background:var(--blue);border-radius:10px 10px 0 0}
+.pf-weak{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pf-weak button{display:grid;text-align:start;gap:2px;padding:12px 14px;border-color:color-mix(in srgb,var(--red) 50%,transparent);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.pf-weak span{color:var(--red);font-weight:800}.pf-weak small{color:var(--mut)}
+.pf-tt{display:grid;gap:6px}.pf-tt>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.pf-bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--red) 30%,transparent);overflow:hidden}.pf-bar i{display:block;height:100%;background:var(--ok)}
+.pf-tt small{color:var(--mut);font-weight:700;white-space:nowrap}
+#side{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--card);border-inline-end:1.5px solid var(--line);overflow-y:auto;z-index:8;padding:16px 10px 28px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#side[hidden]{display:none}
+.sd-brand{font-family:var(--hd);font-weight:800;font-size:28px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 10px 14px}
+.sd-link{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:0!important;background:transparent;min-height:40px;padding:8px 10px;border-radius:10px;font-weight:700;color:var(--ink);text-decoration:none;font-size:15px;box-shadow:none}
+.sd-link:hover{background:var(--soft)}
+.sd-link[hidden]{display:none}
+.sd-ios{font-size:13px;color:var(--mut);margin:0 10px 6px;background:var(--soft);border-radius:10px;padding:8px 10px}
+.sd-ios[hidden]{display:none}
+.sd-search{padding:8px 4px 2px}
+.sd-search input{width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.sd-h{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:16px 10px 6px}
+#sidelist button{display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:0;background:transparent;min-height:38px;padding:7px 10px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink);box-shadow:none}
+#sidelist button:hover{background:var(--soft)}
+#sidelist button[aria-current=true]{background:var(--soft);color:var(--blue);font-weight:800}
+#sidelist .n{flex:none;min-width:22px;color:var(--mut);font-weight:700;font-size:13px}
+#sidelist .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sidelist .ok2{color:var(--ok);font-weight:900}
+#sidelist .em{color:var(--mut);font-size:14px;padding:10px}
+#menubtn{display:none;align-items:center;gap:8px;margin:0 0 14px;min-height:40px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:15px;box-shadow:none}
+#scrim{display:none;position:fixed;inset:0;background:rgba(10,6,40,.45);z-index:7}
+.topics{display:none!important}
+@media (min-width:1000px){body.hasside{padding-inline-start:280px}}
+@media (max-width:999px){
+ #side{transform:translateX(-100%);transition:transform .22s ease;box-shadow:0 20px 60px -10px rgba(20,10,80,.45)}
+ body.sideopen #side{transform:none}
+ body.sideopen #scrim{display:block}
+ body.hasside #menubtn{display:inline-flex}
+}
+</style>
+</body>
+</html>
