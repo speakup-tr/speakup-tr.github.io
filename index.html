@@ -611,7 +611,7 @@ const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[.?!,]/g,'').repla
 const prev=t=>T.slice(0,Math.min(t,T.length-1)).flatMap(x=>x.w);
 
 let S={};
-const fresh=t=>({topic:t,mode:prev(t).length&&!doneToday()?'r':'d',i:0,f:false,q:null,r:null,ci:0,cs:false,ans:'',cl:null,cw:[],cretry:0,cwhy:'',cqs:{},si:0,sres:'',li:0,lans:'',lchk:false});
+const fresh=t=>({topic:t,mode:prev(t).length&&!doneToday()?'r':'d',i:0,f:false,q:null,r:null,ci:0,cs:false,ans:'',cl:null,cw:[],cretry:0,cwhy:'',cqs:{},si:0,sres:'',li:0,lans:'',lchk:false,tok:false,cok:false,cans:[]});
 S=fresh(lessonIdx());let resetArm=false;
 
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…','').replace(/→/g,','));u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
@@ -664,9 +664,10 @@ function diffExplain(ans,cor){const A=toks(ans),C=toks(cor);
  return '<b>Neden yanlış?</b><br>'+out.join('<br>')+`<br>Doğrusu: <b>${cor}</b>`}
 function redoQuiz(Q){return{qs:Q.qs.filter(q=>q.pick!==q.a).map(q=>{const oe=shuf(q.oe);return Object.assign({},q,{oe,opts:oe.map(y=>q.en?y[2]:y[0]),pick:null,why:''})}),i:0,retry:(Q.retry||0)+1}}
 const curIdx=()=>S.cl?S.cl[S.ci]:S.ci,curS=()=>T[S.topic].s[curIdx()],nS=()=>S.cl?S.cl.length:T[S.topic].s.length;
+function cMark(){const id=curIdx();if(!S.cans.includes(id))S.cans.push(id);if(S.cans.length>=nS()&&!S.cok){S.cok=S.cw.length<=nS()*.3}}
 function checkS(){const x=curS();say(x[0]);S.cwhy='';if(!S.ans.trim())return;const ok=norm(S.ans)===norm(x[0]);
  logAns(ok,{mode:S.cretry?'Cümle (tekrar)':'Cümle',prompt:x[2],correct:x[0],given:S.ans.trim()});
- if(!ok){if(!S.cw.includes(curIdx()))S.cw.push(curIdx());if(S.cretry)S.cwhy=diffExplain(S.ans,x[0])}}
+ if(!ok){if(!S.cw.includes(curIdx()))S.cw.push(curIdx());if(S.cretry)S.cwhy=diffExplain(S.ans,x[0])}cMark()}
 
 /* ---- Cümlelerde şıklı soru ---- */
 const ALT={am:['is','are'],is:['are','am'],are:['is','am'],was:['were'],were:['was'],has:['have'],have:['has'],does:['do'],do:['does'],"doesn't":["don't"],"don't":["doesn't"],"isn't":["aren't"],"aren't":["isn't"],"wasn't":["weren't"],"weren't":["wasn't"],"haven't":["hasn't"],"hasn't":["haven't"],a:['an'],an:['a'],this:['these'],these:['this'],that:['those'],those:['that'],him:['he'],me:['my'],my:['me'],our:['us'],us:['our'],in:['on'],on:['in'],much:['many'],many:['much'],some:['any'],their:['there'],there:['their'],than:['then'],who:['which'],which:['who'],did:['does'],went:['goed'],bought:['buyed'],saw:['seed'],ate:['eated'],had:['haved'],made:['maked'],came:['comed'],took:['taked'],better:['more good'],worse:['badder'],best:['goodest'],to:['for'],can:['cans'],will:['wills'],should:['should to'],must:['must to'],"i'm":['I is'],"it's":["it are"],"he's":["he are"],"she's":["she are"],"we're":["we is"],"they're":["they is"],"i'll":["I'll to"],"won't":["willn't"],never:['ever'],just:['yet'],yet:['just'],already:['yet'],too:['enough'],enough:['too'],well:['good'],slowly:['slow'],carefully:['careful'],quickly:['quick'],where:['what'],when:['where'],what:['who'],how:['what'],whose:["who's"]};
@@ -702,7 +703,7 @@ function mcqView(){const x=curS(),nn=nS(),id=curIdx();
   ${S.ci===nn-1?'<p class="mut">Son cümle. Bitirdiysen aşağıdan bugünkü dersi tamamla.</p>':''}`}
 function spick(o){const x=curS(),id=curIdx(),Q=S.cqs[id];if(!Q||Q.pick)return;Q.pick=o;const ok=o===x[0];say(x[0]);
  logAns(ok,{mode:S.cretry?'Cümle şık (tekrar)':'Cümle şık',prompt:x[2],correct:x[0],given:o});
- if(!ok){if(!S.cw.includes(id))S.cw.push(id);if(S.cretry)Q.why=diffExplain(o,x[0])}}
+ if(!ok){if(!S.cw.includes(id))S.cw.push(id);if(S.cretry)Q.why=diffExplain(o,x[0])}cMark()}
 
 /* ---- Sorulara görsel ---- */
 const EMO={};
@@ -740,12 +741,12 @@ function header(){
  $('tab-r').hidden=!prev(S.topic).length;
  document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.mode));
  $('tip').innerHTML='<b>Hatırlatma:</b> '+T[S.topic].tip;
- $('finish').textContent=doneToday()?'Bugünkü ders tamamlandı ✓ Yarın yeni konu':'Bugünkü dersi tamamla ✓';$('finish').disabled=doneToday();sideList();
+ {const dt=doneToday(),rd=S.tok&&S.cok,n=nS();$('finish').textContent=dt?'Bugünkü ders tamamlandı ✓ Yarın yeni konu':rd?'Bugünkü dersi tamamla ✓':'Dersi bitirmek için: '+(S.tok?'✅':'⬜')+' Test · '+(S.cok?'✅ Cümleler':(S.cretry?'⬜ Yanlış cümleler ':'⬜ Cümleler ')+Math.min(S.cans.length,n)+' / '+n);$('finish').disabled=dt||!rd;$('finish').title=rd?'':'Testi ve bütün cümleleri bitir. Çok yanlış yaparsan önce yanlışlarını tekrar yapman gerekir.'}sideList();
 }
 
 function quizView(Q,label,end){const q=Q.qs[Q.i];
  if(!q){const sc=Q.qs.filter(x=>x.pick===x.a).length;return`<div class="cnt">${label} bitti</div><div class="big">${sc} / ${Q.qs.length}</div>
-  <p>${sc===Q.qs.length?'Mükemmel, hepsi doğru!':sc>=Q.qs.length*.6?'Güzel iş! Yanlışlarına bir kez daha bak.':'Biraz daha tekrar iyi olur, testi yeniden dene.'}</p>${Q.qs.some(x=>x.pick!==x.a)?`<div class="row" style="margin-top:0"><button class="pri" data-a="redo">↻ Yanlışlarını tekrar yap (${Q.qs.filter(x=>x.pick!==x.a).length})</button></div>`:''}${end}`}
+  ${S.mode==='t'&&!S.tok?`<div class="why">⚠️ Yanlışın çok fazla (${Q.qs.length-sc} / ${Q.qs.length}). Dersi bitirebilmek için önce yanlışlarını tekrar yapman gerekiyor.</div>`:''}<p>${sc===Q.qs.length?'Mükemmel, hepsi doğru!':sc>=Q.qs.length*.6?'Güzel iş! Yanlışlarına bir kez daha bak.':'Biraz daha tekrar iyi olur, testi yeniden dene.'}</p>${Q.qs.some(x=>x.pick!==x.a)?`<div class="row" style="margin-top:0"><button class="pri" data-a="redo">↻ Yanlışlarını tekrar yap (${Q.qs.filter(x=>x.pick!==x.a).length})</button></div>`:''}${end}`}
  return`<div class="cnt">${Q.retry?'↻ Yanlışlar · '+Q.retry+'. tur · ':''}${label} · soru ${Q.i+1} / ${Q.qs.length} · ${q.en?'Türkçesi hangisi?':'İngilizcesi hangisi?'}</div>
   ${picFor(q.src?q.src[0]:q.p)}<div class="q">${q.p}${q.en?` <button class="say" data-a="say" data-x="${q_(strip(q.p))}" aria-label="Dinle">🔊</button>`:''}</div>
   <div class="opts">${q.opts.map(o=>`<button data-a="pick" data-o="${q_(o)}" class="${q.pick?(o===q.a?'g':o===q.pick?'b':''):''}" ${q.pick?'disabled':''}>${o}</button>`).join('')}</div>
@@ -790,7 +791,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(a==='prev'){S.i--;S.f=false}
  else if(a==='next'){if(S.i<tp.w.length-1){S.i++;S.f=false}else S.mode='t'}
  else if(a==='pick'){const Q=S.mode==='r'?S.r:S.q,q=Q.qs[Q.i];q.pick=b.dataset.o;if(q.src)srsUpd(q.src,q.pick===q.a);if(Q.retry&&q.pick!==q.a)q.why=why(q);if(q.pick===q.a&&!q.en)say(q.a);logAns(q.pick===q.a,{mode:S.mode==='r'?'Tekrar':'Test',prompt:strip(q.p),correct:q.a,given:q.pick})}
- else if(a==='qnext')(S.mode==='r'?S.r:S.q).i++;
+ else if(a==='qnext'){const Q=S.mode==='r'?S.r:S.q;Q.i++;if(S.mode==='t'&&Q.i>=Q.qs.length){const bad=Q.qs.filter(x=>x.pick!==x.a).length;if(bad<=Q.qs.length*.3)S.tok=true}}
  else if(a==='retest')S.q=null;
  else if(a==='rretest')S.r=null;
  else if(a==='tod')S.mode='d';
@@ -800,9 +801,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(a==='cprev'){S.ci--;S.cs=false;S.ans='';S.cwhy=''}
  else if(a==='cnext'){S.ci=S.ci<nS()-1?S.ci+1:0;S.cs=false;S.ans='';S.cwhy=''}
  else if(a==='spick'){spick(b.dataset.o)}
- else if(a==='credo'){S.cl=S.cw.slice();S.cw=[];S.cqs={};S.ci=0;S.cretry++;S.cs=false;S.ans='';S.cwhy=''}
+ else if(a==='credo'){S.cl=S.cw.slice();S.cw=[];S.cans=[];S.cqs={};S.ci=0;S.cretry++;S.cs=false;S.ans='';S.cwhy=''}
  else if(a==='redo'){if(S.mode==='r')S.r=redoQuiz(S.r);else S.q=redoQuiz(S.q)}
- else if(b.id==='finish'){if(!doneToday()){P.streak=P.last===yest?P.streak+1:1;P.lessons++;P.last=today;save();addXP(50)}}
+ else if(b.id==='finish'){if(!doneToday()&&S.tok&&S.cok){P.streak=P.last===yest?P.streak+1:1;P.lessons++;P.last=today;save();addXP(50)}}
  else if(b.id==='reset'){if(!resetArm){resetArm=true}else{resetArm=false;P={lessons:0,streak:0,last:''};save();S=fresh(0);scrollTo(0,0)}}
  else return;
  render();
