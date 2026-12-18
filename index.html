@@ -935,33 +935,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(me())me().set({avatar:ME.avatar,color:ME.color},{merge:true}).catch(()=>{});
   $('pfav').innerHTML=avHtml(ME.avatar,ME.color,U);document.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.av===ME.avatar));document.querySelectorAll('[data-avc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.avc===ME.color));helloAv()}
  else if(b.dataset.t!==undefined&&b.closest('#profil')){closeProfile();$('smain').scrollIntoView()}},true);
-/* ---- Wikimedia Commons fotoğrafları ---- */
-const IMQ={};
-`birthday=birthday cake candles;cake=birthday cake;party=birthday party balloons;calendar=wall calendar;clock=wall clock;morning=sunrise morning;night=night sky city;
-house=detached house;home=family house exterior;room=bedroom interior;bed=bed bedroom;bedroom=bedroom interior;kitchen=kitchen interior;bathroom=bathroom interior;garden=flower garden;window=house window;door=wooden front door;chair=wooden chair;table=dining table;desk=office desk;sofa=sofa living room;lamp=table lamp;fridge=refrigerator kitchen;key=house keys;keys=house keys;pillow=pillows on bed;wardrobe=wardrobe clothes;
-friend=friends smiling;friends=friends smiling;family=family portrait;mother=mother and child;father=father and son;baby=baby;children=children playing;child=child playing;teacher=teacher classroom;student=university students;students=university students;doctor=medical doctor;engineer=engineer helmet;designer=designer drawing;drawing=technical drawing;
-office=office interior;meeting=business meeting;computer=desktop computer;laptop=laptop computer;phone=smartphone;money=banknotes;
-school=school building;classroom=classroom;lesson=classroom lesson;book=book;books=books on shelf;homework=student homework;pen=ballpoint pen;pencil=pencils;
-breakfast=breakfast table;lunch=lunch plate;dinner=dinner plate;meat=grilled meat;fish=fish market;chicken=roast chicken;bread=bread loaf;egg=eggs;eggs=eggs;cheese=cheese;milk=glass of milk;water=glass of water;tea=turkish tea glass;coffee=cup of coffee;juice=orange juice glass;sugar=sugar cubes;salt=salt shaker;apple=red apple;apples=red apples;banana=bananas;orange=orange fruit;sushi=sushi;pizza=pizza;soup=soup bowl;glass=drinking glass;cup=coffee cup;cups=coffee cups;
-cat=cat;cats=cats;dog=dog;mouse=mouse animal;bird=bird;horse=horse;
-car=car;cars=parked cars;bus=city bus;train=passenger train;plane=airplane;bike=bicycle;taxi=taxi;ticket=train ticket;station=railway station;street=city street;bank=bank building;pharmacy=pharmacy;hospital=hospital building;market=supermarket aisle;supermarket=supermarket aisle;shop=clothing store;mosque=mosque;park=city park;cinema=cinema hall;hotel=hotel reception;airport=airport terminal;city=city skyline;istanbul=istanbul bosphorus;london=london;sivas=sivas;
-weather=weather sky;sun=sunny sky;sunny=sunny day;rain=rain;raining=rain street;snow=snow landscape;winter=winter landscape;summer=summer beach;spring=spring flowers;autumn=autumn leaves;mountain=mountain;everest=mount everest;
-football=football match;gym=gym;swimming=swimming pool;music=musical instruments;guitar=guitar;film=cinema;holiday=beach holiday;
-glasses=eyeglasses;jacket=jacket;uniform=school uniform;bag=handbag;hair=long hair;
-turkey=turkey flag;germany=germany flag;england=england flag;italy=italy flag;japan=japan flag;
-vampire=vampire costume;mars=mars planet;world=earth from space`.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)IMQ[p.slice(0,i).trim()]=p.slice(i+1).trim()});
-let IMC={};try{IMC=JSON.parse(localStorage.getItem('su-img')||'{}')}catch(e){}
-const imKey=en=>{for(const w of strip(String(en)).split(/[\s\/→]+/)){const k=stem(w);if(IMQ[k])return k}return null};
-async function imFetch(k){if(IMC[k]!==undefined)return IMC[k];
- const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch='+encodeURIComponent(IMQ[k]+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=640';
- try{const j=await fetch(u).then(r=>r.json());const P=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index);
-  const p=P.find(p=>{const i=p.imageinfo?.[0];return i&&/jpe?g|png/.test(i.mime)&&i.width>=400&&i.height>=250});
-  if(!p){IMC[k]=null}else{const i=p.imageinfo[0],m=i.extmetadata||{},tx=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.trim().slice(0,60)};
-   IMC[k]={src:i.thumburl,page:i.descriptionurl,by:tx(m.Artist?.value),lic:tx(m.LicenseShortName?.value)}}
-  try{localStorage.setItem('su-img',JSON.stringify(IMC))}catch(e){}return IMC[k]}catch(e){return null}}
-function loadPics(){document.querySelectorAll('.pic[data-imk]:not([data-done])').forEach(async el=>{el.dataset.done='1';const r=await imFetch(el.dataset.imk);if(!r||!el.isConnected)return;
- const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onload=()=>{if(!el.isConnected)return;el.classList.add('photo');el.innerHTML='';el.append(img);const c=document.createElement('a');c.className='credit';c.href=r.page.startsWith('https://')?r.page:'#';c.target='_blank';c.rel='noopener';c.textContent='📷 '+[r.by,r.lic].filter(Boolean).join(' · ')+' · Wikimedia Commons';el.append(c)};img.src=r.src})}
-new MutationObserver(loadPics).observe(document.getElementById('stage'),{childList:true,subtree:true});
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
@@ -1124,10 +1097,6 @@ footer{padding-top:28px}
 .pic span{display:inline-block;animation:pop .35s ease-out both;filter:drop-shadow(0 6px 10px rgba(40,25,120,.18))}
 .pic span:nth-child(2){animation-delay:.07s}.pic span:nth-child(3){animation-delay:.14s}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-
-.pic.photo{display:block;padding:0;background:var(--soft);overflow:hidden;position:relative;min-height:0}
-.pic.photo img{display:block;width:100%;height:clamp(150px,30vw,230px);object-fit:cover;animation:pop .35s ease-out both}
-.pic .credit{position:absolute;right:8px;bottom:6px;max-width:calc(100% - 16px);font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #side{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--card);border-inline-end:1.5px solid var(--line);overflow-y:auto;z-index:8;padding:16px 10px 28px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #side[hidden]{display:none}
 .sd-brand{font-family:var(--hd);font-weight:800;font-size:28px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 10px 14px}
