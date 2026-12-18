@@ -1063,9 +1063,10 @@ function srsQuiz(base){const due=shuf(dueW()).slice(0,8),rest=shuf(base.filter(w
 
 /* --- Telaffuz (Söyle) --- */
 let REC=null,RECON=false;
-function sayView(){const tp=T[S.topic],n=tp.s.length,x=tp.s[S.si%n];
- return`<div class="cnt">🎤 Telaffuz · cümle ${S.si+1} / ${n} · önce dinle, sonra mikrofona basıp söyle</div>${picFor(x[0])}
- <div class="big" style="font-size:clamp(24px,5.5vw,34px)">${x[0]}</div><div class="ok">🗣 <b>${x[1]}</b></div><div class="mut">🇹🇷 ${x[2]}</div>
+const CHARS=[['Elif','👩'],['Can','👦'],['Zeynep','👩‍🦱'],['Murat','🧔'],['Ayşe','👧'],['Emre','👨']];
+function sayView(){const tp=T[S.topic],n=tp.s.length,x=tp.s[S.si%n],ch=CHARS[(S.topic+S.si)%CHARS.length];
+ return`<div class="cnt">🎤 Telaffuz · cümle ${S.si+1} / ${n}</div><h3 class="gtitle">${ch[0]}'in söylediğini tekrar et</h3>
+ <div class="chr"><div class="bub"><button class="say sm" data-a="say" data-x="${q_(x[0])}" aria-label="Dinle">🔊</button><span>${x[0]}</span></div><div class="chf">${ch[1]}</div></div><div class="ok">🗣 <b>${x[1]}</b></div><div class="mut">🇹🇷 ${x[2]}</div>
  ${S.sres?`<div class="sres">${S.sres}</div>`:''}
  <div class="row"><button class="say" data-a="say" data-x="${q_(x[0])}">🔊 Dinle</button><button class="say" data-a="slow" data-x="${q_(x[0])}">🐢 Yavaş</button>
  ${SR?`<button class="pri ${RECON?'recon':''}" data-a="rec">${RECON?'⏹ Dinliyorum… bitir':'🎤 Şimdi sen söyle'}</button>`:''}
@@ -1140,20 +1141,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-story],[da
 const GW=ALLW.filter(w=>/^[A-Za-z]{3,10}$/.test(w[0])&&!/[→…\/(]/.test(w[2]));
 let G={mode:null};let gTimer=null;
 function gStart(mode){clearInterval(gTimer);const t0=Date.now();
- if(mode==='match'){const ws=shuf(GW).slice(0,6);G={mode,ws,en:shuf(ws),tr:shuf(ws),sel:null,done:new Set(),bad:0,t0,end:0}}
+ if(mode==='speak'){const ws=shuf(GW.filter(w=>!/[\s\/]/.test(w[0])&&EMO[stem(w[0])])).slice(0,5);G={mode,ws,i:0,res:'',tries:0,bad:0,t0,end:0}}
+ else if(mode==='match'||mode==='audio'){const ws=[],seen=new Set();for(const w of shuf(GW)){const k=w[2].toLowerCase();if(seen.has(k)||seen.has(w[0].toLowerCase()))continue;seen.add(k);seen.add(w[0].toLowerCase());ws.push(w);if(ws.length===(mode==='audio'?5:6))break}G={mode,ws,en:shuf(ws),tr:shuf(ws),sel:null,done:new Set(),bad:0,t0,end:0};if(mode==='audio')setTimeout(()=>say(G.en[0][0]),300)}
  else{const ws=shuf(GW.filter(w=>w[0].length<=8)).slice(0,5);G={mode,ws,i:0,got:'',left:shuf([...ws[0][0].toLowerCase()]),bad:0,t0,end:0}}
  gTimer=setInterval(()=>{const el=$('gtime');if(el&&!G.end)el.textContent=Math.floor((Date.now()-G.t0)/1000)+' sn';else if(G.end)clearInterval(gTimer)},500);drawGame()}
-function gFinish(){G.end=Date.now();clearInterval(gTimer);const sec=Math.round((G.end-G.t0)/1000),score=Math.max(10,(G.mode==='match'?120:150)-sec-G.bad*5);G.score=score;G.sec=sec;
+function gFinish(){G.end=Date.now();clearInterval(gTimer);const sec=Math.round((G.end-G.t0)/1000),score=Math.max(10,(G.mode==='match'||G.mode==='audio'?120:G.mode==='speak'?100:150)-sec-G.bad*5);G.score=score;G.sec=sec;
  if(score>XP.best){XP.best=score;if(me())me().set({best:score},{merge:true}).catch(()=>{})}if(ROLE==='s')addXP(Math.round(score/2),'games')}
 function drawGame(){const box=$('gbox');if(!box)return;
- if(!G.mode){box.innerHTML=`<div class="okgrid"><button type="button" class="okcard" data-g="match"><span class="oke">🧩</span><b>Kelime eşleştir</b><small>6 İngilizce kelimeyi Türkçeleriyle eşleştir. Ne kadar hızlı, o kadar çok puan.</small></button><button type="button" class="okcard" data-g="spell"><span class="oke">🔤</span><b>Harfleri diz</b><small>Türkçesine bakıp karışık harflerden İngilizce kelimeyi kur.</small></button></div>${XP.best?`<p class="mut">En iyi skorun: <b>${XP.best}</b></p>`:''}`;return}
+ if(!G.mode){box.innerHTML=`<div class="okgrid"><button type="button" class="okcard" data-g="match"><span class="oke">🧩</span><b>Kelime eşleştir</b><small>6 İngilizce kelimeyi Türkçeleriyle eşleştir. Ne kadar hızlı, o kadar çok puan.</small></button><button type="button" class="okcard" data-g="audio"><span class="oke">🎧</span><b>Dinle ve eşleştir</b><small>Kartlara dokun, İngilizce kelimeyi dinle, sonra Türkçesine dokun. Yazı yok, sadece kulağın!</small></button>${SR?'<button type="button" class="okcard" data-g="speak"><span class="oke">🗣️</span><b>Söyleyerek bil</b><small>Resme ve Türkçesine bak, İngilizcesini mikrofona söyle.</small></button>':''}<button type="button" class="okcard" data-g="spell"><span class="oke">🔤</span><b>Harfleri diz</b><small>Türkçesine bakıp karışık harflerden İngilizce kelimeyi kur.</small></button></div>${XP.best?`<p class="mut">En iyi skorun: <b>${XP.best}</b></p>`:''}`;return}
  const top=`<div class="grow"><button type="button" data-gback>← Oyunlar</button><span class="gstat">⏱️ <b id="gtime">${G.end?G.sec+' sn':'0 sn'}</b> · ❌ ${G.bad}</span></div>`;
  if(G.end){box.innerHTML=top+`<div class="gend"><div class="scbig g">${G.score}</div><p>puan · ${G.sec} saniye · ${G.bad} hata</p><button type="button" class="pri" data-g="${G.mode}">Tekrar oyna</button></div>`;return}
- if(G.mode==='match'){box.innerHTML=top+`<div class="gm"><div>${G.en.map(w=>`<button type="button" data-ge="${q_(w[0])}" class="${G.done.has(w[0])?'g':G.sel===w[0]?'sel':''}" ${G.done.has(w[0])?'disabled':''}>${esc(w[0])}</button>`).join('')}</div><div>${G.tr.map(w=>`<button type="button" data-gt="${q_(w[0])}" class="${G.done.has(w[0])?'g':''}" ${G.done.has(w[0])?'disabled':''}>${esc(w[2])}</button>`).join('')}</div></div><p class="mut small">Önce soldan İngilizce kelimeyi, sonra sağdan Türkçesini seç.</p>`;return}
+ if(G.mode==='match'||G.mode==='audio'){const A=G.mode==='audio';box.innerHTML=top+`<h3 class="gtitle">${A?'Eşleşen çiftlere dokun':'Kelimeleri eşleştir'}</h3><div class="gm${A?' ga':''}"><div>${G.en.map(w=>`<button type="button" data-ge="${q_(w[0])}" class="${G.done.has(w[0])?'g':G.sel===w[0]?'sel':''}" ${G.done.has(w[0])?'disabled':''}>${A&&!G.done.has(w[0])?'<span class="wave">🔊 <i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':esc(w[0])}</button>`).join('')}</div><div>${G.tr.map(w=>`<button type="button" data-gt="${q_(w[0])}" class="${G.done.has(w[0])?'g':''}" ${G.done.has(w[0])?'disabled':''}>${esc(w[2])}</button>`).join('')}</div></div><p class="mut small">${A?'Soldaki karta dokun, kelimeyi dinle. Sonra sağdan Türkçesini seç. İstediğin kadar tekrar dinleyebilirsin.':'Önce soldan İngilizce kelimeyi, sonra sağdan Türkçesini seç.'}</p>`;return}
+ if(G.mode==='speak'){const w=G.ws[G.i];box.innerHTML=top+`<h3 class="gtitle">Kelimenin İngilizcesini söyle</h3><div class="gsp"><div class="mut">Kelime ${G.i+1} / ${G.ws.length}</div><div class="spc">${picFor(w[0])}<div class="q">${esc(w[2])}</div></div>
+  ${G.res?`<div class="sres">${G.res}</div>`:''}<div class="row" style="justify-content:center"><button type="button" class="pri big-mic ${RECON?'recon':''}" data-gmic>${RECON?'⏹ Dinliyorum…':'🎤 Söyle'}</button></div><button type="button" data-gpass>Şimdi konuşamam →</button></div>`;return}
  const w=G.ws[G.i];box.innerHTML=top+`<div class="gsp"><div class="mut">Kelime ${G.i+1} / ${G.ws.length}</div>${picFor(w[0])}<div class="q">🇹🇷 ${esc(w[2])}</div><div class="gslots">${[...w[0].toLowerCase()].map((c,i)=>`<span class="${i<G.got.length?'f':''}">${i<G.got.length?esc(G.got[i]):''}</span>`).join('')}</div><div class="gletters">${G.left.map((c,i)=>`<button type="button" data-gl="${i}">${esc(c)}</button>`).join('')}</div><button type="button" data-gskip>Atla →</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#gbox'))return;
  if(b.dataset.g){gStart(b.dataset.g);return}if(b.hasAttribute('data-gback')){clearInterval(gTimer);G={mode:null};drawGame();return}
- if(G.mode==='match'){if(b.dataset.ge){G.sel=b.dataset.ge;say(G.sel);drawGame()}else if(b.dataset.gt&&G.sel){if(b.dataset.gt===G.sel){G.done.add(G.sel);G.sel=null;if(G.done.size===G.ws.length)gFinish()}else{G.bad++;b.classList.add('shake')}if(!b.classList.contains('shake'))drawGame();else setTimeout(drawGame,350)}}
+ if(G.mode==='match'||G.mode==='audio'){if(b.dataset.ge){G.sel=b.dataset.ge;say(G.sel);drawGame()}else if(b.dataset.gt&&G.sel){if(b.dataset.gt===G.sel){G.done.add(G.sel);G.sel=null;if(G.done.size===G.ws.length)gFinish()}else{G.bad++;b.classList.add('shake')}if(!b.classList.contains('shake'))drawGame();else setTimeout(drawGame,350)}}
+ else if(G.mode==='speak'){const w=G.ws[G.i];
+  const next=()=>{G.i++;G.res='';G.tries=0;if(G.i>=G.ws.length)gFinish();drawGame()};
+  if(b.hasAttribute('data-gpass')){G.bad++;G.res=`<div>Doğrusu: <b>${esc(w[0])}</b> 🔊</div>`;say(w[0]);drawGame();setTimeout(next,1800);return}
+  if(b.hasAttribute('data-gmic')){if(RECON){try{REC.stop()}catch(e){}return}
+   REC=new SR();REC.lang='en-US';REC.interimResults=false;REC.maxAlternatives=5;
+   REC.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript.trim());const tgt=wtok(w[0]).join(' ');const hit=alts.some(a=>wtok(a).join(' ')===tgt||wtok(a).includes(tgt)||wtok(a).map(stem).includes(stem(tgt)));
+    if(hit){G.res=`<div class="scbig g" style="font-size:30px">✓ ${esc(w[0])}</div>`;addXP(10,'pron');drawGame();setTimeout(next,1200)}
+    else{G.tries++;G.bad++;G.res=`<div class="mut">Duyduğum: “${esc(alts[0]||'')}”</div>`+(G.tries>=2?`<div>Doğrusu: <b>${esc(w[0])}</b>. Dinle ve bir kez daha dene.</div>`:'<div>Olmadı, bir daha dene.</div>');if(G.tries>=2)say(w[0]);drawGame()}};
+   REC.onerror=ev=>{G.res=`<div class="mut">${ev.error==='not-allowed'?'Mikrofon izni verilmedi.':'Ses duyamadım, tekrar dene.'}</div>`};
+   REC.onend=()=>{RECON=false;drawGame()};RECON=true;try{REC.start()}catch(e){RECON=false}drawGame()}
+  return}
  else if(G.mode==='spell'){const w=G.ws[G.i][0].toLowerCase();
   if(b.dataset.gl!==undefined){const c=G.left[+b.dataset.gl];if(c===w[G.got.length]){G.got+=c;G.left.splice(+b.dataset.gl,1)}else{G.bad++;b.classList.add('shake');setTimeout(drawGame,350);return}}
   else if(b.hasAttribute('data-gskip')){G.bad+=2;G.got=w}
@@ -1398,6 +1413,22 @@ footer{padding-top:28px}
 #okuma[hidden],#oyun[hidden]{display:none}
 
 .okh2{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px;font-family:var(--hd)}.okh2 small{font-family:inherit;font-size:13px;color:var(--mut);font-weight:700}
+
+.gtitle{font-family:var(--hd);font-size:22px;margin:4px 0 12px}
+.ga button[data-ge]{min-height:64px}
+.wave{display:inline-flex;align-items:center;gap:4px;color:var(--blue);font-size:20px}
+.wave i{display:inline-block;width:4px;border-radius:3px;background:var(--blue);height:10px}
+.wave i:nth-child(2){height:18px}.wave i:nth-child(3){height:28px}.wave i:nth-child(4){height:20px}.wave i:nth-child(5){height:30px}.wave i:nth-child(6){height:16px}.wave i:nth-child(7){height:8px}
+.ga button.sel .wave i{animation:wv .8s infinite alternate}.ga button.sel .wave i:nth-child(odd){animation-delay:.2s}
+@keyframes wv{to{transform:scaleY(.4)}}
+
+.chr{display:grid;justify-items:center;gap:6px;margin:8px 0 14px}
+.bub{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-size:clamp(20px,4.6vw,28px);font-weight:800;max-width:100%}
+.bub:after{content:'';position:absolute;left:38%;bottom:-11px;width:18px;height:18px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.bub span{text-decoration:underline dotted color-mix(in srgb,var(--mut) 60%,transparent);text-underline-offset:6px}
+.chf{font-size:96px;line-height:1;margin-top:8px}
+.spc{display:grid;justify-items:center;gap:6px;border:2px solid var(--line);border-radius:22px;padding:16px 26px;background:var(--card);min-width:220px}
+.big-mic{min-height:64px;min-width:220px;font-size:20px}
 #side{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--card);border-inline-end:1.5px solid var(--line);overflow-y:auto;z-index:8;padding:16px 10px 28px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #side[hidden]{display:none}
 .sd-brand{font-family:var(--hd);font-weight:800;font-size:28px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 10px 14px}
