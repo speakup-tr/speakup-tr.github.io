@@ -613,7 +613,8 @@ const app=firebase.initializeApp(FB_CONFIG),auth=firebase.auth(),fs=firebase.fir
 const me=()=>UID?fs.collection('students').doc(UID):null;
 let REF=null;
 const save=()=>{if(me())me().set({lessons:P.lessons,streak:P.streak,last:P.last},{merge:true}).catch(()=>{})};
-const logAns=(ok,o)=>{sfx(ok);if(!me())return;if(ok){XP.oks++;addXP(10);dayAdd(0,'oks')}const k='stats.t'+S.topic+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[S.topic].t},o)).catch(()=>{})};
+let TOPMAP=null;const topicOf=o=>{if(!TOPMAP){TOPMAP=new Map();T.forEach((t,i)=>{if(!LV(t))return;[...t.w,...t.s].forEach(x=>[x[0],x[2]].forEach(k=>{k=strip(String(k)).trim().toLowerCase();if(k&&!TOPMAP.has(k))TOPMAP.set(k,i)}))})}for(const k of [o.correct,o.prompt]){const i=TOPMAP.get(strip(String(k||'')).trim().toLowerCase());if(i!==undefined)return i}return S.topic};
+const logAns=(ok,o)=>{sfx(ok);if(!me())return;if(ok){XP.oks++;addXP(10);dayAdd(0,'oks')}const ti=S.mode==='r'?topicOf(o):S.topic;const k='stats.t'+ti+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[ti].t},o)).catch(()=>{})};
 const newer=(a,b)=>a.lessons>b.lessons||(a.lessons===b.lessons&&(a.last||'')>(b.last||''));
 const doneToday=()=>P.last===today;
 const lessonIdx=()=>Math.max(0,doneToday()?P.lessons-1:P.lessons)%T.length;
@@ -963,7 +964,7 @@ async function openProfile(){if(ROLE!=='s')return;['smain','hakkinda','sozluk','
  $('pfweak').innerHTML=weak.length?`<div class="pf-weak">${weak.map(r=>`<button type="button" data-t="${r.i}"><b>${esc(r.t)}</b><span>%${Math.round(r.bad*100/(r.ok+r.bad))} yanlış · ${r.bad} hata</span><small>Bu konuyu tekrar çalış →</small></button>`).join('')}</div>`:'<p class="mut">Henüz takıldığın bir konu yok. Test ve cümle çözdükçe burada görünecek.</p>';
  $('pftopics').innerHTML=rows.length?`<div class="pf-tt">${rows.map(r=>{const p=Math.round(r.ok*100/(r.ok+r.bad));return`<div><span>${esc(r.t)}</span><div class="pf-bar"><i style="width:${p}%"></i></div><small>%${p} · ${r.ok}✓ ${r.bad}✗</small></div>`}).join('')}</div>`:'<p class="mut">Henüz cevap yok.</p>';
  try{const q=await fs.collection('mistakes').where('uid','==',UID).get();const M=q.docs.map(d=>d.data()).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0)).slice(0,30);
-  $('pfmis').innerHTML=M.length?M.map(m=>`<div class="mis"><span class="mut">${esc(m.topic)} · ${esc(m.mode)} · ${ago(m.ts)}</span><br>Soru: ${esc(m.prompt)}<br>Senin cevabın: <b>${esc(m.given)}</b><br>Doğrusu: <span class="c">${esc(m.correct)}</span></div>`).join(''):'<p class="mut">Hiç yanlışın yok 🎉</p>'}
+  $('pfmis').innerHTML=M.length?M.map(m=>`<div class="mis"><span class="mut">${esc(/Tekrar/.test(m.mode||'')&&typeof topicOf==='function'?(T[topicOf(m)]||{}).t||m.topic:m.topic)} · ${esc(m.mode)} · ${ago(m.ts)}</span><br>Soru: ${esc(m.prompt)}<br>Senin cevabın: <b>${esc(m.given)}</b><br>Doğrusu: <span class="c">${esc(m.correct)}</span></div>`).join(''):'<p class="mut">Hiç yanlışın yok 🎉</p>'}
  catch(x){$('pfmis').innerHTML='<p class="mut">Yanlışların listesi şu an okunamadı. Konulara göre sayıların yukarıda.</p>'}}
 function closeProfile(){$('profil').hidden=true;['smain','hakkinda','sozluk','sor','okuma','oyun'].forEach(i=>$(i).hidden=false);scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
@@ -974,7 +975,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  else if(b.dataset.av||b.dataset.avc){if(b.dataset.av)ME.avatar=b.dataset.av;if(b.dataset.avc)ME.color=b.dataset.avc;
   if(me())me().set({avatar:ME.avatar,color:ME.color},{merge:true}).catch(()=>{});
   $('pfav').innerHTML=avHtml(ME.avatar,ME.color,U);document.querySelectorAll('[data-av]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.av===ME.avatar));document.querySelectorAll('[data-avc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.avc===ME.color));helloAv()}
- else if(b.dataset.t!==undefined&&b.closest('#profil')){closeProfile();$('smain').scrollIntoView()}},true);
+ else if(b.dataset.t!==undefined&&b.closest('#profil')){closeProfile();S=fresh(+b.dataset.t);S.mode='d';render();if(typeof go==='function')go('home',true);setTimeout(()=>$('smain').scrollIntoView({behavior:'smooth'}),30)}},true);
 const STORIES=[
 {id:'ali',lv:'A1',e:'🌅',t:"Ali's day",tr:'Ali\'nin bir günü',s:[
 ["Ali is a technical drawer.","Ali bir teknik ressam."],["He is twenty-two years old and he lives in Kocaeli.","Yirmi iki yaşında ve Kocaeli'de yaşıyor."],["Every day he gets up at seven o'clock.","Her gün saat yedide kalkar."],["He drinks tea and eats bread and cheese for breakfast.","Kahvaltıda çay içer, ekmek ve peynir yer."],["He goes to work by bus.","İşe otobüsle gider."],["At work, he draws parts on the computer.","İşte bilgisayarda parça çizer."],["In the evening, he studies English for fifteen minutes.","Akşamları on beş dakika İngilizce çalışır."],["He likes his job, but he is often tired.","İşini sever ama sık sık yorgundur."]],
