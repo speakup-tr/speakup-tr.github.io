@@ -1108,20 +1108,33 @@ document.addEventListener('keydown',e=>{if(e.target.id==='lans'&&e.key==='Enter'
 /* --- Okuma parçaları --- */
 let READ=new Set();try{READ=new Set(JSON.parse(localStorage.getItem('su-read')||'[]'))}catch(e){}
 let RS={open:null,ans:{},tr:{}};
+
+const mkOpt=(q,right,wrong)=>{const o=shuf([right,...wrong]);return [q,o,o.indexOf(right)]};
+const STOPW=new Set('this that with they them their there have from your what when where which about very really because every after before then also some much many more most only just into'.split(' '));
+window.__rq=()=>STORIES.map(s=>[s.id,genQ(s)]);
+function genQ(s){const out=shuf(s.q).slice(0,2).map(q=>mkOpt(q[0],q[1][q[2]],q[1].filter((x,i)=>i!==q[2])));
+ const ss=s.s.filter(x=>!/^(Dear|Love,)/.test(x[0]));
+ const a=ss[Math.random()*ss.length|0];out.push(mkOpt(`“${a[0]}” cümlesinin Türkçesi hangisi?`,a[1],shuf(ss.filter(x=>x!==a).map(x=>x[1])).slice(0,2)));
+ const words=t=>t.split(/\s+/).map(w=>w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'')).filter(w=>/^[a-z]{4,}$/.test(w)&&!STOPW.has(w));
+ for(const b of shuf(ss)){if(b===a)continue;const ws=words(b[0]);if(!ws.length)continue;const w=ws[Math.random()*ws.length|0];
+  const inB=new Set(b[0].toLowerCase().split(/[^a-z']+/));const others=[...new Set(ss.flatMap(x=>words(x[0])))].filter(x=>!inB.has(x.toLowerCase()));if(others.length<2)continue;
+  out.push(mkOpt(`Boşluğa ne gelir? “${b[0].replace(new RegExp('(^|[^A-Za-z])'+w+'(?=[^A-Za-z]|$)'),'$1_____')}”`,w,shuf(others).slice(0,2)));break}
+ return shuf(out)}
 function drawRead(){const box=$('okbox');if(!box)return;
  if(!RS.open){const card=s=>`<button type="button" class="okcard" data-story="${s.id}"><span class="oke">${s.e}</span><span class="lvl lv-${s.lv}">${s.lv}</span><b>${esc(s.t)}</b><small>${esc(s.tr)}</small>${READ.has(s.id)?'<em>✓ Okundu</em>':''}</button>`;box.innerHTML=['A1','A2'].map(l=>{const L=STORIES.filter(x=>x.lv===l);return `<h3 class="okh2">${l} hikayeleri <small>${L.filter(x=>READ.has(x.id)).length} / ${L.length} okundu</small></h3><div class="okgrid">${L.map(card).join('')}</div>`}).join('');return}
- const s=STORIES.find(x=>x.id===RS.open),done=s.q.every((q,i)=>RS.ans[i]!==undefined),sc=s.q.filter((q,i)=>RS.ans[i]===q[2]).length;
+ const s=STORIES.find(x=>x.id===RS.open);if(!RS.qs)RS.qs=genQ(s);const Q=RS.qs,done=Q.every((q,i)=>RS.ans[i]!==undefined),sc=Q.filter((q,i)=>RS.ans[i]===q[2]).length;
  box.innerHTML=`<button type="button" data-rback>← Hikayeler</button><h3 class="okh">${s.e} ${esc(s.t)} <span class="lvl lv-${s.lv}">${s.lv}</span></h3>
  <p class="mut small">Cümleye dokun: Türkçesi ve okunuşu açılır. 🔊 ile dinle.</p>
  <div class="oktext">${s.s.map(([en,tr],i)=>`<div class="oks"><button class="say sm" data-a="say" data-x="${q_(en)}" aria-label="Dinle">🔊</button><div data-rs="${i}"><b>${esc(en)}</b>${RS.tr[i]?`<span class="ok2">🗣 ${(PR&&en.split(/\s+/).map(w=>PR[w.toLowerCase().replace(/[^a-z']/g,'')]||'').filter(Boolean).length>=en.split(/\s+/).length*.6)?en.split(/\s+/).map(w=>PR[w.toLowerCase().replace(/[^a-z']/g,'')]||w).join(' '):'🔊 ile dinle'}</span><span class="mut">🇹🇷 ${esc(tr)}</span>`:''}</div></div>`).join('')}</div>
- <h3>Sorular</h3>${s.q.map((q,i)=>`<div class="okq"><b>${i+1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o,j)=>`<button type="button" data-rq="${i}" data-ro="${j}" class="${RS.ans[i]!==undefined?(j===q[2]?'g':j===RS.ans[i]?'b':''):''}" ${RS.ans[i]!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div></div>`).join('')}
- ${done?`<div class="fb ${sc===s.q.length?'g':'b'}">${sc} / ${s.q.length} doğru ${sc===s.q.length?'🎉':''}</div>`:''}`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-story],[data-rback],[data-rs],[data-rq]');if(!b||!b.closest('#okbox'))return;
+ <h3>Sorular</h3>${Q.map((q,i)=>`<div class="okq"><b>${i+1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o,j)=>`<button type="button" data-rq="${i}" data-ro="${j}" class="${RS.ans[i]!==undefined?(j===q[2]?'g':j===RS.ans[i]?'b':''):''}" ${RS.ans[i]!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div></div>`).join('')}
+ ${done?`<div class="fb ${sc===Q.length?'g':'b'}">${sc} / ${Q.length} doğru ${sc===Q.length?'🎉':''}</div><button type="button" class="pri" data-rnew>🔄 Yeni sorular</button>`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-story],[data-rback],[data-rs],[data-rq],[data-rnew]');if(!b||!b.closest('#okbox'))return;
  if(b.dataset.story){RS={open:b.dataset.story,ans:{},tr:{}};drawRead();$('okuma').scrollIntoView()}
  else if(b.hasAttribute('data-rback')){RS.open=null;drawRead()}
+ else if(b.hasAttribute('data-rnew')){RS.qs=null;RS.ans={};drawRead();document.querySelector('#okbox .okq')?.scrollIntoView({block:'center'})}
  else if(b.dataset.rs!==undefined){RS.tr[b.dataset.rs]=!RS.tr[b.dataset.rs];drawRead()}
- else if(b.dataset.rq!==undefined){const s=STORIES.find(x=>x.id===RS.open),i=+b.dataset.rq;RS.ans[i]=+b.dataset.ro;
-  if(s.q.every((q,k)=>RS.ans[k]!==undefined)&&!READ.has(s.id)){READ.add(s.id);try{localStorage.setItem('su-read',JSON.stringify([...READ]))}catch(x){}const sc=s.q.filter((q,k)=>RS.ans[k]===q[2]).length;if(ROLE==='s')addXP(20+sc*10,'reads')}drawRead()}});
+ else if(b.dataset.rq!==undefined){const s=STORIES.find(x=>x.id===RS.open),Q=RS.qs,i=+b.dataset.rq;if(RS.ans[i]!==undefined)return;RS.ans[i]=+b.dataset.ro;
+  if(Q.every((q,k)=>RS.ans[k]!==undefined)&&!READ.has(s.id)){READ.add(s.id);try{localStorage.setItem('su-read',JSON.stringify([...READ]))}catch(x){}const sc=Q.filter((q,k)=>RS.ans[k]===q[2]).length;if(ROLE==='s')addXP(20+sc*10,'reads')}drawRead()}});
 
 /* --- Kelime oyunları --- */
 const GW=ALLW.filter(w=>/^[A-Za-z]{3,10}$/.test(w[0])&&!/[→…\/(]/.test(w[2]));
