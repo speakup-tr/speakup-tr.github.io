@@ -36,15 +36,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <a class="sd-link" href="#smain" data-sd="today">⭐ Bugünün dersi</a>
 <button type="button" class="sd-link" id="sdprof">👤 Profilim</button>
 <button type="button" class="sd-link" id="sdsrs">🧠 Akıllı tekrar</button>
+<button type="button" class="sd-link" id="sdlvl">🧭 Seviye testi</button>
 <a class="sd-link" href="#okuma">📖 Okuma</a>
 <a class="sd-link" href="#oyun">🎮 Oyunlar <span class="sdn" style="background:var(--ok)">YENİ</span></a>
 <a class="sd-link" href="#sor">💬 Nasıl söylenir?</a>
 <a class="sd-link" href="#sozluk">📖 Sözlük</a>
+<button type="button" class="sd-link" id="sdnew">✨ Neler yeni?</button>
 <a class="sd-link" href="#hakkinda">ℹ️ Bu program hakkında</a>
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 18.12 · v7</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 18.12 · v8</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -86,6 +88,7 @@ h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:90
 </style>
 <main class="w" id="smain">
 <div id="ann"></div>
+<section id="dtoday" class="today" hidden aria-label="Bugün"></section>
 <nav class="topics" id="topics" aria-label="Konular"></nav>
 <div class="tabs" role="tablist">
 <button role="tab" data-m="r" id="tab-r">Tekrar</button>
@@ -601,7 +604,7 @@ const app=firebase.initializeApp(FB_CONFIG),auth=firebase.auth(),fs=firebase.fir
 const me=()=>UID?fs.collection('students').doc(UID):null;
 let REF=null;
 const save=()=>{if(me())me().set({lessons:P.lessons,streak:P.streak,last:P.last},{merge:true}).catch(()=>{})};
-const logAns=(ok,o)=>{if(!me())return;if(ok){XP.oks++;addXP(10)}const k='stats.t'+S.topic+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[S.topic].t},o)).catch(()=>{})};
+const logAns=(ok,o)=>{sfx(ok);if(!me())return;if(ok){XP.oks++;addXP(10);dayAdd(0,'oks')}const k='stats.t'+S.topic+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[S.topic].t},o)).catch(()=>{})};
 const newer=(a,b)=>a.lessons>b.lessons||(a.lessons===b.lessons&&(a.last||'')>(b.last||''));
 const doneToday=()=>P.last===today;
 const lessonIdx=()=>Math.max(0,doneToday()?P.lessons-1:P.lessons)%T.length;
@@ -804,7 +807,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(a==='spick'){spick(b.dataset.o)}
  else if(a==='credo'){S.cl=S.cw.slice();S.cw=[];S.cans=[];S.cqs={};S.ci=0;S.cretry++;S.cs=false;S.ans='';S.cwhy=''}
  else if(a==='redo'){if(S.mode==='r')S.r=redoQuiz(S.r);else S.q=redoQuiz(S.q)}
- else if(b.id==='finish'){if(!doneToday()&&S.tok&&S.cok){P.streak=P.last===yest?P.streak+1:1;P.lessons++;P.last=today;save();addXP(50)}}
+ else if(b.id==='finish'){if(!doneToday()&&S.tok&&S.cok){P.streak=P.last===yest?P.streak+1:1;P.lessons++;P.last=today;save();addXP(50);dayAdd(0,'lesson');confetti()}}
  else if(b.id==='reset'){if(!resetArm){resetArm=true}else{resetArm=false;P={lessons:0,streak:0,last:''};save();S=fresh(0);scrollTo(0,0)}}
  else return;
  render();
@@ -845,7 +848,7 @@ async function start2(u){if(started===u.uid)return;started=u.uid;
   ROLE='t';$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=true;$('hakkinda').hidden=true;$('sozluk').hidden=true;$('sor').hidden=true;$('profil').hidden=true;$('okuma').hidden=true;$('oyun').hidden=true;$('side').hidden=true;document.body.classList.remove('hasside');$('teacher').hidden=false;U=u.email;hello();$('today').textContent='Öğretmen paneli';loadTeacher();loadTAnn();return}
  ROLE='s';UID=u.uid;U=u.displayName||(u.email||'').split('@')[0];
  try{const d=await me().get();const R=d.exists?d.data():{};if(R.name)U=R.name;ME={avatar:R.avatar||'',color:R.color||''};XP={xp:R.xp|0,pron:R.pron|0,listen:R.listen|0,games:R.games|0,reads:R.reads|0,best:R.best|0,oks:Object.values(R.stats||{}).reduce((a,b)=>a+(b.ok|0),0)};if(R.srs&&typeof R.srs==='object'){for(const k in R.srs){if(!SRS[k]||(R.srs[k].d||'')>(SRS[k].d||''))SRS[k]=R.srs[k]}}EARNED=null;P={lessons:R.lessons|0,streak:R.streak|0,last:R.last||''};if(!d.exists)await me().set({name:U,created:FV.serverTimestamp(),lessons:0,streak:0,last:'',totalSec:0},{merge:true});me().update({lastSeen:FV.serverTimestamp()}).catch(()=>{})}catch(x){}
- S=fresh(lessonIdx());$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('sozluk').hidden=false;$('sor').hidden=false;$('szback').hidden=true;$('side').hidden=false;document.body.classList.add('hasside');$('teacher').hidden=true;hello();render();checkBadges();sideSrs();loadAnn()}
+ S=fresh(lessonIdx());$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('sozluk').hidden=false;$('sor').hidden=false;$('szback').hidden=true;$('side').hidden=false;document.body.classList.add('hasside');$('teacher').hidden=true;hello();render();checkBadges();sideSrs();loadAnn();drawToday()}
 auth.onAuthStateChanged(u=>{if(u){if(!signingUp)start2(u)}else{started=null;ROLE=null;UID=null;P={lessons:0,streak:0,last:''};$('teacher').hidden=true;$('smain').hidden=false;$('login').hidden=false;msg('')}});
 const fmt=s=>{s=s|0;const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} sa ${m} dk`:`${m} dk`};
 const ago=t=>{if(!t)return'—';const d=t.toDate?t.toDate():new Date(t),m=(Date.now()-d)/6e4|0;return m<1?'şimdi':m<60?m+' dk önce':m<1440?(m/60|0)+' sa önce':(m/1440|0)+' gün önce'};
@@ -1041,7 +1044,7 @@ function sayRate(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUt
 let XP={xp:0,pron:0,listen:0,games:0,reads:0,oks:0,best:0};
 const lvlOf=x=>Math.floor(Math.sqrt((x|0)/50))+1,lvlXp=l=>50*(l-1)*(l-1);
 function addXP(n,kind){XP.xp+=n;if(kind)XP[kind]=(XP[kind]|0)+1;const up={xp:FV.increment(n)};if(kind)up[kind]=FV.increment(1);if(me())me().set(up,{merge:true}).catch(()=>{});
- const el=$('xpv');if(el)el.textContent=XP.xp;checkBadges()}
+ const el=$('xpv');if(el)el.textContent=XP.xp;checkBadges();dayAdd(n,kind)}
 const BADGES=[['ilk','🌱','İlk adım','İlk dersini tamamla',r=>r.lessons>=1],['seri3','🔥','3 gün seri','3 gün üst üste çalış',r=>r.streak>=3],['seri7','🔥','Bir hafta','7 gün üst üste çalış',r=>r.streak>=7],['seri30','🏅','Bir ay','30 gün üst üste çalış',r=>r.streak>=30],
  ['d50','🎯','Keskin nişancı','50 doğru cevap',r=>r.oks>=50],['d500','💯','Usta','500 doğru cevap',r=>r.oks>=500],['tel','🎤','Bülbül','10 cümleyi doğru söyle',r=>r.pron>=10],['din','🎧','Kulağı açık','10 dinleme sorusunu bil',r=>r.listen>=10],
  ['oyun','🎮','Oyuncu','5 oyun bitir',r=>r.games>=5],['oku','📖','Kitap kurdu','3 hikaye oku',r=>r.reads>=3],['xp1k','⭐','1000 XP','1000 XP topla',r=>r.xp>=1000],['a1','🥉','A1 tamam','A1 derslerinin hepsini bitir',r=>r.lessons>=A1N],['a2','🥇','A2 tamam','Bütün dersleri bitir',r=>r.lessons>=ALLN]];
@@ -1159,7 +1162,7 @@ function drawGame(){const box=$('gbox');if(!box)return;
  const w=G.ws[G.i];box.innerHTML=top+`<div class="gsp"><div class="mut">Kelime ${G.i+1} / ${G.ws.length}</div>${picFor(w[0])}<div class="q">🇹🇷 ${esc(w[2])}</div><div class="gslots">${[...w[0].toLowerCase()].map((c,i)=>`<span class="${i<G.got.length?'f':''}">${i<G.got.length?esc(G.got[i]):''}</span>`).join('')}</div><div class="gletters">${G.left.map((c,i)=>`<button type="button" data-gl="${i}">${esc(c)}</button>`).join('')}</div><button type="button" data-gskip>Atla →</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#gbox'))return;
  if(b.dataset.g){gStart(b.dataset.g);return}if(b.hasAttribute('data-gback')){clearInterval(gTimer);G={mode:null};drawGame();return}
- if(G.mode==='match'||G.mode==='audio'){if(b.dataset.ge){G.sel=b.dataset.ge;say(G.sel);drawGame()}else if(b.dataset.gt&&G.sel){if(b.dataset.gt===G.sel){G.done.add(G.sel);G.sel=null;if(G.done.size===G.ws.length)gFinish()}else{G.bad++;b.classList.add('shake')}if(!b.classList.contains('shake'))drawGame();else setTimeout(drawGame,350)}}
+ if(G.mode==='match'||G.mode==='audio'){if(b.dataset.ge){G.sel=b.dataset.ge;say(G.sel);drawGame()}else if(b.dataset.gt&&G.sel){if(b.dataset.gt===G.sel){G.done.add(G.sel);sfx(true);G.sel=null;if(G.done.size===G.ws.length)gFinish()}else{G.bad++;sfx(false);b.classList.add('shake')}if(!b.classList.contains('shake'))drawGame();else setTimeout(drawGame,350)}}
  else if(G.mode==='speak'){const w=G.ws[G.i];
   const next=()=>{G.i++;G.res='';G.tries=0;if(G.i>=G.ws.length)gFinish();drawGame()};
   if(b.hasAttribute('data-gpass')){G.bad++;G.res=`<div>Doğrusu: <b>${esc(w[0])}</b> 🔊</div>`;say(w[0]);drawGame();setTimeout(next,1800);return}
@@ -1209,6 +1212,81 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id==='annsend'){const t=$('anntext').value.trim();if(!t)return;b.disabled=true;try{await fs.collection('announcements').add({text:t.slice(0,600),by:U,ts:FV.serverTimestamp()});$('anntext').value='';loadTAnn()}catch(x){$('tann').insertAdjacentHTML('afterbegin','<p class="fb b">Gönderilemedi: '+esc(x.code||x)+'</p>')}b.disabled=false}
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
+/* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
+const NEWV='v15';
+const NEWS=[
+['🎮','Yeni oyunlar','Dinle ve eşleştir: sadece sesle kelime eşleştir. Söyleyerek bil: resme bak, İngilizcesini mikrofona söyle.'],
+['🎤','Karakterle konuş','Söyle sekmesinde Elif, Can, Zeynep gibi karakterlerin cümlesini tekrar et.'],
+['📖','20 hikaye','Okuma bölümünde 10 A1 + 10 A2 hikaye var. Sorular her açışta değişiyor.'],
+['🎯','Günlük hedef ve görevler','Ana sayfada her gün yeni 3 görev ve XP hedefin var. Bitirince bonus XP.'],
+['💡','Günün kelimesi','Her gün yeni bir kelime, okunuşu ve örneğiyle.'],
+['🧭','Seviye testi','Nereden başlayacağını bilmiyor musun? Sol menüden 20 soruluk testi çöz.'],
+['✅','Dersi bitirme kuralı','Dersi bitirmek için testi ve bütün cümleleri yapmalısın. Çok yanlış varsa önce yanlışlar tekrar edilir.'],
+['🔔','Sesler','Doğru ve yanlış cevaplarda kısa ses çalar. Ana sayfadan kapatabilirsin.']];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dseed=()=>{let h=0;for(const c of dkey())h=(h*31+c.charCodeAt(0))>>>0;return h};
+
+/* ---- modal ---- */
+function modal(html){closeModal();const m=document.createElement('div');m.className='md';m.id='md';m.innerHTML=`<div class="mdc" role="dialog" aria-modal="true"><button type="button" class="mdx" data-mdx aria-label="Kapat">✕</button>${html}</div>`;document.body.append(m);setTimeout(()=>m.classList.add('on'),10)}
+function closeModal(){const m=$('md');if(m)m.remove()}
+document.addEventListener('click',e=>{if(e.target.id==='md'||e.target.closest('[data-mdx]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---- neler yeni ---- */
+function showNews(){modal(`<h2 class="mdh">✨ Neler yeni?</h2><p class="mut">SpeakUp'a yeni özellikler geldi:</p><div class="nwl">${NEWS.map(([i,t,d])=>`<div class="nw"><span>${i}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div><button type="button" class="pri" data-mdx style="width:100%">Hadi başlayalım 🚀</button>`);LS.set('su-new',NEWV)}
+setTimeout(()=>{if(LS.get('su-new','')!==NEWV)showNews()},1200);
+
+/* ---- sesler ve konfeti ---- */
+let ACtx=null;
+function sfx(ok){if(!LS.get('su-sfx',true))return;try{ACtx=ACtx||new (window.AudioContext||window.webkitAudioContext)();const t=ACtx.currentTime;
+ (ok?[[660,0],[880,.09]]:[[220,0],[180,.12]]).forEach(([f,d])=>{const o=ACtx.createOscillator(),g=ACtx.createGain();o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(ACtx.destination);o.start(t+d);o.stop(t+d+.18)})}catch(e){}}
+function confetti(){const box=document.createElement('div');box.className='cf';const em=['🎉','⭐','✨','🎊','💜','🧡'];for(let i=0;i<28;i++){const s=document.createElement('span');s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';s.style.fontSize=(18+Math.random()*18)+'px';box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),2600)}
+
+/* ---- günlük sayaç, hedef, görevler ---- */
+const QPOOL=[['xp',60,'⚡','60 XP kazan'],['reads',1,'📖','1 hikaye oku'],['games',2,'🎮','2 oyun bitir'],['pron',3,'🎤','3 cümleyi doğru söyle'],['listen',3,'🎧','3 dinleme sorusunu bil'],['oks',15,'💯','15 doğru cevap ver'],['lesson',1,'⭐','Bugünkü dersi tamamla']];
+function dayGet(){let d=LS.get('su-day',null);if(!d||d.d!==dkey())d={d:dkey(),xp:0,done:[],goal:false};return d}
+function dayQuests(){const s=dseed(),idx=[...QPOOL.keys()];for(let i=idx.length-1;i>0;i--){const j=(s>>>(i%24))%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>QPOOL[i])}
+let DAYLOCK=false;
+function dayAdd(n,kind){if(ROLE!=='s'||DAYLOCK)return;const d=dayGet();d.xp+=n|0;if(kind)d[kind]=(d[kind]|0)+1;
+ const bonus=[];dayQuests().forEach(q=>{if(!d.done.includes(q[0])&&(d[q[0]]|0)>=q[1]){d.done.push(q[0]);bonus.push(q)}});
+ const goal=LS.get('su-goal',50);let goalHit=false;if(!d.goal&&d.xp>=goal){d.goal=true;goalHit=true}
+ LS.set('su-day',d);
+ bonus.forEach(q=>{toast(`${q[2]} Görev tamam: ${q[3]} · +20 XP`);DAYLOCK=true;addXP(20);DAYLOCK=false;const dd=dayGet();dd.xp+=20;LS.set('su-day',dd)});
+ if(goalHit){setTimeout(()=>{toast('🎯 Günlük hedefine ulaştın!');confetti()},bonus.length?900:0)}else if(bonus.length)confetti();
+ drawToday()}
+function wotd(){const W=ALLW.filter(w=>/^[A-Za-z -]{3,14}$/.test(w[0])&&!/[→…\/(]/.test(w[2]));return W[dseed()%W.length]}
+function drawToday(){const box=$('dtoday');if(!box)return;if(ROLE!=='s'){box.hidden=true;return}box.hidden=false;
+ const d=dayGet(),goal=LS.get('su-goal',50),pc=Math.min(100,Math.round(d.xp*100/goal)),qs=dayQuests(),w=wotd(),ex=T.flatMap(t=>t.s).find(s=>new RegExp('\\b'+w[0].replace(/[^A-Za-z' ]/g,'')+'\\b','i').test(s[0]));
+ box.innerHTML=`<div class="td-goal"><div class="ring" style="--p:${pc}"><b>${d.xp}</b><small>/ ${goal} XP</small></div><div><h3>🎯 Günlük hedef</h3><p class="mut small">${d.goal?'Bugünkü hedefine ulaştın, harika! 🎉':`Hedefe ${Math.max(0,goal-d.xp)} XP kaldı.`}</p>
+ <div class="gsel">${[[30,'Rahat'],[50,'Normal'],[100,'Ciddi']].map(([v,l])=>`<button type="button" data-goal="${v}" class="${v===goal?'on':''}">${l} ${v}</button>`).join('')}</div>
+ <button type="button" class="sfxb" data-sfx>${LS.get('su-sfx',true)?'🔔 Sesler açık':'🔕 Sesler kapalı'}</button></div></div>
+ <div class="td-q"><h3>📋 Bugünün görevleri</h3>${qs.map(q=>{const v=Math.min(q[1],d[q[0]]|0),ok=d.done.includes(q[0]);return`<div class="tq ${ok?'ok':''}"><span>${ok?'✅':q[2]}</span><div><b>${q[3]}</b><div class="pbar"><i style="width:${v*100/q[1]}%"></i></div></div><small>${v}/${q[1]}</small></div>`}).join('')}<p class="mut small">Her görev +20 XP. Görevler her gün yenilenir.</p></div>
+ <div class="td-w"><h3>💡 Günün kelimesi</h3><div class="wd"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button><div><b>${esc(w[0])}</b><span class="ok2">🗣 ${w[1]}</span><span>🇹🇷 ${esc(w[2])}</span></div></div>${ex?`<div class="mut small">Örnek: <i>${esc(ex[0])}</i> · ${esc(ex[2])}</div>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goal],[data-sfx]');if(!b||!b.closest('#dtoday'))return;
+ if(b.dataset.goal){LS.set('su-goal',+b.dataset.goal);const d=dayGet();if(d.xp<+b.dataset.goal){d.goal=false;LS.set('su-day',d)}}
+ else{LS.set('su-sfx',!LS.get('su-sfx',true));if(LS.get('su-sfx',true))sfx(true)}drawToday()});
+
+/* ---- seviye testi ---- */
+let LT=null;
+function lvlStart(){const TT=T.map((t,i)=>i).filter(i=>LV(T[i])&&T[i].s.length),N=Math.min(20,TT.length);
+ const qs=[];for(let k=0;k<N;k++){const ti=TT[Math.round(k*(TT.length-1)/(N-1))],tp=T[ti],x=tp.s[Math.random()*tp.s.length|0],ws=distract(x[0]).slice(0,3);qs.push({ti,x,opts:shuf([x[0],...ws]),pick:null})}
+ LT={qs,i:0};lvlDraw()}
+function lvlDraw(){if(!LT)return;const q=LT.qs[LT.i];
+ if(!q){const res=LT.qs.map(q=>q.pick===q.x[0]);let r=res.findIndex((v,i)=>!v&&res[i+1]===false);if(r<0)r=res.findIndex(v=>!v);if(r<0)r=LT.qs.length-1;
+  const ti=LT.qs[r].ti,sc=res.filter(Boolean).length,lv=LV(T[ti]),pos=r/LT.qs.length;LS.set('su-lvl',{ti,sc,d:dkey()});
+  const lab=lv==='A2'?(pos>.85?'A2 sonu':'A2'):(pos<.2?'A1 başlangıç':'A1 orta');
+  modal(`<h2 class="mdh">🧭 Sonucun</h2><div class="scbig g" style="text-align:center">${sc} / ${LT.qs.length}</div><p style="text-align:center">Seviyen yaklaşık: <b>${lab}</b></p><div class="annc">Önerimiz: <b>${ti+1}. ders · ${esc(T[ti].t)}</b> ile devam et. Önceki derslerde eksik hissedersen istediğin zaman geri dönebilirsin.</div>
+  <div class="row" style="justify-content:center">${ROLE==='s'?`<button type="button" class="pri" data-lvgo="${ti}">Bu derse git →</button>`:''}<button type="button" data-lvagain>Testi yeniden çöz</button></div>`);return}
+ modal(`<h2 class="mdh">🧭 Seviye testi</h2><div class="cnt">Soru ${LT.i+1} / ${LT.qs.length} · Doğru İngilizcesini seç</div><div class="pbar"><i style="width:${LT.i*100/LT.qs.length}%"></i></div>
+ <div class="q" style="margin:14px 0">🇹🇷 ${esc(q.x[2])}</div><div class="opts">${q.opts.map(o=>`<button type="button" data-lvo="${q_(o)}">${esc(o)}</button>`).join('')}</div>
+ <p class="mut small">Bilmiyorsan tahmin etme, “Bilmiyorum” de. Böylece sonuç daha doğru olur.</p><button type="button" data-lvo="">Bilmiyorum →</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lvo],[data-lvgo],[data-lvagain],#sdlvl,#sdnew');if(!b)return;
+ if(b.id==='sdlvl'){if(typeof closeSide==='function')closeSide();lvlStart();return}
+ if(b.id==='sdnew'){if(typeof closeSide==='function')closeSide();showNews();return}
+ if(b.hasAttribute('data-lvagain')){lvlStart();return}
+ if(b.dataset.lvgo!==undefined){closeModal();const t=+b.dataset.lvgo,sb=document.querySelector(`#sidelist button[data-t="${t}"]`);if(sb)sb.click();$('smain').scrollIntoView();return}
+ if(b.dataset.lvo!==undefined&&LT){LT.qs[LT.i].pick=b.dataset.lvo||null;LT.i++;lvlDraw()}});
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
@@ -1432,6 +1510,27 @@ footer{padding-top:28px}
 .chf{font-size:96px;line-height:1;margin-top:8px}
 .spc{display:grid;justify-items:center;gap:6px;border:2px solid var(--line);border-radius:22px;padding:16px 26px;background:var(--card);min-width:220px}
 .big-mic{min-height:64px;min-width:220px;font-size:20px}
+.md{position:fixed;inset:0;z-index:50;background:rgba(20,10,40,.55);display:grid;place-items:center;padding:16px;opacity:0;transition:.2s}.md.on{opacity:1}
+.mdc{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:grid;gap:12px}
+.mdx{position:absolute;top:10px;right:10px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%}
+.mdh{font-family:var(--hd);margin:0;font-size:26px}
+.nwl{display:grid;gap:8px}.nw{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.nw>span{font-size:28px;line-height:1}.nw b{display:block}.nw small{color:var(--mut);font-size:14px}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.cf span{position:absolute;top:-40px;animation:cff 2.2s ease-in forwards}
+@keyframes cff{to{transform:translateY(110vh) rotate(540deg)}}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.today>div{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.today h3{margin:0;font-family:var(--hd);font-size:19px}
+.td-goal{grid-template-columns:auto 1fr!important;align-items:center;gap:14px!important}
+.ring{--p:0;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(closest-side,var(--card) 76%,transparent 78%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--soft) 0)}
+.ring b{font-family:var(--hd);font-size:26px;line-height:1}.ring small{font-size:11px;color:var(--mut);font-weight:700}
+.gsel{display:flex;gap:6px;flex-wrap:wrap}.gsel button{min-height:34px;padding:4px 10px;font-size:13px}.gsel button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.sfxb{min-height:32px;padding:4px 10px;font-size:13px;justify-self:start}
+.tq{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.tq>span{font-size:22px}.tq b{font-size:15px}.tq small{font-weight:800;color:var(--mut)}
+.tq.ok b{text-decoration:line-through;color:var(--mut)}
+.pbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:.4s}
+.wd{display:flex;gap:12px;align-items:center}.wd>div{display:grid;gap:2px}.wd b{font-size:24px;font-family:var(--hd)}.wd .ok2{color:var(--blue);font-weight:600}
+#dtoday[hidden]{display:none}
 #side{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--card);border-inline-end:1.5px solid var(--line);overflow-y:auto;z-index:8;padding:16px 10px 28px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #side[hidden]{display:none}
 .sd-brand{font-family:var(--hd);font-weight:800;font-size:28px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 10px 14px}
