@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 18.12 · v8</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 18.12 · v9</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -295,6 +295,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:18px 16px 32px}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
@@ -848,7 +849,7 @@ async function start2(u){if(started===u.uid)return;started=u.uid;
   ROLE='t';$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=true;$('hakkinda').hidden=true;$('sozluk').hidden=true;$('sor').hidden=true;$('profil').hidden=true;$('okuma').hidden=true;$('oyun').hidden=true;$('side').hidden=true;document.body.classList.remove('hasside');$('teacher').hidden=false;U=u.email;hello();$('today').textContent='Öğretmen paneli';loadTeacher();loadTAnn();return}
  ROLE='s';UID=u.uid;U=u.displayName||(u.email||'').split('@')[0];
  try{const d=await me().get();const R=d.exists?d.data():{};if(R.name)U=R.name;ME={avatar:R.avatar||'',color:R.color||''};XP={xp:R.xp|0,pron:R.pron|0,listen:R.listen|0,games:R.games|0,reads:R.reads|0,best:R.best|0,oks:Object.values(R.stats||{}).reduce((a,b)=>a+(b.ok|0),0)};if(R.srs&&typeof R.srs==='object'){for(const k in R.srs){if(!SRS[k]||(R.srs[k].d||'')>(SRS[k].d||''))SRS[k]=R.srs[k]}}EARNED=null;P={lessons:R.lessons|0,streak:R.streak|0,last:R.last||''};if(!d.exists)await me().set({name:U,created:FV.serverTimestamp(),lessons:0,streak:0,last:'',totalSec:0},{merge:true});me().update({lastSeen:FV.serverTimestamp()}).catch(()=>{})}catch(x){}
- S=fresh(lessonIdx());$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('sozluk').hidden=false;$('sor').hidden=false;$('szback').hidden=true;$('side').hidden=false;document.body.classList.add('hasside');$('teacher').hidden=true;hello();render();checkBadges();sideSrs();loadAnn();drawToday()}
+ S=fresh(lessonIdx());$('login').hidden=true;document.querySelector('header').hidden=false;$('smain').hidden=false;$('hakkinda').hidden=false;$('sozluk').hidden=false;$('sor').hidden=false;$('szback').hidden=true;$('side').hidden=false;document.body.classList.add('hasside');$('teacher').hidden=true;hello();render();checkBadges();sideSrs();loadAnn();drawToday();pushInit()}
 auth.onAuthStateChanged(u=>{if(u){if(!signingUp)start2(u)}else{started=null;ROLE=null;UID=null;P={lessons:0,streak:0,last:''};$('teacher').hidden=true;$('smain').hidden=false;$('login').hidden=false;msg('')}});
 const fmt=s=>{s=s|0;const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} sa ${m} dk`:`${m} dk`};
 const ago=t=>{if(!t)return'—';const d=t.toDate?t.toDate():new Date(t),m=(Date.now()-d)/6e4|0;return m<1?'şimdi':m<60?m+' dk önce':m<1440?(m/60|0)+' sa önce':(m/1440|0)+' gün önce'};
@@ -1213,7 +1214,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v15';
+const NEWV='v16';
 const NEWS=[
 ['🎮','Yeni oyunlar','Dinle ve eşleştir: sadece sesle kelime eşleştir. Söyleyerek bil: resme bak, İngilizcesini mikrofona söyle.'],
 ['🎤','Karakterle konuş','Söyle sekmesinde Elif, Can, Zeynep gibi karakterlerin cümlesini tekrar et.'],
@@ -1222,7 +1223,8 @@ const NEWS=[
 ['💡','Günün kelimesi','Her gün yeni bir kelime, okunuşu ve örneğiyle.'],
 ['🧭','Seviye testi','Nereden başlayacağını bilmiyor musun? Sol menüden 20 soruluk testi çöz.'],
 ['✅','Dersi bitirme kuralı','Dersi bitirmek için testi ve bütün cümleleri yapmalısın. Çok yanlış varsa önce yanlışlar tekrar edilir.'],
-['🔔','Sesler','Doğru ve yanlış cevaplarda kısa ses çalar. Ana sayfadan kapatabilirsin.']];
+['🔊','Sesler','Doğru ve yanlış cevaplarda kısa ses çalar. Ana sayfadan kapatabilirsin.'],
+['🔔','Telefon bildirimleri','Öğretmenin duyuru paylaşınca ve akşam 21:00’de o gün ders yapmadıysan bildirim gelir. Ana sayfadan “Bildirimleri aç”a bas.']];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dseed=()=>{let h=0;for(const c of dkey())h=(h*31+c.charCodeAt(0))>>>0;return h};
@@ -1260,7 +1262,7 @@ function drawToday(){const box=$('dtoday');if(!box)return;if(ROLE!=='s'){box.hid
  const d=dayGet(),goal=LS.get('su-goal',50),pc=Math.min(100,Math.round(d.xp*100/goal)),qs=dayQuests(),w=wotd(),ex=T.flatMap(t=>t.s).find(s=>new RegExp('\\b'+w[0].replace(/[^A-Za-z' ]/g,'')+'\\b','i').test(s[0]));
  box.innerHTML=`<div class="td-goal"><div class="ring" style="--p:${pc}"><b>${d.xp}</b><small>/ ${goal} XP</small></div><div><h3>🎯 Günlük hedef</h3><p class="mut small">${d.goal?'Bugünkü hedefine ulaştın, harika! 🎉':`Hedefe ${Math.max(0,goal-d.xp)} XP kaldı.`}</p>
  <div class="gsel">${[[30,'Rahat'],[50,'Normal'],[100,'Ciddi']].map(([v,l])=>`<button type="button" data-goal="${v}" class="${v===goal?'on':''}">${l} ${v}</button>`).join('')}</div>
- <button type="button" class="sfxb" data-sfx>${LS.get('su-sfx',true)?'🔔 Sesler açık':'🔕 Sesler kapalı'}</button></div></div>
+ <div class="gsel"><button type="button" class="sfxb" data-sfx>${LS.get('su-sfx',true)?'🔊 Sesler açık':'🔇 Sesler kapalı'}</button>${pushBtn()}</div></div></div>
  <div class="td-q"><h3>📋 Bugünün görevleri</h3>${qs.map(q=>{const v=Math.min(q[1],d[q[0]]|0),ok=d.done.includes(q[0]);return`<div class="tq ${ok?'ok':''}"><span>${ok?'✅':q[2]}</span><div><b>${q[3]}</b><div class="pbar"><i style="width:${v*100/q[1]}%"></i></div></div><small>${v}/${q[1]}</small></div>`}).join('')}<p class="mut small">Her görev +20 XP. Görevler her gün yenilenir.</p></div>
  <div class="td-w"><h3>💡 Günün kelimesi</h3><div class="wd"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button><div><b>${esc(w[0])}</b><span class="ok2">🗣 ${w[1]}</span><span>🇹🇷 ${esc(w[2])}</span></div></div>${ex?`<div class="mut small">Örnek: <i>${esc(ex[0])}</i> · ${esc(ex[2])}</div>`:''}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goal],[data-sfx]');if(!b||!b.closest('#dtoday'))return;
@@ -1287,6 +1289,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lvo],[data
  if(b.hasAttribute('data-lvagain')){lvlStart();return}
  if(b.dataset.lvgo!==undefined){closeModal();const t=+b.dataset.lvgo,sb=document.querySelector(`#sidelist button[data-t="${t}"]`);if(sb)sb.click();$('smain').scrollIntoView();return}
  if(b.dataset.lvo!==undefined&&LT){LT.qs[LT.i].pick=b.dataset.lvo||null;LT.i++;lvlDraw()}});
+/* ==== v16: telefon bildirimleri (FCM web push) ==== */
+const VAPID='BPcc0lJ171c-59PLgeioe9DB_BZty_cXpW_-ckIMQWR998QudTaQwspOq9FZGBRyogxFin1yZdf4DukQMsWdhjw';
+const puIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const puSA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:'&&!!(window.firebase&&firebase.messaging);
+function pushState(){if(puIOS&&!puSA)return'ios';if(!pushOK())return'no';if(Notification.permission==='denied')return'denied';if(Notification.permission==='granted'&&LS.get('su-push',''))return'on';return'off'}
+async function pushToken(){const reg=await navigator.serviceWorker.ready;const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(tok&&me()){await me().set({fcm:tok,fcmTs:FV.serverTimestamp()},{merge:true});LS.set('su-push',tok)}return tok}
+async function enablePush(){const st=pushState();
+ if(st==='ios'){modal(`<h2 class="mdh">🔔 iPhone'da bildirim</h2><p>iPhone bildirimleri sadece ana ekrana eklenmiş uygulamaya gönderir:</p><ol><li>Bu sayfayı <b>Safari</b>'de aç.</li><li>Alttaki <b>Paylaş</b> düğmesine bas.</li><li><b>Ana Ekrana Ekle</b>'yi seç.</li><li>Ana ekrandaki <b>SpeakUp</b> simgesinden aç ve buradaki <b>Bildirimleri aç</b> düğmesine bas.</li></ol><button type="button" class="pri" data-mdx style="width:100%">Tamam</button>`);return}
+ if(st==='no'){toast('Bu tarayıcı bildirimleri desteklemiyor 😕');return}
+ if(st==='denied'){modal(`<h2 class="mdh">🔕 Bildirimler engelli</h2><p>Bu site için bildirimleri daha önce engellemişsin. Tarayıcının site ayarlarından (adres çubuğundaki kilit simgesi) bildirimlere izin ver, sonra tekrar dene.</p><button type="button" class="pri" data-mdx style="width:100%">Tamam</button>`);return}
+ try{const p=await Notification.requestPermission();if(p!=='granted'){drawToday();return}await pushToken();toast('🔔 Bildirimler açıldı!');drawToday()}catch(e){toast('Bildirim açılamadı, biraz sonra tekrar dene.');console.log(e)}}
+function pushBtn(){const st=pushState();if(st==='no')return'';return`<button type="button" class="sfxb" data-push>${st==='on'?'✅ Bildirimler açık':'🔔 Bildirimleri aç'}</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-push]')){if(pushState()!=='on')enablePush();else toast('Bildirimler zaten açık. Duyurular ve akşam 21:00 hatırlatması gelecek.')}});
+function pushInit(){if(ROLE!=='s'||!pushOK())return;try{firebase.messaging().onMessage(p=>{const d=p.data||p.notification||{};toast(`🔔 ${esc(d.title||'')}: ${esc(d.body||'')}`)})}catch(e){}
+ if(Notification.permission==='granted')pushToken().catch(()=>{})}
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
