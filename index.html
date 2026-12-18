@@ -37,13 +37,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="sdprof">👤 Profilim</button>
 <button type="button" class="sd-link" id="sdsrs">🧠 Akıllı tekrar</button>
 <a class="sd-link" href="#okuma">📖 Okuma</a>
-<a class="sd-link" href="#oyun">🎮 Oyunlar</a>
+<a class="sd-link" href="#oyun">🎮 Oyunlar <span class="sdn" style="background:var(--ok)">YENİ</span></a>
 <a class="sd-link" href="#sor">💬 Nasıl söylenir?</a>
 <a class="sd-link" href="#sozluk">📖 Sözlük</a>
 <a class="sd-link" href="#hakkinda">ℹ️ Bu program hakkında</a>
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
-<div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara"></div>
+<div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
+<div class="mut small" style="padding:2px 6px">Sürüm 18.12 · v7</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -1227,7 +1228,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;i
 $('installbtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice.catch(()=>{});deferredPrompt=null;$('installbtn').hidden=true}else{$('ioshint').hidden=!$('ioshint').hidden}};
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('installbtn').hidden=false;
 addEventListener('appinstalled',()=>{$('installbtn').hidden=true;$('ioshint').hidden=true});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{g.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update()})}).catch(()=>{}));
+if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true})}
 window.claude?.hot?.snapshot(()=>S);
 lesList();
 
