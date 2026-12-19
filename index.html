@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v28</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v29</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -2346,9 +2346,9 @@ function lsInject(){const h=$('dtoday');if(h){const bs=h.querySelector('[data-bs
 /* ==== v35: Günün 10 kelimesi (öğren → alıştır → akıllı tekrar) ==== */
 const D10W=(()=>{const seen=new Set(),out=[];T.forEach(t=>(t.w||[]).forEach(w=>{const k=String(w[0]).toLowerCase();if(!seen.has(k)&&/^[A-Za-z' .\/-]{1,24}$/.test(w[0])&&!/…/.test(w[0])){seen.add(k);out.push(w)}}));return out})();
 function d10Ex(en){const re=new RegExp('\\b'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');for(const t of T)for(const s of (t.s||[]))if(re.test(s[0]))return s;return null}
-function d10Get(){let d=LS.get('su-d10',null);const td=ymd(new Date());if(!d||d.d!==td){const list=D10W.filter(w=>!SRS[w[0]]).slice(0,10);d={d:td,w:list.map(w=>w[0]),done:false,best:0};LS.set('su-d10',d)}
+function d10Get(){let d=LS.get('su-d10b',null);const td=ymd(new Date());if(!d||typeof d!=='object'||d.d!==td||!Array.isArray(d.w)){const list=D10W.filter(w=>!SRS[w[0]]).slice(0,10);d={d:td,w:list.map(w=>w[0]),done:false,best:0};LS.set('su-d10b',d)}
  const M=new Map(D10W.map(w=>[w[0],w]));d.ws=d.w.map(k=>M.get(k)).filter(Boolean);return d}
-function d10Tile(){const d=d10Get(),w=d.ws[0];if(!w)return `<div class="bt purple d10t"><small>Günün 10 kelimesi</small><b class="bt-w">🎉</b><small>Bütün kelimeleri öğrendin!</small></div>`;
+function d10Tile(){let d;try{d=d10Get()}catch(e){return ''}const w=d.ws[0];if(!w)return `<div class="bt purple d10t"><small>Günün 10 kelimesi</small><b class="bt-w">🎉</b><small>Bütün kelimeleri öğrendin!</small></div>`;
  return `<div class="bt purple d10t"><small>${d.done?'✅ Bugünün 10 kelimesi tamam':'📚 Günün 10 kelimesi'}</small><b class="bt-w">${esc(w[0])}</b><span class="d10ok">🗣 ${okH(w[1])}</span><small>🇹🇷 ${esc(w[2])}</small>
  <div class="d10chips">${d.ws.slice(1,10).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
  <div class="brow"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button><button type="button" class="bgo d10go" data-d10>${d.done?'🔁 Tekrar et':'▶ 10 kelimeyi öğren'}</button></div></div>`}
@@ -2363,7 +2363,7 @@ function d10Open(){const d=d10Get(),W=d.ws;if(!W.length)return;
  let x=$('skx');if(!x){x=document.createElement('div');x.id='skx';document.body.append(x)}x.className='skx sk-lilac';document.body.classList.add('skon');skDraw()}
 function d10End(){const X=SKX,x=$('skx'),p=Math.round(X.ok*100/X.base),d=d10Get();
  const tm=ymd(new Date(Date.now()+864e5));let a=0;X.L.forEach(c=>{if(!SRS[c.en]){SRS[c.en]={b:0,d:tm};a++}});if(a){try{srsSave();sideSrs()}catch(e){}}
- const first=!d.done;d.done=true;d.best=Math.max(d.best|0,p);const sv=Object.assign({},d);delete sv.ws;LS.set('su-d10',sv);
+ const first=!d.done;d.done=true;d.best=Math.max(d.best|0,p);const sv=Object.assign({},d);delete sv.ws;LS.set('su-d10b',sv);
  const xp=X.ok*2+(first?15:0);if(ROLE==='s'&&xp)addXP(xp);if(p>=70)confetti();
  x.innerHTML=`<div class="skw skend"><div class="skbig">${p>=70?'🎉':'💪'}</div><h2>${first?'Bugünün 10 kelimesi tamam!':'Tekrar bitti'}</h2><p class="skscore">%${p}</p><p class="mut">İlk denemede ${X.ok} / ${X.base} doğru${xp?` · +${xp} XP`:''}</p><p class="mut">🧠 Bu kelimeler yarın akıllı tekrarda karşına çıkacak. Yarın 10 yeni kelime gelecek.</p>
  <div class="d10sum">${X.L.map(c=>`<div><b>${esc(c.en)}</b> <span class="okv">${okH(c.ok)}</span> · ${esc(c.tr)}</div>`).join('')}</div>
