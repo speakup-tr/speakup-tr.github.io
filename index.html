@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v11</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v12</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -784,7 +784,7 @@ function quizView(Q,label,end){const q=Q.qs[Q.i];
   ${q.pick?`<div class="row"><span class="fb ${q.pick===q.a?'g':'b'}">${q.pick===q.a?'Doğru!':'Doğrusu: '+q.a}</span><button class="pri" data-a="qnext">Devam →</button></div>`:''}`}
 
 function lesList(){$('leslist').innerHTML=T.map((x,i)=>`${!i||LV(x)!==LV(T[i-1])?`<li class="lvh">${LV(x)?LV(x)+' seviyesi':'Tekrar'}</li>`:''}<li><button data-t="${i}">${i+1}. ${x.t}<small>${x.w.length} kelime · ${x.s.length} cümle</small></button></li>`).join('')}
-function render(){header();resSave();const tp=T[S.topic],st=$('stage');
+function render(){header();resSave();if(ROLE==='s'&&$('dtoday'))try{drawToday()}catch(e){}const tp=T[S.topic],st=$('stage');
  if(S.mode==='s'){st.innerHTML=sayView();return}if(S.mode==='l'){st.innerHTML=lisView();return}
  if(S.mode==='r'){if(!S.r)S.r={qs:srsQuiz(prev(S.topic)),i:0};
   st.innerHTML=quizView(S.r,'Günlük tekrar (önceki konular)',`<div class="row"><button data-a="rretest">Tekrarı yeniden yap</button><button class="pri" data-a="tod">Bugünkü derse geç →</button></div>`)}
@@ -1238,8 +1238,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v19';
+const NEWV='v20';
 const NEWS=[
+['🍱','Bento tasarım','Ana sayfa iPhone widget’ları gibi kutulara dönüştü: sıradaki ders, seri, hedef, günün kelimesi ve kısayollar tek bakışta.'],
 ['💬','Konuşma pratiği','Öğretmenle İngilizce sohbet et: tanışma, kafe, yol sorma, iş görüşmesi… Yanlışını düzeltir, nedenini Türkçe anlatır. Türkçe yazarsan İngilizcesini öğretir.'],
 ['✍️','Yazma pratiği','Kendi cümleni yaz, dil bilgisi hatalarını Türkçe açıklamasıyla gör.'],
 ['🎧','Dinleme laboratuvarı','8 konuşma: dinle & oku, dikte, boşluk doldurma. Amerikan ya da İngiliz aksanı.'],
@@ -1653,6 +1654,33 @@ function exDraw(){const x=EXS.find(y=>y.id===EXT.id),q=x.qs[EXT.i];
   fs.collection('examResults').add({uid:UID,name:U,examId:x.id,title:x.title,score:sc,total:x.qs.length,answers:EXT.ans,ts:FV.serverTimestamp()}).then(loadExams).catch(()=>toast('Sonuç kaydedilemedi'));if(typeof addXP==='function')addXP(sc*5);EXT=null;return}
  modal(`<h2 class="mdh">📝 ${esc(x.title)}</h2><div class="cnt">Soru ${EXT.i+1} / ${x.qs.length}</div><div class="pbar"><i style="width:${EXT.i*100/x.qs.length}%"></i></div><div class="q" style="margin:12px 0">${esc(q.p)}</div><div class="opts">${q.o.map((o,j)=>o?`<button type="button" data-exa2="${j}">${esc(o)}</button>`:'').join('')}</div><p class="mut small">Sınavda doğru cevap hemen gösterilmez, sonunda hepsini görürsün.</p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ext],[data-exa2]');if(!b)return;if(b.dataset.ext){EXT={id:b.dataset.ext,i:0,ans:[]};exDraw();return}if(EXT){EXT.ans[EXT.i]=+b.dataset.exa2;EXT.i++;exDraw()}});
+/* ==== v20: bento ana sayfa ==== */
+function drawToday(){const box=$('dtoday');if(!box)return;if(ROLE!=='s'){box.hidden=true;return}box.hidden=false;
+ const d=dayGet(),goal=LS.get('su-goal',60),pc=Math.min(100,Math.round(d.xp*100/goal)),qs=dayQuests(),w=wotd(),tp=T[S.topic]||T[0],dn=doneToday(),
+  steps=[S.tok,S.cok].filter(Boolean).length,lp=dn?100:Math.round(steps*50),nbN=(NB||[]).length,h=new Date().getHours(),
+  greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+ box.innerHTML=`<div class="bhead"><div><small>${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</small><h2>${greet}, ${esc(String(U||'').split(' ')[0])}</h2></div><button type="button" class="bset" data-opn="set" aria-label="Ayarlar">⚙️</button></div>
+ <div class="bento">
+  <div class="bt bbig"><small>${dn?'Bugünkü ders tamam ✓':'Sıradaki ders'} · ${LV(tp)||'Tekrar'} · Ders ${S.topic+1}</small><b class="bt-t">${esc(tp.t)}</b>
+   <div class="bbar"><i style="width:${lp}%"></i></div><small>${dn?'Harika! Yarın yeni konu.':lp?'Test '+(S.tok?'✓':'…')+' · Cümleler '+(S.cok?'✓':'…'):'Anlatım, kartlar, test ve cümleler'}</small>
+   <div class="brow"><button type="button" class="bgo" data-bstart>${dn?'Tekrar et':lp?'Devam et':'Başla'}</button><button type="button" class="bghost" data-go="harita">Tüm dersler</button></div></div>
+  <button type="button" class="bt coral" data-bstreak><span class="bi">🔥</span><b class="bn">${P.streak|0}</b><small>günlük seri</small></button>
+  <button type="button" class="bt teal" data-bgoal><div class="bring" style="--p:${pc}"><b>${pc}%</b></div><small>${d.xp} / ${goal} XP hedef</small></button>
+  <div class="bt purple"><small>Günün kelimesi</small><b class="bt-w">${esc(w[0])}</b><small>${esc(w[2])}</small><div class="brow"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button>${nbStar(w[0],w[2])}</div></div>
+  <button type="button" class="bt" data-go="chat"><span class="bi">💬</span><b>Konuşma pratiği</b><small>Öğretmenle sohbet</small></button>
+  <div class="bt wide"><small>Bugünün görevleri · ${d.done.length}/3</small>${qs.map(q=>{const v=Math.min(q[1],d[q[0]]|0),ok=d.done.includes(q[0]);return`<div class="bq ${ok?'ok':''}"><span>${ok?'✅':q[2]}</span><div><b>${q[3]}</b><div class="bbar s"><i style="width:${v*100/q[1]}%"></i></div></div><small>${v}/${q[1]}</small></div>`}).join('')}</div>
+  <button type="button" class="bt amber" data-go="lab"><span class="bi">🎧</span><b>Dinleme</b><small>8 konuşma</small></button>
+  <button type="button" class="bt green" data-go="defter"><span class="bi">📒</span><b class="bn">${nbN}</b><small>kelime defterimde</small></button>
+  <button type="button" class="bt blue" data-go="oyun"><span class="bi">🎮</span><b>Oyunlar</b><small>4 oyun</small></button>
+  <button type="button" class="bt" data-go="yaz"><span class="bi">✍️</span><b>Yazma</b><small>Kendi cümlen</small></button>
+  <button type="button" class="bt" data-go="okuma"><span class="bi">📖</span><b>Okuma</b><small>20 hikaye</small></button>
+  <button type="button" class="bt" id="kslvl"><span class="bi">🧭</span><b>Seviye testi</b><small>25 soru</small></button>
+ </div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bstart],[data-bgoal],[data-bstreak],[data-goal2]');if(!b)return;
+ if(b.hasAttribute('data-bstart')){const t=document.querySelector('#smain .tabs');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.hasAttribute('data-bstreak')){toast(`🔥 ${P.streak|0} gündür her gün çalışıyorsun. Serini bozma!`);return}
+ if(b.hasAttribute('data-bgoal')){const g=LS.get('su-goal',60);modal(`<h2 class="mdh">🎯 Günlük hedef</h2><p class="mut">Her gün ne kadar çalışmak istiyorsun?</p><div class="gsel" style="display:grid;gap:8px">${[[30,'15 dakika','Rahat'],[60,'30 dakika','Normal'],[100,'45 dakika','Ciddi']].map(([v,l,s])=>`<button type="button" data-goal2="${v}" class="${v===g?'on':''}"><b>${l}</b> · ${s} · ${v} XP</button>`).join('')}</div>`);return}
+ if(b.dataset.goal2){LS.set('su-goal',+b.dataset.goal2);const d=dayGet();if(d.xp<+b.dataset.goal2){d.goal=false;LS.set('su-day',d)}closeModal();drawToday()}});
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
@@ -2084,6 +2112,72 @@ body.nook .exo,body.nook .sz-ok,body.nook .ao,body.nook .al,body.nook .card .ok,
 .tabs{position:sticky}#kesf,#exams{position:relative;z-index:0}
 #nben,#nbtr,#chtxt,#lbans,#extitle,#texam input:not([type=radio]),#pann,#yztxt,.chin input{border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);min-height:48px;padding:10px 14px;font:inherit;font-size:16px}
 #nben:focus,#nbtr:focus,#chtxt:focus,#lbans:focus,#yztxt:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+
+</style>
+<style id="bento">
+/* ===== v20 bento ===== */
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f7f7fa,#2c2c2e);--line:light-dark(#e5e5ea,#38383a);--soft:light-dark(#ececf1,#2c2c2e);
+ --ink:light-dark(#1c1c1e,#f2f2f7);--mut:light-dark(#6e6e73,#98989d);--blue:light-dark(#5856d6,#7d7aff);--sh:none;--r:24px}
+body{background:var(--bg)}
+.pri{background:var(--ink)!important;color:var(--card)!important;box-shadow:none!important;border-radius:999px!important}
+.pri:active:not(:disabled){transform:scale(.97)}
+/* başlık: öğrencide sade */
+body.stu header{background:transparent!important;color:var(--ink);padding:6px 0 0;border-radius:0}
+body.stu header::before,body.stu header::after,body.stu header h1,body.stu header .sub:not(#hello),body.stu header .stats,body.stu header .path{display:none!important}
+body.stu header #hello{margin:0!important;display:flex;justify-content:flex-end;gap:8px}
+body.stu header #hello button{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:999px!important}
+body.stu main.w{background:transparent!important;border:0!important;box-shadow:none!important;padding-top:4px!important}
+body.stu #kesf{display:none!important}
+/* bento */
+.bhead{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 12px}.bhead small{color:var(--mut);font-weight:600;text-transform:capitalize}.bhead h2{margin:2px 0 0;font-size:clamp(26px,6vw,34px);letter-spacing:-.03em}
+.bset{width:44px;height:44px;min-height:44px;border-radius:50%!important;padding:0;font-size:20px;background:var(--card)!important;border:1px solid var(--line)!important}
+#dtoday.today{display:block!important;margin:0 0 18px}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}.bt.bbig{grid-row:span 2}}
+.bt{display:grid;align-content:space-between;justify-items:start;gap:4px;text-align:start;background:var(--card)!important;border:0!important;border-radius:var(--r)!important;padding:16px!important;min-height:132px;color:var(--ink);box-shadow:none!important;font-weight:400}
+button.bt:active{transform:scale(.97)}
+.bt small{color:var(--mut);font-size:13px;font-weight:600}.bt b{font-size:16px;font-weight:700}
+.bt .bi{font-size:28px;line-height:1}.bt .bn{font-family:var(--hd);font-size:34px;line-height:1;letter-spacing:-.02em}
+.bt.bbig,.bt.wide{grid-column:span 2}.bt.bbig{min-height:210px;align-content:start;gap:8px}
+.bt-t{font-family:var(--hd);font-size:28px!important;letter-spacing:-.02em;line-height:1.1}
+.bt-w{font-family:var(--hd);font-size:24px!important;letter-spacing:-.01em}
+.bbar{width:100%;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.bbar i{display:block;height:100%;border-radius:9px;background:var(--ink)}.bbar.s{height:6px;margin-top:4px}
+.brow{display:flex;gap:8px;align-items:center;margin-top:auto;flex-wrap:wrap}
+.bgo{background:var(--ink)!important;color:var(--card)!important;border:0!important;border-radius:999px!important;min-height:44px;padding:8px 22px;font-weight:700}
+.bghost{background:var(--soft)!important;border:0!important;border-radius:999px!important;min-height:44px;padding:8px 16px;color:var(--ink)}
+.bt .say.sm,.bt .nbs{background:rgba(255,255,255,.55)!important;color:inherit}
+.bq{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;padding:6px 0}.bq>span{font-size:20px}.bq b{font-size:14.5px}.bq.ok b{text-decoration:line-through;color:var(--mut)}
+.bt.wide{align-content:start}
+.bring{--p:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--tl) 70%,transparent 72%),conic-gradient(currentColor calc(var(--p)*1%),color-mix(in srgb,currentColor 18%,transparent) 0)}.bring b{font-size:15px}
+.bt.coral{background:light-dark(#FAECE7,#4A1B0C)!important;color:light-dark(#712B13,#F5C4B3)}
+.bt.teal{background:light-dark(#E1F5EE,#04342C)!important;color:light-dark(#085041,#9FE1CB);--tl:light-dark(#E1F5EE,#04342C)}
+.bt.purple{background:light-dark(#EEEDFE,#26215C)!important;color:light-dark(#3C3489,#CECBF6)}
+.bt.amber{background:light-dark(#FAEEDA,#412402)!important;color:light-dark(#633806,#FAC775)}
+.bt.green{background:light-dark(#EAF3DE,#173404)!important;color:light-dark(#27500A,#C0DD97)}
+.bt.blue{background:light-dark(#E6F1FB,#042C53)!important;color:light-dark(#0C447C,#B5D4F4)}
+.bt.coral small,.bt.teal small,.bt.purple small,.bt.amber small,.bt.green small,.bt.blue small{color:inherit;opacity:.8}
+/* ders alanı ve sayfalar */
+.card{border:0!important;border-radius:var(--r)!important;box-shadow:none!important;background:var(--card)}
+.sz .w,.about .w{border:0!important;box-shadow:none!important;border-radius:28px!important;background:var(--card)}
+.tabs{background:color-mix(in srgb,var(--card) 85%,transparent)!important;border:0!important;box-shadow:0 1px 0 var(--line)!important}
+.tabs button[aria-selected=true]{background:var(--ink)!important;color:var(--card)!important;box-shadow:none!important}
+.opts button{border:1.5px solid var(--line)!important;border-bottom-width:1.5px!important;border-radius:18px!important;background:var(--card)!important}
+.ex,.oks,.okcard,.okq,.nw,.bdg,.certl,.sres,.xpbox,.d10w,.nbl li,.dl,.exc,.kgrid button,.today>div{border:0!important;background:var(--card2)!important}
+.okcard,.kgrid button{border-radius:22px!important}
+.mph{background:var(--ink)!important;color:var(--card)!important}.mph .lvl{background:color-mix(in srgb,var(--card) 25%,transparent)!important;color:var(--card)!important}.mph .pbar i{background:var(--card)!important}
+.mnode.cur .mc{background:var(--ink);color:var(--card);box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 60%,#000),0 0 0 6px color-mix(in srgb,var(--ink) 14%,transparent);animation:none}
+#bnav{background:color-mix(in srgb,var(--card) 88%,transparent)!important;border:0!important;box-shadow:0 8px 30px rgba(0,0,0,.12)!important}
+#bnav button.on{color:var(--ink)!important;background:var(--soft)!important}
+#tbar{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;border-bottom:0!important}
+.tbc,#tbar #tbmenu{background:var(--card)!important;border:0!important}
+#side{background:var(--bg)!important;border:0!important}.sd-link.on,#sidelist button[aria-current=true]{background:var(--card)!important;color:var(--ink)!important}
+.cm.u .cb{background:var(--ink);color:var(--card)}
+.mdc{border:0!important;border-radius:28px!important}
+@media(max-width:999px){body.stu #tbtitle{font-size:17px}}
+#dtoday>.bhead,#dtoday>.bento{background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+#dtoday>.bhead{display:flex!important}#dtoday>.bento{display:grid!important}
+.bt.bbig .bgo,.bt.bbig .bghost{font-size:15px}
+.bt-t{color:var(--ink)}
 
 </style>
 </body>
