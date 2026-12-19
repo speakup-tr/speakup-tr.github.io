@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="sdprof">👤 Profilim</button>
 <button type="button" class="sd-link" id="sdsrs">🧠 Akıllı tekrar</button>
 <button type="button" class="sd-link" id="sdlvl">🧭 Seviye testi</button>
+<button type="button" class="sd-link" data-lspick="1">👩‍🏫 Ders seç ve dinle</button>
 <a class="sd-link" href="#harita">📚 Üniteler</a>
 <a class="sd-link" href="#lab">🎧 Dinleme laboratuvarı</a>
 <a class="sd-link" href="#chat">💬 Konuşma pratiği</a>
@@ -62,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v24</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v26</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -202,7 +203,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:18px 16px 32px}
 <h3 class="okh2">🎮 Kelime oyunları</h3>
 <div id="gbox"></div>
 </div></section>
-<section class="sz stuonly off" id="harita"><div class="w"><h2>📚 Üniteler</h2><p class="mut">Her konu 4 kısa derse ayrıldı: Telaffuz, Kelime, Gramer ve Günlük İngilizce. Ünitenin yüzdesi bu derslerden en az %70 aldıkça dolar.</p><div id="hbox"></div></div></section>
+<section class="sz stuonly off" id="harita"><div class="w"><h2>📚 Üniteler</h2><p class="mut">Bir konu seç. Önce “Dersi anlat” ile konuyu baştan sona dinle, sonra Telaffuz, Kelime, Gramer ve Günlük İngilizce alıştırmalarını yap.</p><div id="hbox"></div></div></section>
 <section class="sz stuonly off" id="lab"><div class="w"><h2>🎧 Dinleme laboratuvarı</h2><div id="lbbox"></div></div></section>
 <section class="sz stuonly off" id="chat"><div class="w"><h2>💬 Konuşma pratiği</h2><div id="chbox"></div><p class="mut small">Cevapların dil bilgisi kontrolü için LanguageTool’a, çeviri için Google Çeviri’ye gönderilir.</p></div></section>
 <section class="sz stuonly off" id="yaz"><div class="w"><h2>✍️ Yazma pratiği</h2><div id="yzbox"></div></div></section>
@@ -1582,8 +1583,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v32';
+const NEWV='v34';
 const NEWS=[
+['👩‍🏫','Dersi sana anlatsın','İstediğin dersi seç (📖 Ders seç), ders baştan sona anlatılsın. ▶ Sesli anlat’a basarsan açıklamalar Türkçe, örnekler İngilizce sesle okunur.'],
 ['🪜','Ders artık 5 adım','Dersin üstündeki 7 sekme yerine sırayla ilerlediğin 5 adım var: Öğren → Kartlar → Test → Cümleler → Konuş. Biten adım ✓ alır, altta “Sıradaki adım” düğmesi seni yönlendirir.'],
 ['📖','Önce öğren, sonra çöz','Ünitelerdeki her ders artık kısa öğrenme kartlarıyla başlıyor: kelimenin okunuşu, sesi, anlamı ve örnek cümlesi. Yanlış yaptığın sorular dersin sonunda tekrar geliyor, kelimeler akıllı tekrara ekleniyor.'],
 ['📚','Yeni: Üniteler','Her konu 4 renkli kısa derse ayrıldı: 🔊 Telaffuz, 📚 Kelime, 📐 Gramer, 💬 Günlük İngilizce. Ünite ilerlemen yüzde olarak görünüyor.'],
@@ -2155,6 +2157,7 @@ if($('tdetail'))new MutationObserver(()=>tDetailEnhance()).observe($('tdetail'),
 window.__tt=d=>{ST=d;ROLE='t';$('teacher').hidden=false;tSetup();tRender();exBuilder()};
 /* ==== v30: Art Plus tarzı üniteler + beceri dersleri (Telaffuz, Kelime, Gramer, Günlük İngilizce) ==== */
 {let mx=Math.max(...T.map(t=>t.k).filter(k=>typeof k==='number'));T.forEach(t=>{if(typeof t.k!=='number')t.k=++mx})}
+const okH=x=>esc(x).replace(/&lt;(\/?)b&gt;/g,'<$1b>');const okT=x=>String(x||'').replace(/<[^>]+>/g,'');
 const SKS=[['p','🔊','Telaffuz','sk-pink'],['k','📚','Kelime','sk-peach'],['g','📐','Gramer','sk-amber'],['e','💬','Günlük İngilizce','sk-mint']];
 const UCOL=['sk-pink','sk-peach','sk-amber','sk-mint','sk-sky','sk-lilac','sk-lemon','sk-coral','sk-aqua','sk-green','sk-rose','sk-blue'];
 let SK=LS.get('su-sk',{});
@@ -2170,13 +2173,18 @@ function unitPct(g){let s=0;g.ix.forEach(i=>SKS.forEach(([c])=>s+=Math.min(100,s
 function skCount(i,s){const t=T[i];if(s==='p')return 4;if(s==='k')return 5;if(s==='g'){const q=(QZ[t.t]||{}).q||[];const h=(GRAM[t.t]||{}).hx||[];return Math.max(3,q.length+(h.length?1:0))}return 4}
 function curUnit(G){let j=LS.get('su-unit',null);if(j===null||!G[j]){const li=lessonIdx();j=Math.max(0,G.findIndex(g=>g.ix.includes(li)))}return j}
 function ring(p,done){return `<span class="skr" style="--p:${Math.min(100,p)}">${done?'✓':'▶'}</span>`}
+let UT=null;
+function topicPct(i){let s=0;SKS.forEach(([c])=>s+=Math.min(100,skBest(i,c)));return Math.round(s/SKS.length)}
 function drawMap(){const box=$('hbox');if(!box)return;const G=unitGroups(),j=curUnit(G),g=G[j],up=unitPct(g);
+ if(UT!==null&&!g.ix.includes(UT))UT=null;
  let h=`<button type="button" class="ucard ${g.col} usel" data-usheet><span class="ut"><b>${esc(g.title)}</b><small>${esc(g.tag||'Başlangıç')}</small></span><span class="uchg">Ünite değiştir ▾</span><span class="ubar"><i style="width:${up}%"></i></span><span class="upct">${up}%</span></button>`;
- h+=`<div class="ukh"><span>Konular</span></div>`;
- g.ix.forEach(i=>{const t=T[i];h+=`<div class="ktop"><div class="ktt"><b>${esc(t.t)}</b><button type="button" class="bghost ksm" data-mapt="${i}">📖 Konu anlatımı</button></div><div class="skg">`;
+ if(UT===null){h+=`<div class="ukh"><span>Konular</span></div><div class="tlist">`;
+  g.ix.forEach((i,n)=>{const t=T[i],p=topicPct(i),dn=SKS.every(([c])=>skBest(i,c)>=70);h+=`<button type="button" class="skc tcard ${UCOL[(n+j)%UCOL.length]} ${dn?'dn':''}" data-utopic="${i}"><span class="skt"><b>${esc(t.t)}</b><small>Ders ${n+1}</small><em>5 bölüm${p?` · %${p}`:''}</em></span>${ring(p,dn)}</button>`});
+  h+=`</div>`;if(j<G.length-1)h+=`<button type="button" class="pri unext" data-unit="${j+1}">Sonraki ünite: ${esc(G[j+1].title)} →</button>`}
+ else{const i=UT,t=T[i];h+=`<div class="ktt"><button type="button" class="bghost ksm" data-utopic="-1">← Konular</button></div><div class="ukh"><span>${esc(t.t)}</span></div><div class="tlist">`;
+  h+=`<button type="button" class="skc sk-blue" data-lsopen="${i}"><span class="skt"><b>👩‍🏫 Dersi anlat</b><small>Baştan sona, istersen sesli</small><em>Önce burayı dinle</em></span><span class="skr" style="--p:0">▶</span></button>`;
   SKS.forEach(([c,ic,nm,cl])=>{const b=skBest(i,c),dn=b>=70;h+=`<button type="button" class="skc ${cl} ${dn?'dn':''}" data-sk="${i}|${c}"><span class="skt"><b>${ic} ${nm}</b><small>${esc(t.t)}</small><em>${skCount(i,c)} egzersiz${b?` · en iyi %${b}`:''}</em></span>${ring(b,dn)}</button>`});
-  h+=`</div></div>`});
- if(j<G.length-1)h+=`<button type="button" class="pri unext" data-unit="${j+1}">Sonraki ünite: ${esc(G[j+1].title)} →</button>`;
+  h+=`</div>`;const k=g.ix.indexOf(i);if(k<g.ix.length-1)h+=`<button type="button" class="pri unext" data-utopic="${g.ix[k+1]}">Sonraki konu: ${esc(T[g.ix[k+1]].t)} →</button>`}
  box.innerHTML=h}
 function uSheet(){const G=unitGroups(),j=curUnit(G);const d=document.createElement('div');d.className='ush';d.id='ush';
  d.innerHTML=`<div class="ushc" role="dialog" aria-modal="true" aria-label="Ünite seçiniz"><div class="ushg"></div><h3>Ünite seçiniz</h3><div class="ushl">${G.map(g=>{const p=unitPct(g);return `<button type="button" class="ucard ${g.col}" data-unit="${g.j}"><span class="ut"><b>${esc(g.title)}</b><small>${esc(g.tag||'Başlangıç')}</small></span>${g.j===j?'<span class="uok">✓</span>':''}<span class="ubar"><i style="width:${p}%"></i></span><span class="upct">${p}%</span></button>`}).join('')}</div></div>`;
@@ -2189,20 +2197,20 @@ function mc(prompt,ans,wrong,extra){const o=shuf([ans,...shuf(wrong.filter(x=>x&
 function exOf(i,w){const re=new RegExp('\\b'+w[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');return uniq(T[i].s||[]).find(x=>re.test(x[0]))}
 function lcW(i,w){const ex=exOf(i,w);return {ty:'w',en:w[0],ok:w[1],tr:w[2],ex}}
 function skBuild(i,s){const t=T[i],W=wPool(i),own=uniq(t.w||[]),src=shuf(own.length>=2?own:W);const Q=[];let L=[];
- if(s==='p'){const ws=src.slice(0,4);L=ws.map(w=>lcW(i,w));ws.forEach((w,n)=>{if(n%2===0)Q.push(mc('🔊 Dinle ve duyduğun kelimeyi seç',w[0],W.map(x=>x[0]),{say:w[0],hint:'Hoparlöre basıp tekrar dinleyebilirsin.'}));
-   else Q.push(mc(`<b class="bigw">${esc(w[0])}</b><br><span class="mut">Bu kelime nasıl okunur?</span>`,w[1],W.map(x=>x[1]),{say:w[0],why:`${w[0]} = ${w[2]}`}))})}
- else if(s==='k'){const ks=src.slice(0,5);L=ks.map(w=>lcW(i,w));ks.forEach((w,n)=>{if(n===4)Q.push({ty:'typ',pr:`<b class="bigw">${esc(w[2])}</b><br><span class="mut">İngilizcesini yaz.</span>`,ans:w[0],say:w[0],why:`${w[2]} = ${w[0]} (${w[1]})`});
-   else if(n===3)Q.push(mc('🔊 Dinle: bu kelimenin anlamı ne?',w[2],W.map(x=>x[2]),{say:w[0],why:`${w[0]} (${w[1]}) = ${w[2]}`}));
-   else if(n%2===0)Q.push(mc(`<b class="bigw">${esc(w[0])}</b><br><span class="mut">Türkçesi hangisi?</span>`,w[2],W.map(x=>x[2]),{say:w[0],why:`${w[0]} (${w[1]}) = ${w[2]}`}));
-   else Q.push(mc(`<b class="bigw">${esc(w[2])}</b><br><span class="mut">İngilizcesi hangisi?</span>`,w[0],W.map(x=>x[0]),{sayA:true,why:`${w[2]} = ${w[0]} (${w[1]})`}))})}
+ if(s==='p'){const ws=src.slice(0,4);L=ws.map(w=>lcW(i,w));ws.forEach((w,n)=>{if(n%2===0||!SR)Q.push(mc('🔊 Dinle ve duyduğun kelimeyi seç',w[0],W.map(x=>x[0]),{say:w[0],why:`${w[0]} (${okT(w[1])}) = ${w[2]}`}));
+   else Q.push({ty:'say',pr:`<b class="bigw">${esc(w[0])}</b><div class="sayok">Okunuşu: ${okH(w[1])}</div><span class="mut">Önce 🔊 ile dinle, sonra 🎤 ile sen söyle.</span>`,ans:w[0],say:w[0],why:`${w[0]} (${okT(w[1])}) = ${w[2]}`,tries:0})})}
+ else if(s==='k'){const ks=src.slice(0,5);L=ks.map(w=>lcW(i,w));ks.forEach((w,n)=>{if(n===4)Q.push({ty:'typ',pr:`<b class="bigw">${esc(w[2])}</b><br><span class="mut">İngilizcesini yaz.</span>`,ans:w[0],say:w[0],why:`${w[2]} = ${w[0]} (${okT(w[1])})`});
+   else if(n===3)Q.push(mc('🔊 Dinle: bu kelimenin anlamı ne?',w[2],W.map(x=>x[2]),{say:w[0],why:`${w[0]} (${okT(w[1])}) = ${w[2]}`}));
+   else if(n%2===0)Q.push(mc(`<b class="bigw">${esc(w[0])}</b><br><span class="mut">Türkçesi hangisi?</span>`,w[2],W.map(x=>x[2]),{say:w[0],why:`${w[0]} (${okT(w[1])}) = ${w[2]}`}));
+   else Q.push(mc(`<b class="bigw">${esc(w[2])}</b><br><span class="mut">İngilizcesi hangisi?</span>`,w[0],W.map(x=>x[0]),{sayA:true,why:`${w[2]} = ${w[0]} (${okT(w[1])})`}))})}
  else if(s==='g'){const G=GRAM[t.t]||{};L=(G.f||[]).slice(0,4).map(([sg,fm,en,tr])=>({ty:'f',sg,fm,en,tr}));if((G.dk||[])[0])L.push({ty:'dk',tx:G.dk[0],hx:(G.hx||[])[0]});const q=(QZ[t.t]||{}).q||[];shuf(q).forEach(([p,opts,a,why])=>Q.push(mc(esc(p),opts[a],opts,{why})));
    const hx=(GRAM[t.t]||{}).hx||[];if(hx.length){const [w,r,tr]=hx[Math.random()*hx.length|0];Q.push(mc('Hangisi <b>doğru</b>?',r,[w],{why:`Doğrusu: ${r} (${tr})`}))}
    const S2=uniq(t.s||[]);while(Q.length<3&&S2.length){const x=S2.shift();Q.push(mc(`<b>${esc(x[2])}</b><br><span class="mut">İngilizcesi hangisi?</span>`,x[0],uniq(T.flatMap(z=>z.s||[])).map(z=>z[0]),{why:x[0]}))}}
  else{const S1=shuf(uniq(t.s||[]));const all=uniq(T.flatMap(z=>z.s||[])).map(z=>z[0]);const near=S1.map(z=>z[0]);
    const short=S1.filter(x=>x[0].split(/\s+/).length<=9&&x[0].split(/\s+/).length>=3);
    L=S1.slice(0,4).map(x=>({ty:'s',en:x[0],ok:x[1],tr:x[2]}));
-   S1.slice(0,2).forEach(x=>Q.push(mc(`<b>${esc(x[2])}</b><br><span class="mut">Bunu İngilizce nasıl söylersin?</span>`,x[0],near.length>=4?near:near.concat(shuf(all).slice(0,6)),{sayA:true,why:`${x[0]} — okunuşu: ${x[1]}`})));
-   shuf(short.filter(x=>!Q.some(q=>q.o&&q.o[q.a]===x[0])).length>=2?short.filter(x=>!Q.some(q=>q.o&&q.o[q.a]===x[0])):short).slice(0,2).forEach(x=>{const ws=x[0].split(/\s+/);Q.push({ty:'ord',pr:`<b>${esc(x[2])}</b><br><span class="mut">Kelimelere sırayla dokunarak cümleyi kur.</span>`,ans:x[0],ws:shuf(ws.map((w,n)=>({w,n}))),pick:[],say:x[0],why:`${x[0]} — okunuşu: ${x[1]}`})});
+   S1.slice(0,2).forEach(x=>Q.push(mc(`<b>${esc(x[2])}</b><br><span class="mut">Bunu İngilizce nasıl söylersin?</span>`,x[0],near.length>=4?near:near.concat(shuf(all).slice(0,6)),{sayA:true,why:`${x[0]} — okunuşu: ${okT(x[1])}`})));
+   shuf(short.filter(x=>!Q.some(q=>q.o&&q.o[q.a]===x[0])).length>=2?short.filter(x=>!Q.some(q=>q.o&&q.o[q.a]===x[0])):short).slice(0,2).forEach(x=>{const ws=x[0].split(/\s+/);Q.push({ty:'ord',pr:`<b>${esc(x[2])}</b><br><span class="mut">Kelimelere sırayla dokunarak cümleyi kur.</span>`,ans:x[0],ws:shuf(ws.map((w,n)=>({w,n}))),pick:[],say:x[0],why:`${x[0]} — okunuşu: ${okT(x[1])}`})});
    while(Q.length<4&&S1.length>Q.length)Q.push(mc(`<b>${esc(S1[Q.length][2])}</b>`,S1[Q.length][0],all,{}))}
  const R=Q.slice(0,skCount(i,s));R.learn=L;return R}
 /* ---- oynatıcı ---- */
@@ -2210,8 +2218,8 @@ let SKX=null;
 function skOpen(i,s){const Q=skBuild(i,s);if(!Q.length){toast('Bu bölüm için yeterli içerik yok.');return}
  SKX={i,s,Q,n:0,ok:0,ans:null,base:Q.length,L:Q.learn||[],li:0,ph:(Q.learn||[]).length?'learn':'quiz',rq:0};let d=$('skx');if(!d){d=document.createElement('div');d.id='skx';document.body.append(d)}d.className='skx '+SKS.find(x=>x[0]===s)[3];document.body.classList.add('skon');skDraw()}
 function skClose(){const d=$('skx');if(d)d.remove();document.body.classList.remove('skon');SKX=null;try{speechSynthesis.cancel()}catch(e){}drawMap()}
-function lcHtml(c){if(c.ty==='w')return `<div class="lcd"><div class="lcw">${esc(c.en)} <button type="button" class="skspk" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button></div><div class="lcok">Okunuşu: <b>${esc(c.ok)}</b></div><div class="lctr">${esc(c.tr)}</div>${c.ex?`<div class="lcex"><span>Örnek</span><b>${esc(c.ex[0])}</b> <button type="button" class="skspk sm" data-lsay="${esc(c.ex[0])}" aria-label="Örneği dinle">🔊</button><div class="mut">${esc(c.ex[2])}</div></div>`:''}</div>`;
- if(c.ty==='s')return `<div class="lcd"><div class="lcw sm">${esc(c.en)} <button type="button" class="skspk" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button></div><div class="lcok">Okunuşu: <b>${esc(c.ok)}</b></div><div class="lctr">${esc(c.tr)}</div></div>`;
+function lcHtml(c){if(c.ty==='w')return `<div class="lcd"><div class="lcw">${esc(c.en)} <button type="button" class="skspk" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button></div><div class="lcok">Okunuşu: <span class="okv">${okH(c.ok)}</span></div><div class="lctr">${esc(c.tr)}</div>${c.ex?`<div class="lcex"><span>Örnek</span><b>${esc(c.ex[0])}</b> <button type="button" class="skspk sm" data-lsay="${esc(c.ex[0])}" aria-label="Örneği dinle">🔊</button><div class="mut">${esc(c.ex[2])}</div></div>`:''}</div>`;
+ if(c.ty==='s')return `<div class="lcd"><div class="lcw sm">${esc(c.en)} <button type="button" class="skspk" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button></div><div class="lcok">Okunuşu: <span class="okv">${okH(c.ok)}</span></div><div class="lctr">${esc(c.tr)}</div></div>`;
  if(c.ty==='f'){const nm={'+':'Olumlu','−':'Olumsuz','-':'Olumsuz','?':'Soru'}[c.sg]||'Kalıp';return `<div class="lcd"><div class="lcsg">${esc(c.sg)} ${nm}</div><div class="lcfm">${esc(c.fm)}</div><div class="lcex"><span>Örnek</span><b>${esc(c.en)}</b> <button type="button" class="skspk sm" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button><div class="mut">${esc(c.tr)}</div></div></div>`}
  return `<div class="lcd"><div class="lcsg">👀 Dikkat</div><div class="lctx">${esc(c.tx)}</div>${c.hx?`<div class="lchx"><div class="bad">❌ ${esc(c.hx[0])}</div><div class="ok">✅ ${esc(c.hx[1])}</div><div class="mut">${esc(c.hx[2])}</div></div>`:''}</div>`}
 function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm]=SKS.find(x=>x[0]===X.s),t=T[X.i];
@@ -2220,7 +2228,8 @@ function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm]=SKS.
   if(cd.en&&(cd.ty==='w'||cd.ty==='s'))setTimeout(()=>speak(cd.en,.85),250);return}
  if(X.n>=X.Q.length)return skEnd();
  const q=X.Q[X.n],A=X.ans;let body='';
- if(q.ty==='typ')body=`<input id="sktin" class="sktin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buraya yaz" ${A!==null?'disabled':''} value="${esc(q.val||'')}">${A===null?'<div class="skrow"><button type="button" class="bghost" data-skhint>💡 İpucu</button><button type="button" class="pri" data-sktyp>Kontrol et</button></div>':''}`;
+ if(q.ty==='say')body=A===null?`<div class="skrow cen"><button type="button" class="pri bigmic" data-sksay2>${q.rec?'🎙️ Dinliyorum…':'🎤 Söyle'}</button></div>${q.heard?`<div class="heard">Duyduğum: <b>${esc(q.heard)}</b> · tekrar dene (${q.tries}/3)</div>`:''}<button type="button" class="lskip" data-skgiveup>Şu an konuşamıyorum, geç</button>`:`${q.heard?`<div class="heard">Duyduğum: <b>${esc(q.heard)}</b></div>`:''}`;
+ else if(q.ty==='typ')body=`<input id="sktin" class="sktin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buraya yaz" ${A!==null?'disabled':''} value="${esc(q.val||'')}">${A===null?'<div class="skrow"><button type="button" class="bghost" data-skhint>💡 İpucu</button><button type="button" class="pri" data-sktyp>Kontrol et</button></div>':''}`;
  else if(q.ty==='mc')body=`<div class="sko">${q.o.map((o,k)=>`<button type="button" class="skb ${A!==null?(k===q.a?'ok':k===A?'bad':'dim'):''}" data-ska="${k}" ${A!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
  else{const built=q.pick.map(n=>q.ws.find(x=>x.n===n).w).join(' ');body=`<div class="skline">${built?esc(built):'<span class="mut">…</span>'}</div><div class="skchips">${q.ws.map(x=>`<button type="button" class="skchip" data-skw="${x.n}" ${q.pick.includes(x.n)||A!==null?'disabled':''}>${esc(x.w)}</button>`).join('')}</div>${A===null?`<div class="skrow"><button type="button" class="bghost" data-skundo>↩ Geri al</button><button type="button" class="pri" data-skcheck ${q.pick.length?'':'disabled'}>Kontrol et</button></div>`:''}`}
  const right=q.ty==='mc'?q.o[q.a]:q.ans,isOk=A!==null&&(q.ty==='mc'?A===q.a:A===true);const nb=X.n+1<X.Q.length;
@@ -2228,7 +2237,7 @@ function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm]=SKS.
  d.innerHTML=`<div class="skw"><div class="skhd"><button type="button" class="skx-x" data-skclose aria-label="Kapat">✕</button><div class="skpb"><i style="width:${X.n*100/X.Q.length}%"></i></div><span class="skn">${X.n+1}/${X.Q.length}</span></div>
  <div class="sktag">${q.rt?'🔁 Tekrar · ':''}${ic} ${nm} · ${esc(t.t)}</div><div class="skq">${q.pr}${q.say||q.sayA?` <button type="button" class="skspk" data-sksay aria-label="Dinle">🔊</button>`:''}</div>${body}${fb}</div>`;
  if(q.say&&A===null&&q.ty==='mc'&&/Dinle/.test(q.pr))setTimeout(()=>speak(q.say,.85),250);if(q.ty==='typ'&&A===null)setTimeout(()=>{const x=$('sktin');if(x)x.focus()},50)}
-function skAnswer(ok){const X=SKX,q0=X.Q[X.n];if(!q0.rt)X.ok+=ok?1:0;if(!ok&&(q0.rc|0)<2&&X.rq<8){const c=Object.assign({},q0,{rt:1,rc:(q0.rc|0)+1,val:''});if(c.ty==='mc'){const ans=c.o[c.a];c.o=shuf(c.o.slice());c.a=c.o.indexOf(ans)}if(c.ty==='ord'){c.pick=[];c.ws=shuf(c.ws.slice())}X.Q.push(c);X.rq++}sfx(ok);skDraw();const q=X.Q[X.n];if(ok&&(q.sayA||q.ty==='ord'||q.ty==='typ'))speak(q.ty==='mc'?q.o[q.a]:q.ans,.9)}
+function skAnswer(ok){const X=SKX,q0=X.Q[X.n];if(!q0.rt)X.ok+=ok?1:0;if(!ok&&q0.ty!=='say'&&(q0.rc|0)<2&&X.rq<8){const c=Object.assign({},q0,{rt:1,rc:(q0.rc|0)+1,val:''});if(c.ty==='mc'){const ans=c.o[c.a];c.o=shuf(c.o.slice());c.a=c.o.indexOf(ans)}if(c.ty==='ord'){c.pick=[];c.ws=shuf(c.ws.slice())}X.Q.push(c);X.rq++}sfx(ok);skDraw();const q=X.Q[X.n];if(ok&&(q.sayA||q.ty==='ord'||q.ty==='typ'))speak(q.ty==='mc'?q.o[q.a]:q.ans,.9)}
 function skEnd(){const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70,first=pass&&skBest(X.i,X.s)<70;skSave(X.i,X.s,p);
  const xp=X.ok*2+(first?10:0);if(ROLE==='s'){if(xp)addXP(xp);const k='stats.t'+T[X.i].k;const up={};if(X.ok)up[k+'.ok']=FV.increment(X.ok);if(X.base-X.ok)up[k+'.bad']=FV.increment(X.base-X.ok);if(me()&&Object.keys(up).length)me().update(up).catch(()=>{})}
  try{if(X.s==='p'||X.s==='k'){const tm=ymd(new Date(Date.now()+864e5));let a=0;X.L.forEach(c=>{if(c.en&&!SRS[c.en]){SRS[c.en]={b:0,d:tm};a++}});if(a){srsSave();sideSrs()}}}catch(e){}
@@ -2238,7 +2247,8 @@ function skEnd(){const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-usheet]')){uSheet();return}
  if(t.id==='ush'){uSheetClose();return}
- const u=t.closest('[data-unit]');if(u){LS.set('su-unit',+u.dataset.unit);uSheetClose();drawMap();window.scrollTo({top:0,behavior:'smooth'});return}
+ const ut=t.closest('[data-utopic]');if(ut){const v=+ut.dataset.utopic;UT=v<0?null:v;drawMap();window.scrollTo({top:0,behavior:'smooth'});return}
+ const u=t.closest('[data-unit]');if(u){UT=null;LS.set('su-unit',+u.dataset.unit);uSheetClose();drawMap();window.scrollTo({top:0,behavior:'smooth'});return}
  const sk=t.closest('[data-sk]');if(sk){const [i,s]=sk.dataset.sk.split('|');skOpen(+i,s);return}
  if(!SKX)return;
  if(t.closest('[data-skclose]')){skClose();return}
@@ -2246,6 +2256,11 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-lnext]')){if(SKX.li+1<SKX.L.length)SKX.li++;else SKX.ph='quiz';skDraw();$('skx').scrollTop=0;return}
  if(t.closest('[data-lprev]')){SKX.li=Math.max(0,SKX.li-1);skDraw();return}
  if(t.closest('[data-lskip]')){SKX.ph='quiz';skDraw();return}
+ if(t.closest('[data-sksay2]')){const q=SKX.Q[SKX.n];if(q.rec||!SR)return;let r;try{r=new SR()}catch(e){return}r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;q.rec=1;skDraw();
+  r.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript);const best=alts.map(a=>({a,sc:lcsMark(q.ans,a).score})).sort((x,y)=>y.sc-x.sc)[0];q.heard=best.a;q.tries++;q.rec=0;
+   if(best.sc>=80||norm(best.a)===norm(q.ans)){SKX.ans=true;skAnswer(true)}else if(q.tries>=3){SKX.ans=false;skAnswer(false)}else{sfx(false);skDraw()}};
+  r.onerror=()=>{q.rec=0;skDraw()};r.onend=()=>{if(q.rec){q.rec=0;skDraw()}};try{r.start()}catch(e){q.rec=0;skDraw()}return}
+ if(t.closest('[data-skgiveup]')){const q=SKX.Q[SKX.n];q.rt=1;SKX.base=Math.max(1,SKX.base-1);SKX.ans=null;SKX.n++;skDraw();return}
  if(t.closest('[data-skhint]')){const q=SKX.Q[SKX.n],x=$('sktin');if(x){const h=q.ans.slice(0,Math.min(q.ans.length,(x.value.length?Math.max(1,(q.hn|0)+1):1)));q.hn=h.length;x.value=h;x.focus()}return}
  if(t.closest('[data-sktyp]')){const q=SKX.Q[SKX.n],x=$('sktin');q.val=x?x.value:'';if(!q.val.trim()){x&&x.focus();return}SKX.ans=norm(q.val)===norm(q.ans);skAnswer(SKX.ans);return}
  if(t.closest('[data-sksay]')){const q=SKX.Q[SKX.n];speak(q.say||(q.ty==='mc'?q.o[q.a]:q.ans),.85);return}
@@ -2272,6 +2287,59 @@ function stFooter(){const st=$('stage');if(!st||st.querySelector('.stnext'))retu
 function stSync(){if(!$('stage')||typeof S==='undefined'||!T[S.topic])return;stMark(S.mode);stDecorate();stFooter()}
 {const st=document.getElementById('stage');if(st)new MutationObserver(()=>{try{stSync()}catch(e){}}).observe(st,{childList:true})}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-stgo],[data-slsw]');if(!g)return;const m=g.dataset.stgo||g.dataset.slsw;const b=$('tab-'+m);if(b){b.click();const tb=document.querySelector('#smain .tabs');if(tb&&g.dataset.stgo)tb.scrollIntoView({behavior:'smooth',block:'start'})}});
+/* ==== v34: Ders seç + sesli öğretmen (baştan sona anlatım) ==== */
+let LSX=null;
+const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'. ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+function trVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^tr/i.test(x.lang))||null}catch(e){return null}}
+function enVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^en-US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){return null}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function lsSlides(i){const t=T[i],secs=(D[t.t]||[]),out=[];
+ out.push({h:`${t.t}`,intro:1,p:`<p class="mut">${esc(t.u||'')} · Ders ${i+1}</p><p>Bu derste <b>${esc(t.t)}</b> konusunu baştan sona öğreneceksin. ${secs.length} bölüm var. İstersen ▶ ile sesli dinle, istersen kendin oku.</p>`,ex:[],say:`Merhaba! Bu derste ${plain(t.t)} konusunu öğreneceğiz. Hazırsan başlayalım.`});
+ secs.forEach(([h,p,ex])=>{const quiz=/data-mq/.test(p||'');out.push({h,p,ex:ex||[],quiz,say:quiz?'Şimdi kendini dene. Soruları cevapla, sonra devam et.':(plain(h)+'. '+plain(p))})});
+ out.push({h:'🎉 Ders bitti!',end:1,p:'',ex:[],say:`Tebrikler, ${plain(t.t)} dersini bitirdin. Şimdi alıştırmalarla pekiştirelim.`});return out}
+function lsOpen(i){lsStop();LSX={i,sl:lsSlides(i),n:0,play:false,rate:LS.get('su-lsrate',1),hi:-1,tok:0};let d=$('lsx');if(!d){d=document.createElement('div');d.id='lsx';document.body.append(d)}d.className='lsx';document.body.classList.add('skon');lsDraw();
+ try{const k='t'+T[i].k;if(!(STV[k]||[]).includes('d')){(STV[k]=STV[k]||[]).push('d');LS.set('su-steps',STV)}}catch(e){}}
+function lsClose(){lsStop();const d=$('lsx');if(d)d.remove();document.body.classList.remove('skon');LSX=null}
+function lsStop(){if(LSX){LSX.tok++;LSX.play=false;LSX.hi=-1}try{speechSynthesis.cancel()}catch(e){}}
+function lsUtter(text,lang,rate){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=lang==='tr-TR'?trVoice():enVoice();if(v)u.voice=v;u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.max(4000,text.length*140/rate))}catch(e){res()}})}
+async function lsRun(){const X=LSX;if(!X)return;const tok=++X.tok;X.play=true;lsDraw();
+ while(LSX===X&&X.tok===tok&&X.n<X.sl.length){const s=X.sl[X.n];X.hi=-1;lsMark();
+  if(s.say)await lsUtter(s.say,'tr-TR',X.rate);if(X.tok!==tok)return;
+  for(let k=0;k<(s.ex||[]).length&&!s.quiz;k++){X.hi=k;lsMark();const [en,tr]=s.ex[k];await lsUtter(en,'en-US',X.rate*.9);if(X.tok!==tok)return;await new Promise(r=>setTimeout(r,250));await lsUtter(plain(tr),'tr-TR',X.rate);if(X.tok!==tok)return;await new Promise(r=>setTimeout(r,350))}
+  X.hi=-1;if(s.quiz||s.end){X.play=false;lsDraw();return}
+  await new Promise(r=>setTimeout(r,600));if(X.tok!==tok)return;X.n++;lsDraw(true)}
+ if(LSX===X){X.play=false;lsDraw()}}
+function lsMark(){document.querySelectorAll('#lsx .lsex').forEach((e,k)=>{const on=k===(LSX&&LSX.hi);e.classList.toggle('on',on);if(on)try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}})}
+function lsDraw(keep){const d=$('lsx'),X=LSX;if(!d||!X)return;const s=X.sl[X.n],t=T[X.i],N=X.sl.length;
+ let body=s.end?`<div class="lsend"><div class="skbig">🎓</div><p>${esc(t.t)} anlatımını bitirdin. Şimdi öğrendiklerini kısa alıştırmalarla pekiştir.</p>
+  <div class="skrow col"><button type="button" class="pri" data-lspractice="${X.i}">💪 Alıştırmalara geç</button><button type="button" class="bghost" data-lsagain>🔁 Dersi baştan dinle</button><button type="button" class="bghost" data-lspick>📖 Başka ders seç</button>${X.i+1<T.length?`<button type="button" class="bghost" data-lsopen="${X.i+1}">Sonraki ders: ${esc(T[X.i+1].t)} →</button>`:''}</div></div>`
+  :`${s.intro?'':`<h2 class="lsh">${s.h}</h2>`}<div class="lsp">${s.p||''}</div>${(s.ex||[]).length?`<div class="lsexs">${s.ex.map(([en,tr,o],k)=>`<div class="lsex${k===X.hi?' on':''}"><button type="button" class="skspk sm" data-lsx="${esc(en)}" aria-label="Dinle">🔊</button><div><b>${esc(en)}</b>${(o||okOf(en))?`<span class="exo">${o||okOf(en)}</span>`:''}<span class="mut">${tr}</span></div></div>`).join('')}</div>`:''}`;
+ d.innerHTML=`<div class="skw lsw"><div class="skhd"><button type="button" class="skx-x" data-lsclose aria-label="Kapat">✕</button><div class="skpb"><i style="width:${(X.n+1)*100/N}%"></i></div><span class="skn">${X.n+1}/${N}</span></div>
+ <div class="sktag">👩‍🏫 ${esc(t.t)}${s.intro?'':''}</div>${s.intro?`<h2 class="lsh big2">${esc(t.t)}</h2>`:''}${body}</div>
+ <div class="lsbar"><button type="button" class="lsb" data-lsprev ${X.n?'':'disabled'} aria-label="Önceki">⏮</button><button type="button" class="lsb main" data-lsplay>${X.play?'⏸ Durdur':'▶ Sesli anlat'}</button><button type="button" class="lsb" data-lsnext ${X.n+1<N?'':'disabled'} aria-label="Sonraki">⏭</button><button type="button" class="lsb sm" data-lsrate>${X.rate===1?'1x':X.rate+'x'}</button></div>`;
+ if(!keep)d.scrollTop=0;else d.scrollTo({top:0,behavior:'smooth'})}
+/* ders seçici */
+function lsPick(){const G=unitGroups();const d=document.createElement('div');d.className='ush';d.id='ush';
+ d.innerHTML=`<div class="ushc" role="dialog" aria-modal="true" aria-label="Ders seç"><div class="ushg"></div><h3>Hangi dersi anlatayım?</h3><input class="lsq" id="lsq" placeholder="Ders ara… (örn. geçmiş zaman)" autocomplete="off"><div class="ushl" id="lsl">${G.map(g=>`<div class="lsgrp" data-g><div class="lsgh ${g.col}">${esc(g.tag||'Başlangıç')} · ${esc(g.title)}</div>${g.ix.map(i=>`<button type="button" class="lsit" data-lsopen="${i}" data-n="${esc((T[i].t+' '+g.title).toLocaleLowerCase('tr'))}"><span>${i+1}</span><b>${esc(T[i].t)}</b>${(STV['t'+T[i].k]||[]).includes('d')?'<em>✓</em>':''}</button>`).join('')}</div>`).join('')}</div></div>`;
+ document.body.append(d);setTimeout(()=>d.classList.add('on'),10);
+ $('lsq').addEventListener('input',e=>{const q=e.target.value.toLocaleLowerCase('tr').trim();d.querySelectorAll('.lsit').forEach(b=>b.hidden=q&&!b.dataset.n.includes(q));d.querySelectorAll('[data-g]').forEach(g=>g.hidden=![...g.querySelectorAll('.lsit')].some(b=>!b.hidden))})}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-lspick]')){document.body.classList.remove('sideopen');if(LSX)lsClose();lsPick();return}
+ const o=t.closest('[data-lsopen]');if(o){const ush=$('ush');if(ush)ush.remove();lsOpen(+o.dataset.lsopen);return}
+ if(!LSX)return;
+ if(t.closest('[data-lsclose]')){lsClose();return}
+ const x=t.closest('[data-lsx]');if(x){lsStop();lsDraw();speak(x.dataset.lsx,.85);return}
+ if(t.closest('[data-lsplay]')){if(LSX.play){lsStop();lsDraw()}else lsRun();return}
+ if(t.closest('[data-lsnext]')){const p=LSX.play;lsStop();LSX.n=Math.min(LSX.sl.length-1,LSX.n+1);lsDraw();if(p)lsRun();return}
+ if(t.closest('[data-lsprev]')){const p=LSX.play;lsStop();LSX.n=Math.max(0,LSX.n-1);lsDraw();if(p)lsRun();return}
+ if(t.closest('[data-lsrate]')){LSX.rate=LSX.rate===1?.8:LSX.rate===.8?1.2:1;LS.set('su-lsrate',LSX.rate);const p=LSX.play;if(p){lsStop();lsDraw();lsRun()}else lsDraw();return}
+ if(t.closest('[data-lsagain]')){lsStop();LSX.n=0;lsDraw();lsRun();return}
+ const pr=t.closest('[data-lspractice]');if(pr){const i=+pr.dataset.lspractice;lsClose();try{const G=unitGroups();const j=G.findIndex(g=>g.ix.includes(i));if(j>=0)LS.set('su-unit',j);UT=i}catch(e){}go('harita');return}});
+document.addEventListener('keydown',e=>{if(!LSX)return;if(e.key==='Escape')lsClose();else if(e.key==='ArrowRight'){const b=document.querySelector('#lsx [data-lsnext]');b&&!b.disabled&&b.click()}else if(e.key==='ArrowLeft'){const b=document.querySelector('#lsx [data-lsprev]');b&&!b.disabled&&b.click()}});
+/* giriş noktaları: ana sayfa kartı ve ders 'Öğren' adımı */
+function lsInject(){const h=$('dtoday');if(h){const bs=h.querySelector('[data-bstart]');if(bs&&!h.querySelector('[data-lspick]')){const row=bs.parentElement;const a=document.createElement('button');a.type='button';a.className='bghost';a.dataset.lsopen=String(S.topic);a.innerHTML='🎧 Sesli anlat';const b=document.createElement('button');b.type='button';b.className='bghost';b.dataset.lspick='1';b.innerHTML='📖 Ders seç';row.insertBefore(a,bs.nextSibling);row.append(b)}}
+ const st=$('stage');if(st&&S.mode==='d'&&!st.querySelector('.lsentry')){const w=document.createElement('div');w.className='lsentry';w.innerHTML=`<button type="button" class="pri" data-lsopen="${S.topic}">🎧 Bu dersi bana sesli anlat</button><button type="button" class="bghost" data-lspick>📖 Başka ders seç</button>`;st.prepend(w)}}
+{const h=document.getElementById('dtoday'),st=document.getElementById('stage');const mo=new MutationObserver(()=>{try{lsInject()}catch(e){}});if(h)mo.observe(h,{childList:true});if(st)mo.observe(st,{childList:true})}
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=x.u||'Tekrar';if(lv!==last){out+=`<div class="sd-h">${esc(lv)}</div>`;last=lv}
@@ -3051,6 +3119,14 @@ body.skon{overflow:hidden}
 .sktin{font:inherit;font-size:1.3rem;font-weight:700;padding:14px 16px;border-radius:16px;border:2px solid #8885;background:light-dark(#fff,#1f1a2b);color:inherit;width:100%;box-sizing:border-box}
 .sktin:focus{outline:none;border-color:var(--ac)}
 .skagain{font-weight:700;opacity:.85}
+/* v33 */
+.tlist{display:flex;flex-direction:column;gap:12px}
+.tcard .skt b{font-size:1.15rem}
+.okv b,.sayok b{color:var(--ac);font-weight:900}
+.sayok{font-size:1.15rem;margin:6px 0}
+.skrow.cen{justify-content:center}
+.bigmic{font-size:1.2rem!important;padding:16px 28px!important}
+.heard{text-align:center;font-weight:600}
 
 </style>
 <style id="steps">
@@ -3073,6 +3149,38 @@ body.skon{overflow:hidden}
 .stnext{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px dashed #8885}
 #smain .tabs.steps{position:relative!important;top:auto!important;z-index:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important}
 #smain .tabs.steps [role=tab][hidden]{display:none!important}
+
+</style>
+<style id="teachvoice">
+/* v34: sesli öğretmen */
+.lsx{position:fixed;inset:0;z-index:70;overflow:auto;background:light-dark(#fffaf3,#14111c);color:light-dark(#1a1625,#f3eefc);--ac:#b8740f;--bg:#fde2b6;--fg:#3a2508}
+.lsw{padding-bottom:120px}
+.lsh{font-size:1.45rem;margin:4px 0 0;line-height:1.3}
+.lsh.big2{font-size:2rem;color:var(--ac)}
+.lsp{font-size:1.1rem;line-height:1.65}
+.lsp p{margin:.4em 0}
+.lsp .frm,.lsp table{max-width:100%}
+.lsexs{display:flex;flex-direction:column;gap:10px}
+.lsex{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fff,#1f1a2b);border:2px solid #8883;border-radius:16px;padding:12px 14px;transition:border-color .2s,transform .2s,box-shadow .2s}
+.lsex>div{display:flex;flex-direction:column;gap:2px}
+.lsex .exo{color:#6d4bd8;font-weight:600}
+.lsex.on{border-color:var(--ac);box-shadow:0 6px 18px #b8740f33;transform:scale(1.01)}
+.lsbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:light-dark(#fff,#221c2e);border-radius:99px;padding:8px;box-shadow:0 10px 30px #0003;z-index:71}
+.lsb{border:0!important;background:#8882!important;color:inherit;border-radius:99px;min-width:48px;height:48px;font-size:1.15rem;font-weight:800;cursor:pointer;padding:0 14px}
+.lsb.main{background:linear-gradient(135deg,#b8740f,#f0c25a)!important;color:#fff;padding:0 22px;font-size:1.05rem}
+.lsb.sm{font-size:.9rem;min-width:44px}
+.lsb[disabled]{opacity:.35}
+.lsend{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:30px}
+.lsend p{font-size:1.1rem}
+.lsentry{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lsq{font:inherit;padding:12px 14px;border-radius:14px;border:2px solid #8885;background:light-dark(#fff,#1f1a2b);color:inherit;margin-bottom:10px}
+.lsgrp{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.lsgh{background:var(--bg);color:var(--fg);font-weight:900;border-radius:12px;padding:8px 12px;font-size:.9rem}
+.lsit{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid #8884!important;background:light-dark(#fff,#1f1a2b)!important;color:inherit!important;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;flex-shrink:0}
+.lsit span{width:30px;height:30px;border-radius:50%;background:#8882;display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none}
+.lsit b{flex:1}.lsit em{font-style:normal;color:#17a34a;font-weight:900}
+.lsit[hidden],.lsgrp[hidden]{display:none}
+.lsb{white-space:nowrap}
 
 </style>
 </body>
