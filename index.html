@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v12</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v13</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -546,6 +546,28 @@ d:[["to + fiil","Gelecekle, istekle ve kararla ilgili fiillerden sonra: want, ne
 ];
 T.push(...MORE);
 T.push({t:'Genel tekrar',tip:'Tekrar günü: tüm konulardan karışık sorular. Zorlandığın konuya üstteki düğmelerden geri dönebilirsin.',w:T.flatMap(x=>x.w),s:T.flatMap(x=>x.s)});
+/* ==== v21: yeni ders sırası, üniteler, alfabe dersi ve akılda kalıcı anlatımlar ==== */
+T.forEach((t,i)=>t.k=i);
+T.push({t:'Alfabe ve heceleme',lv:'A1',tip:'İngilizcede harflerin adı Türkçeden farklıdır: A = ey, E = ii, I = ay. Adını sorduklarında harf harf söylenir (spelling).',
+ w:[['letter','letır','harf'],['spell','spel','hecelemek'],['name','neym','isim, ad'],['surname','sörneym','soyadı'],['first name','först neym','ilk ad'],['capital letter','kepitıl letır','büyük harf'],['double','dabıl','çift'],['vowel','vauıl','sesli harf'],['email address','iimeyl ıdres','e-posta adresi'],['dot','dot','nokta'],['alphabet','elfıbet','alfabe']],
+ s:[['How do you spell your name?','hau du yu spel yor neym','Adını nasıl hecelersin?'],['My name is Ali. A-L-I.','may neym iz ali. ey-el-ay','Adım Ali. A-L-İ.'],['What is your surname?','wat iz yor sörneym','Soyadın ne?'],['Can you spell it, please?','ken yu spel it pliiz','Heceler misin lütfen?'],['It is double L.','it iz dabıl el','Çift L.'],['My email is ali at gmail dot com.','may iimeyl iz ali et ciimeyl dot kom','E-postam ali@gmail.com.']]});
+const UNITS=[
+ ['Ünite 1 · Tanışma',['Selamlaşma','Alfabe ve heceleme','Zamirler','am / is / are','Ülkeler','Sayılar ve tarih']],
+ ['Ünite 2 · Eşyalar ve insanlar',['a / an / the','Çoğullar','This / that','Sıfatlar','Soru kelimeleri']],
+ ['Ünite 3 · Sahip olmak ve yer',['Have got',"Kimin? ('s)",'There is / are','Yer edatları']],
+ ['Ünite 4 · Günlük hayat',['Saat ve mevsimler','Zaman edatları','Geniş zaman','Geniş zaman: soru','Sıklık zarfları','like + -ing']],
+ ['Ünite 5 · Yapabilmek ve şu an',["can / can't",'Emir cümleleri','Nesne zamirleri','some / any, much / many','Şimdiki zaman']],
+ ['Ünite 6 · Geçmişe ilk adım',['was / were','Geçmiş zaman']],
+ ['Ünite 7 · Geçmişi anlatmak',['Geçmiş: soru ve olumsuz','Geçmiş sürekli zaman']],
+ ['Ünite 8 · Karşılaştırmak ve anlatmak',['Karşılaştırma','En üstünlük','Zarflar','too / enough','a few / a little']],
+ ['Ünite 9 · Gelecek ve istekler',['going to','will','would like / could','Fiil + to / -ing']],
+ ['Ünite 10 · Tavsiye ve kurallar',['should','must / have to']],
+ ['Ünite 11 · Deneyimler ve koşullar',['Present perfect','just / already / yet','Birinci koşul','who / which / that']],
+ ['Son tekrar',['Genel tekrar']]];
+{const ORD=UNITS.flatMap(u=>u[1]);T.sort((a,b)=>{const x=ORD.indexOf(a.t),y=ORD.indexOf(b.t);return (x<0?999:x)-(y<0?999:y)});
+ T.forEach(t=>{const u=UNITS.find(u=>u[1].includes(t.t));t.u=u?u[0]:''});
+ const A2=new Set(UNITS.slice(6,11).flatMap(u=>u[1]));T.forEach(t=>{if(A2.has(t.t))t.lv='A2';else if(t.t!=='Genel tekrar')t.lv='A1'})}
+const unitOf=i=>(T[i]||{}).u||'';
 
 const D={
 "Soru kelimeleri":[
@@ -615,6 +637,59 @@ const D={
 };
 
 MORE.forEach(x=>D[x.t]=x.d);
+/* ==== v21: her derse hedef, akılda kalıcı ipucu ve sık yapılan hata ==== */
+D['Alfabe ve heceleme']=[
+ ['Farklı okunan harfler','İngilizcede harflerin adı Türkçeden farklıdır. En çok karışanlar: <b>A = ey, E = ii, I = ay, G = cii, J = cey, H = eyç, R = ar, Y = vay, W = dabılyu, Q = kyu</b>.',[['A, E, I, O, U','Sesli harfler','ey, ii, ay, ou, yuu'],['G, J, H, R','Karışan harfler','cii, cey, eyç, ar']]],
+ ['Heceleme (spelling)','Adını sorduklarında harf harf söylenir. Aynı harf arka arkaya iki kez gelirse <b>double</b> denir: Emma → E, double M, A.',[['How do you spell your name?','Adını nasıl hecelersin?','hau du yu spel yor neym'],['B-U-G-R-A-H-A-N','Buğrahan (ğ yerine g)','bii-yuu-cii-ar-ey-eyç-ey-en']]],
+ ['E-posta okumak','@ = <b>at</b>, nokta = <b>dot</b>, - = <b>dash</b>, _ = <b>underscore</b>.',[['ali.kaya@gmail.com','e-posta adresi','ali dot kaya et ciimeyl dot kom']]]];
+const ENR={
+'Selamlaşma':['Hemen konuşmaya başlayacağın ilk cümleler: selam vermek, hal hatır sormak, tanışmak ve vedalaşmak. Hiç dil bilgisi yok, sadece kalıplar.','Günü üçe böl: sabah <b>morning</b>, öğleden sonra <b>afternoon</b>, akşam <b>evening</b>. <b>Good night</b> sadece “iyi geceler, yatıyorum” demektir, selam değildir.',["Good night! How are you? (akşam karşılaşınca)","Good evening! How are you?","İyi akşamlar! Nasılsın?"]],
+'Alfabe ve heceleme':['Adını İngilizce harf harf söylemeyi, e-posta adresini okumayı ve Türkçeden farklı okunan harfleri öğreneceksin.','Sesli harfleri bir cümle gibi ezberle: <b>“ey, ii, ay, ou, yuu”</b> = A, E, I, O, U. Türkçedeki gibi “a, e, ı” deme.',["My name is A-L-İ (a, le, i diye)","My name is Ali. A-L-I (ey, el, ay).","Adım Ali. A-L-İ."]],
+'Zamirler':['Ben, sen, o, biz, siz, onlar demeyi ve “benim, senin” gibi sahiplik kelimelerini öğreneceksin. Bütün cümleler bunların üstüne kurulur.','İngilizcede “o” üçe ayrılır: erkek <b>he</b>, kadın <b>she</b>, eşya ya da hayvan <b>it</b>. Bir de <b>I</b> her zaman büyük yazılır, çünkü “ben” önemlidir 😉',["Ali is my friend. She is a teacher.","Ali is my friend. He is a teacher.","Ali arkadaşım. O öğretmen."]],
+'am / is / are':['Türkçedeki -im, -sin, -dir eklerinin İngilizcesini öğreneceksin. “Ben öğrenciyim, o yorgun” gibi cümlelerin hepsi buna dayanır.','Üçlü kural: <b>I am</b> yalnız kalır, <b>he / she / it is</b>, geri kalan herkes <b>are</b>. “Ben tekim, o tekil, biz kalabalık” diye düşün.',["I tired.","I am tired.","Yorgunum."]],
+'Ülkeler':['Nereli olduğunu, milliyetini ve hangi dili konuştuğunu söylemeyi öğreneceksin.','<b>from</b> = -den. Yere bakan <b>from</b> alır (from Turkey), insana bakan milliyettir (Turkish). Ülke = yer, milliyet = kişi.',["I am Turkey.","I am from Turkey. / I am Turkish.","Türkiye’denim. / Türk’üm."]],
+'Sayılar ve tarih':['Yaşını, fiyatları, telefon numaranı ve tarihleri söylemeyi öğreneceksin.','13–19 arası <b>-teen</b> ile biter ve vurgu sondadır (thir<b>TEEN</b>). 30, 40, 50 <b>-ty</b> ile biter ve vurgu baştadır (<b>THIR</b>ty). Vurguyu duyarsan karıştırmazsın.',["I am 25 years.","I am 25 years old. / I am 25.","25 yaşındayım."]],
+'a / an / the':['“Bir” anlamındaki a / an ile “belirli” anlamındaki the’yi ve meslek söylerken neden a / an gerektiğini öğreneceksin.','<b>a / an</b> = “herhangi bir”, <b>the</b> = “o bildiğimiz”. Yazıya değil sese bak: <b>an</b> hour (h okunmaz), <b>a</b> university (yuu diye başlar).',["I am engineer.","I am an engineer.","Mühendisim."]],
+'Çoğullar':['Birden fazla şeyden bahsetmeyi: -s, -es, -ies takılarını ve düzensiz çoğulları öğreneceksin.','Türkçede “iki elma” deriz ama İngilizcede sayıdan sonra da çoğul eki gelir: two apple<b>s</b>. Sayı görünce -s’yi hatırla.',["I have two brother.","I have two brothers.","İki erkek kardeşim var."]],
+'This / that':['Yakındaki ve uzaktaki şeyleri göstermeyi (bu, şu, bunlar, şunlar) öğreneceksin.','<b>Th</b>is → <b>th</b>ese: yakın, elimde. Th<b>at</b> → th<b>ose</b>: uzak, orada. Elinle göstererek söyle, daha kolay akılda kalır.',["This books are new.","These books are new.","Bu kitaplar yeni."]],
+'Sıfatlar':['Kişileri ve eşyaları tarif etmeyi (büyük, güzel, yorgun…) ve zıt anlamlıları öğreneceksin.','İngilizcede sıfat <b>hiç değişmez</b>: çoğul olmaz, isimden önce gelir. a <b>big</b> house, two <b>big</b> houses (bigs değil).',["They are happys.","They are happy.","Onlar mutlu."]],
+'Soru kelimeleri':['Kim, ne, nerede, ne zaman, neden ve nasıl diye soru sormayı öğreneceksin. Artık konuşmayı sen yönlendirebilirsin.','5W + 1H: <b>Who, What, Where, When, Why + How</b>. Soru kelimesi her zaman en başa gelir, sonra am / is / are.',["Where you are from?","Where are you from?","Nerelisin?"]],
+'Have got':['Sahip olduğun şeyleri söylemeyi öğreneceksin: arabam var, iki kardeşim var.','<b>has</b> = he / she / it için “have”. Kısaltınca dikkat: <b>he’s got</b> = he has got (he is değil!).',["She have got a car.","She has got a car.","Onun bir arabası var."]],
+"Kimin? ('s)":['Bir şeyin kime ait olduğunu söylemeyi (Ali’nin çantası) ve whose ile sormayı öğreneceksin.','Türkçedeki kesme işareti gibi düşün: Ali’nin → <b>Ali’s</b>. İngilizcede de kesme işareti var, sadece sonra hep “s” gelir.',["The bag of Ali is black.","Ali's bag is black.","Ali’nin çantası siyah."]],
+'There is / are':['Bir yerde bir şeyin var ya da yok olduğunu söylemeyi öğreneceksin: Odada bir masa var.','“<b>Orada</b> var” diye düşün: <b>there is</b> = bir tane var, <b>there are</b> = birçok var. Kimin olduğunu söyleyeceksen have kullan.',["In my room have a desk.","There is a desk in my room.","Odamda bir masa var."]],
+'Yer edatları':['Bir şeyin yerini söylemeyi öğreneceksin: içinde, üstünde, altında, yanında, arasında.','Bir kutu ve top hayal et: top kutunun <b>in</b>(içinde), <b>on</b>(üstünde), <b>under</b>(altında), <b>next to</b>(yanında). Türkçede ek, İngilizcede kelime var.',["The keys are on my bag. (çantanın içindeyse)","The keys are in my bag.","Anahtarlar çantamda."]],
+'Saat ve mevsimler':['Saati sormayı ve söylemeyi, ayları ve mevsimleri öğreneceksin.','Saatin kadranını ikiye böl: sağ yarı <b>past</b> (geçiyor), sol yarı <b>to</b> (var). Önce dakika, sonra saat söylenir: quarter <b>past</b> three.',["It is three and fifteen.","It is quarter past three. / It is three fifteen.","Saat üçü çeyrek geçiyor."]],
+'Zaman edatları':['Zaman söylerken at, on ve in’i doğru kullanmayı öğreneceksin.','Üçgen düşün: en küçük <b>at</b> (saat: at 5), orta <b>on</b> (gün: on Monday), en büyük <b>in</b> (ay, yıl, mevsim: in May). Küçükten büyüğe: at → on → in.',["I was born on 2005.","I was born in 2005.","2005’te doğdum."]],
+'Geniş zaman':['Her gün yaptığın işleri, alışkanlıklarını ve genel doğruları anlatmayı öğreneceksin. En çok kullanılan zaman budur.','“<b>He, she, it</b> -s’siz olmaz!” Üçüncü tekil kişiye bir <b>-s</b> hediye et: I work, he work<b>s</b>.',["My father work in a factory.","My father works in a factory.","Babam bir fabrikada çalışır."]],
+'Geniş zaman: soru':['Geniş zamanda olumsuz cümle kurmayı ve Do / Does ile soru sormayı öğreneceksin.','<b>-s’yi does alır</b>: Does he work? (works değil). “-s bir kere gelir”: ya fiilde (he works) ya does’ta (does he work).',["Does she likes coffee?","Does she like coffee?","O kahve sever mi?"]],
+'Sıklık zarfları':['Bir şeyi ne sıklıkla yaptığını söylemeyi öğreneceksin: her zaman, genellikle, bazen, asla.','Bir termometre gibi düşün: <b>always 100% → usually → often → sometimes → never 0%</b>. Yeri: fiilden önce, ama am / is / are’dan sonra.',["I go always to work by bus.","I always go to work by bus.","İşe hep otobüsle giderim."]],
+'like + -ing':['Neyi sevip neyi sevmediğini söylemeyi öğreneceksin: yüzmeyi severim, beklemekten nefret ederim.','Türkçedeki “-mayı / -meyi” eki İngilizcede <b>-ing</b> olur: yüz<b>meyi</b> severim → I like swimm<b>ing</b>.',["I like swim.","I like swimming.","Yüzmeyi severim."]],
+"can / can't":['Neyi yapabildiğini ve yapamadığını söylemeyi, izin ve rica cümlelerini öğreneceksin.','<b>can</b> tembel bir kelimedir: hiç değişmez, -s almaz, “to” istemez. He can swim (cans ya da can to değil).',["He can to drive.","He can drive.","O araba sürebilir."]],
+'Emir cümleleri':['Talimat vermeyi, yol tarif etmeyi ve “hadi …elim” demeyi öğreneceksin.','Emirde özne yoktur, fiil direkt başa gelir: <b>Open!</b> Yasak için önüne <b>Don’t</b> koy. Kibar olmak için sona <b>please</b> ekle.',["You open the door!","Open the door, please.","Kapıyı aç lütfen."]],
+'Nesne zamirleri':['“Beni, seni, onu” demeyi ve “benimki, seninki” gibi kelimeleri öğreneceksin.','Fiilden sonra zamir şekil değiştirir: I → <b>me</b>, he → <b>him</b>, she → <b>her</b>, we → <b>us</b>, they → <b>them</b>. “Ben seviyorum → beni seviyor”.',["She loves I.","She loves me.","O beni seviyor."]],
+'some / any, much / many':['Sayılabilen ve sayılamayan şeyleri, biraz, hiç, çok demeyi öğreneceksin. Markette ve mutfakta çok işine yarar.','Tek tek sayabiliyor musun? Evet → <b>many</b> (many apples). Hayır, sadece ölçebiliyorsun → <b>much</b> (much water). Kararsızsan <b>a lot of</b> ikisine de uyar.',["How much apples do you want?","How many apples do you want?","Kaç elma istiyorsun?"]],
+'Şimdiki zaman':['Şu anda olan şeyleri anlatmayı öğreneceksin: Ne yapıyorsun? Kitap okuyorum.','Türkçedeki <b>-iyor</b> = <b>am / is / are + -ing</b>. İkisi de lazım: sadece “I reading” eksik kalır.',["I reading a book now.","I am reading a book now.","Şimdi kitap okuyorum."]],
+'was / were':['Geçmişte nerede olduğunu ve nasıl olduğunu anlatmayı öğreneceksin: dün evdeydim, yorgundu.','am / is → <b>was</b>, are → <b>were</b>. “Tek kişi was, kalabalık were.” you her zaman were.',["You was at home yesterday.","You were at home yesterday.","Dün evdeydin."]],
+'Geçmiş zaman':['Geçmişte yaptığın işleri anlatmayı öğreneceksin: dün çalıştım, geçen hafta İstanbul’a gittim.','Türkçedeki <b>-di</b> = <b>-ed</b>. Her kişiyle aynıdır, hiç -s almaz. Düzensizleri ritimle ezberle: go-went, see-saw, eat-ate, buy-bought.',["Yesterday I go to work.","Yesterday I went to work.","Dün işe gittim."]],
+'Geçmiş: soru ve olumsuz':['Geçmişte olmayan şeyleri ve geçmişle ilgili soruları (Ne yaptın? Gittin mi?) öğreneceksin.','<b>did</b> geçmişi kendi taşır, fiil rahatlar: did + <b>go</b> (went değil). “Geçmiş bir kere söylenir.”',["Did you went to school?","Did you go to school?","Okula gittin mi?"]],
+'Geçmiş sürekli zaman':['Geçmişte bir anda devam eden işleri ve “ben … yaparken …oldu” cümlelerini öğreneceksin.','Bir film sahnesi düşün: uzun sahne <b>was/were + -ing</b> (I was sleeping), araya giren kısa olay geçmiş zaman (the phone rang).',["I sleeped when you called.","I was sleeping when you called.","Aradığında uyuyordum."]],
+'Karşılaştırma':['İki şeyi karşılaştırmayı öğreneceksin: daha büyük, daha pahalı, daha iyi.','Kısa kelime kısa ek alır: big → bigg<b>er</b>. Uzun kelime ek alamaz, önüne <b>more</b> gelir: more expensive. Sonra hep <b>than</b>.',["My car is more fast than yours.","My car is faster than yours.","Arabam seninkinden daha hızlı."]],
+'En üstünlük':['Bir grubun “en”ini söylemeyi öğreneceksin: en uzun, en pahalı, en iyi.','“En” tektir, o yüzden önüne her zaman <b>the</b> gelir: <b>the</b> best, <b>the</b> biggest, <b>the</b> most beautiful.',["She is most beautiful girl.","She is the most beautiful girl.","O en güzel kız."]],
+'Zarflar':['Bir işin nasıl yapıldığını anlatmayı öğreneceksin: yavaşça, dikkatlice, iyi.','Sıfat <b>isme</b>, zarf <b>fiile</b> eşlik eder. Sıfata <b>-ly</b> eklersen zarf olur: slow → slowly. Tek istisna ezberle: good → <b>well</b>.',["She speaks English very good.","She speaks English very well.","Çok iyi İngilizce konuşuyor."]],
+'too / enough':['“Fazla” ve “yeterince” demeyi öğreneceksin: çay fazla sıcak, oda yeterince büyük.','<b>too</b> = şikâyet (fazla, hoşa gitmiyor). <b>enough</b> sıfattan sonra gelir: big enough. “Too önden, enough arkadan.”',["The room is enough big.","The room is big enough.","Oda yeterince büyük."]],
+'a few / a little':['“Biraz, birkaç” demeyi öğreneceksin: birkaç arkadaş, biraz şeker.','Sayılabilir → <b>a few</b> (a few friends), sayılamaz → <b>a little</b> (a little sugar). many / much ile aynı ayrım.',["I have a little friends.","I have a few friends.","Birkaç arkadaşım var."]],
+'going to':['Önceden planladığın şeyleri anlatmayı öğreneceksin: yarın sinemaya gideceğim.','<b>going to</b> = “niyetim var, kafamda plan hazır”. Ajandaya yazdığın şeyler için kullan. am / is / are’ı unutma.',["I going to visit my family.","I am going to visit my family.","Ailemi ziyaret edeceğim."]],
+'will':['Anlık kararları, sözleri ve tahminleri anlatmayı öğreneceksin: Telefonu ben açarım. Yarın yağmur yağacak.','<b>will</b> = “şimdi karar verdim”. Telefon çalar → I’ll answer it. Plan önceden varsa going to. will’den sonra fiil yalın gelir.',["I will to call you.","I will call you.","Seni arayacağım."]],
+'would like / could':['Restoranda, dükkanda ve iş yerinde kibar istek ve rica cümlelerini öğreneceksin.','<b>want</b> = “istiyorum!” (kaba gelebilir), <b>would like</b> = “alabilir miyim?” (kibar). Ricada can yerine <b>could</b> kullan, daha nazik olur.',["I want a coffee. (garsona)","I would like a coffee, please.","Bir kahve alabilir miyim lütfen?"]],
+'Fiil + to / -ing':['Bazı fiillerden sonra neden “to”, bazılarından sonra neden “-ing” geldiğini öğreneceksin.','Geleceğe bakan istek ve kararlar <b>to</b> alır (want to, decide to). Zevk ve bitirme fiilleri <b>-ing</b> alır (enjoy reading, finish working).',["I want learning English.","I want to learn English.","İngilizce öğrenmek istiyorum."]],
+'should':['Tavsiye vermeyi ve fikir sormayı öğreneceksin: doktora gitmelisin, ne yapmalıyım?','<b>should</b> = arkadaşça tavsiye (-meli, -malı). Emir değil, öneri. Kendisi değişmez ve “to” almaz: You should go.',["You should to rest.","You should rest.","Dinlenmelisin."]],
+'must / have to':['Zorunlulukları ve yasakları anlatmayı, “gerek yok” demeyi öğreneceksin.','Dikkat, tuzak: <b>mustn’t</b> = YASAK 🚫, <b>don’t have to</b> = gerek yok, keyfine kalmış 🙂. İkisini karıştırmak anlamı tamamen değiştirir.',["You mustn't come. (gelmesen de olur demek isterken)","You don't have to come.","Gelmek zorunda değilsin."]],
+'Present perfect':['Hayatındaki deneyimleri anlatmayı öğreneceksin: Hiç Londra’ya gittin mi? Bu filmi iki kez izledim.','Zaman söylüyorsan geçmiş zaman (<b>last year</b>, yesterday). Zaman yoksa, sadece “yaptım mı yapmadım mı” önemliyse <b>have + 3. hâl</b>.',["I have visited London last year.","I visited London last year. / I have visited London.","Geçen yıl Londra’yı ziyaret ettim. / Londra’yı ziyaret ettim."]],
+'just / already / yet':['“Az önce, çoktan, henüz” kelimeleriyle yeni bitmiş ya da bitmemiş işleri anlatmayı öğreneceksin.','<b>just</b> ve <b>already</b> ortaya (have just done), <b>yet</b> en sona (haven’t done it yet). yet sadece olumsuz ve soruda.',["I have finished yet my homework.","I have already finished my homework.","Ödevimi çoktan bitirdim."]],
+'Birinci koşul':['“…rsa …ecek” cümlelerini öğreneceksin: Yağmur yağarsa evde kalacağım.','<b>if</b> kısmı bugün gibi konuşur (geniş zaman), sonuç kısmı geleceği söyler (will). if’ten sonra <b>will yok</b>.',["If it will rain, I will stay at home.","If it rains, I will stay at home.","Yağmur yağarsa evde kalacağım."]],
+'who / which / that':['İki cümleyi birleştirip “… olan adam, aldığım telefon” gibi tarifler yapmayı öğreneceksin.','İnsan → <b>who</b>, eşya ve hayvan → <b>which</b>, yer → <b>where</b>. Emin değilsen insan ve eşya için <b>that</b> ikisine de uyar.',["The man which lives next door is a doctor.","The man who lives next door is a doctor.","Yan dairede oturan adam doktor."]]};
+for(const [t,[g,m,x]] of Object.entries(ENR)){const L=D[t];if(!L)continue;
+ L.unshift(['🎯 Bu derste',g,[]]);L.push(['🧠 Aklında kalsın',m,[]]);L.push(['⚠️ Sık yapılan hata',`<s>${x[0]}</s> → <b>${x[1]}</b>`,[[x[1],x[2],'']]])}
 const OKX={"What is your name?":"wat iz yor neym","Why are you tired? Because I work a lot.":"way ar yuu <b>tay</b>ırd? bi<b>koz</b> ay wörk ı lot","How many people are there?":"hau <b>me</b>ni <b>pii</b>pıl ar der","It is a book.":"it iz ı buk","Ali is my friend. His mother is a doctor.":"Ali iz may frend. hiz <b>ma</b>dır iz ı <b>dak</b>tır","Ayşe is here. Her father is at work.":"Ayşe iz hiır. hör <b>faa</b>dır iz et wörk","Their house is big.":"der haus iz big","There is a garden.":"der iz ı <b>gar</b>dın","They aren't at home.":"dey arnt et houm","Are you Turkish? Yes, I am.":"ar yuu <b>tör</b>kiş? yes, ay em","Is it cold? No, it isn't.":"iz it kould? nou, it <b>i</b>zınt","I have a book.":"ay hev ı buk","an apple, an engineer, an hour":"ın <b>e</b>pıl, ın enci<b>niır</b>, ın <b>au</b>ır","a doctor, a university, a European car":"ı <b>dak</b>tır, ı yuni<b>vör</b>siti, ı yuro<b>pii</b>ın kar","car → cars":"kar → karz","The women are here.":"dı <b>wi</b>min ar hiır","two apples":"tuu <b>e</b>pılz","three children":"thrii <b>çil</b>drın","There is a bed in my room.":"der iz ı bed in may ruum","There are two windows.":"der ar tuu <b>win</b>douz","There isn't a desk in my room.":"der <b>i</b>zınt ı desk in may ruum","There is a car outside.":"der iz ı kar aut<b>sayd</b>","I have a car.":"ay hev ı kar","I am from Turkey.":"ay em from <b>tör</b>ki","I speak Turkish.":"ay spiik <b>tör</b>kiş","English is easy.":"<b>ing</b>liş iz <b>ii</b>zi","Hello! Good morning.":"he<b>lou</b>! gud <b>mor</b>ning","Good evening, everyone.":"gud <b>iiv</b>ning, <b>ev</b>riwan","She is a kind teacher.":"şii iz ı kaynd <b>tii</b>çır","They are funny.":"dey ar <b>fa</b>ni","I am tired.":"ay em <b>tay</b>ırd","We are excited.":"wii ar ik<b>say</b>tid","He isn't rude, he is kind.":"hii <b>i</b>zınt ruud, hii iz kaynd","She is honest.":"şii iz <b>o</b>nıst","She has got blue eyes.":"şii hez got bluu ayz","We have got a lot of homework.":"wii hev got ı lot ov <b>houm</b>wörk","I haven't got a car.":"ay <b>he</b>vınt got ı kar","There is a TV in the room.":"der iz ı tii<b>vii</b> in dı ruum","Ali has got a TV.":"Ali hez got ı tii<b>vii</b>","children's books":"<b>çil</b>drınz buks","the color of the car":"dı <b>ka</b>lır ov dı kar","Where are you from? I am from Turkey.":"wer ar yuu from? ay em from <b>tör</b>ki","There are three women in the classroom.":"der ar thrii <b>wi</b>min in dı <b>klas</b>ruum"};
 const OKS={};T.forEach(t=>{t.w.forEach(x=>OKS[x[0]]=x[1]);t.s.forEach(x=>OKS[x[0]]=x[1])});
 const okOf=e=>OKX[e]||OKS[e]||'';
@@ -629,7 +704,7 @@ const me=()=>UID?fs.collection('students').doc(UID):null;
 let REF=null;
 const save=()=>{if(me())me().set({lessons:P.lessons,streak:P.streak,last:P.last},{merge:true}).catch(()=>{})};
 let TOPMAP=null;const topicOf=o=>{if(!TOPMAP){TOPMAP=new Map();T.forEach((t,i)=>{if(!LV(t))return;[...t.w,...t.s].forEach(x=>[x[0],x[2]].forEach(k=>{k=strip(String(k)).trim().toLowerCase();if(k&&!TOPMAP.has(k))TOPMAP.set(k,i)}))})}for(const k of [o.correct,o.prompt]){const i=TOPMAP.get(strip(String(k||'')).trim().toLowerCase());if(i!==undefined)return i}return S.topic};
-const logAns=(ok,o)=>{sfx(ok);if(!me())return;if(ok){XP.oks++;addXP(10);dayAdd(0,'oks')}const ti=S.mode==='r'?topicOf(o):S.topic;const k='stats.t'+ti+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[ti].t},o)).catch(()=>{})};
+const logAns=(ok,o)=>{sfx(ok);if(!me())return;if(ok){XP.oks++;addXP(10);dayAdd(0,'oks')}const ti=S.mode==='r'?topicOf(o):S.topic;const k='stats.t'+T[ti].k+(ok?'.ok':'.bad');me().update({[k]:FV.increment(1)}).catch(()=>{});if(!ok)fs.collection('mistakes').add(Object.assign({uid:UID,name:U,ts:FV.serverTimestamp(),topic:T[ti].t},o)).catch(()=>{})};
 const newer=(a,b)=>a.lessons>b.lessons||(a.lessons===b.lessons&&(a.last||'')>(b.last||''));
 const doneToday=()=>P.last===today;
 const lessonIdx=()=>Math.max(0,doneToday()?P.lessons-1:P.lessons)%T.length;
@@ -755,10 +830,10 @@ who:❓,what:❓,where:📍,when:🕰️,why:🤷,how:🤔,whose:🔎,
 number:🔢,first:🥇,second:🥈,third:🥉,hundred:💯,floor:🏢,
 mountain:🏔️,everest:🏔️,world:🌍,mars:🪐,future:🚀,life:🌱,
 smoke:🚭,smoking:🚭,rule:📏,doctor's:🧑‍⚕️,catia:📐,part:⚙️`.split(',').forEach(p=>{const i=p.indexOf(':');if(i>0)EMO[p.slice(0,i).trim()]=p.slice(i+1).trim()});
-const TEMO=['❓','👤','🟰','🅰️','👥','📍','🌍','👋','😊','👉','🎒','🔎','⏰','🔢','🔁','🙅','📊','💪','📢','📍','📅','🫵','🥛','⏳','❤️','⌛','📜','❌','🌙','⚖️','🏆','🗓️','🔮','🌍','✅','📏','💡','🙏','🏃','🌡️','🤏','🔀','🔗','➡️','🔁'];
+const TEMO=['❓','👤','🟰','🅰️','👥','📍','🌍','👋','😊','👉','🎒','🔎','⏰','🔢','🔁','🙅','📊','💪','📢','📍','📅','🫵','🥛','⏳','❤️','⌛','📜','❌','🌙','⚖️','🏆','🗓️','🔮','🌍','✅','📏','💡','🙏','🏃','🌡️','🤏','🔀','🔗','➡️','🔁','🔤'];
 const stem=w=>{w=w.toLowerCase().replace(/[^a-z']/g,'');if(EMO[w])return w;for(const s of["'s","ies","es","s","ed","ing","ly"]){if(w.endsWith(s)){let b=w.slice(0,-s.length);if(s==='ies')b+='y';if(EMO[b])return b;if(EMO[b+'e'])return b+'e';if(b.length>2&&b[b.length-1]===b[b.length-2]&&EMO[b.slice(0,-1)])return b.slice(0,-1)}}return w};
 function picFor(en,ti){const seen=new Set(),out=[];strip(String(en)).split(/[\s\/→]+/).forEach(w=>{const k=stem(w),e=EMO[k];if(e&&!seen.has(e)&&out.length<3){seen.add(e);out.push(e)}});
- if(!out.length){const t=T[ti??S.topic];out.push(t&&t.t==='Genel tekrar'?'⭐':(TEMO[ti??S.topic]||'💬'))}
+ if(!out.length){const t=T[ti??S.topic];out.push(t&&t.t==='Genel tekrar'?'⭐':(TEMO[(T[ti??S.topic]||{}).k]||'💬'))}
  const ik=typeof imKey==='function'?imKey(en):null;return`<div class="pic" aria-hidden="true"${ik?` data-imk="${ik}"`:''}>${out.map(e=>`<span>${e}</span>`).join('')}</div>`}
 
 function header(){
@@ -788,7 +863,7 @@ function render(){header();resSave();if(ROLE==='s'&&$('dtoday'))try{drawToday()}
  if(S.mode==='s'){st.innerHTML=sayView();return}if(S.mode==='l'){st.innerHTML=lisView();return}
  if(S.mode==='r'){if(!S.r)S.r={qs:srsQuiz(prev(S.topic)),i:0};
   st.innerHTML=quizView(S.r,'Günlük tekrar (önceki konular)',`<div class="row"><button data-a="rretest">Tekrarı yeniden yap</button><button class="pri" data-a="tod">Bugünkü derse geç →</button></div>`)}
- else if(S.mode==='d'){st.innerHTML=`<div class="cnt">${LV(tp)?LV(tp)+' · ':''}Ders ${S.topic+1} · anlatım</div><div class="big">${tp.t}</div>`+D[tp.t].map(([h,p,ex])=>`<div class="les"><h3>${h}</h3><p>${p}</p>${ex.map(([e,t,o])=>`<div class="ex"><button class="say sm" data-a="say" data-x="${q_(e)}" aria-label="Dinle">🔊</button><div><b>${e}</b>${(o||okOf(e))?`<span class="exo">${o||okOf(e)}</span>`:'<br>'}<span class="mut">${t}</span></div></div>`).join('')}</div>`).join('')+`<div class="row"><button class="pri" data-a="tok">Anladım, kartlara geç →</button></div>`}
+ else if(S.mode==='d'){st.innerHTML=`<div class="cnt">${LV(tp)?LV(tp)+' · ':''}${tp.u?esc(tp.u.split(' · ')[0])+' · ':''}Ders ${S.topic+1} · anlatım</div><div class="big">${tp.t}</div>`+D[tp.t].map(([h,p,ex])=>`<div class="les"><h3>${h}</h3><p>${p}</p>${ex.map(([e,t,o])=>`<div class="ex"><button class="say sm" data-a="say" data-x="${q_(e)}" aria-label="Dinle">🔊</button><div><b>${e}</b>${(o||okOf(e))?`<span class="exo">${o||okOf(e)}</span>`:'<br>'}<span class="mut">${t}</span></div></div>`).join('')}</div>`).join('')+`<div class="row"><button class="pri" data-a="tok">Anladım, kartlara geç →</button></div>`}
  else if(S.mode==='k'){const x=tp.w[S.i];st.innerHTML=`
   <div class="cnt">Kart ${S.i+1} / ${tp.w.length} · önce Türkçesini tahmin et, sonra çevir</div>
   ${picFor(x[0])}<div class="big">${x[0]}</div><div class="ok">okunuşu: <b>${x[1]}</b></div>
@@ -885,7 +960,7 @@ async function loadTeacher(){try{const q=await fs.collection('students').get();S
  catch(x){$('tinfo').textContent='Veriler okunamadı: '+(x.code||x)}}
 $('tbody').addEventListener('click',async e=>{const tr=e.target.closest('[data-sid]');if(!tr)return;const x=ST.find(y=>y.id===tr.dataset.sid);if(!x)return;const box=$('tdetail');box.innerHTML='<p class="mut">Yükleniyor…</p>';
  try{const q=await fs.collection('mistakes').where('uid','==',x.id).get();const M=q.docs.map(d=>d.data()).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0));
-  const topics=T.map((t,i)=>{const v=(x.stats||{})['t'+i]||{};const n=(v.ok|0)+(v.bad|0);return n?`<div><b>${esc(t.t)}</b><br>${v.ok|0} doğru · ${v.bad|0} yanlış</div>`:''}).join('');
+  const topics=T.map((t,i)=>{const v=(x.stats||{})['t'+t.k]||{};const n=(v.ok|0)+(v.bad|0);return n?`<div><b>${esc(t.t)}</b><br>${v.ok|0} doğru · ${v.bad|0} yanlış</div>`:''}).join('');
   box.innerHTML=`<h2 style="margin-top:28px">${esc(x.name)}</h2><p class="mut">Toplam ${fmt(x.totalSec)} · bu hafta ${fmt(weekSec(x))} · ${x.lessons|0} ders tamamladı · seri ${x.streak|0} gün</p><div class="pann"><b>📌 ${esc(x.name)} için özel ödev</b><textarea id="pann" rows="2" placeholder="Ör: Zamirler dersini tekrar et, testi 2 kez çöz."></textarea><div><button type="button" class="pri" data-pann="${esc(x.id)}" data-pname="${esc(x.name)}">Ödevi gönder</button></div></div>
   <h3>Konulara göre</h3><div class="tg">${topics||'<div>Henüz cevap yok.</div>'}</div>
   <h3>Yanlışları (${M.length})</h3>`+(M.map(m=>`<div class="mis"><span class="mut">${esc(m.topic)} · ${esc(m.mode)} · ${ago(m.ts)}</span><br>Soru: ${esc(m.prompt)}<br>Verdiği cevap: <b>${esc(m.given)}</b><br>Doğrusu: <span class="c">${esc(m.correct)}</span></div>`).join('')||'<p>Yanlış yok.</p>');box.scrollIntoView({behavior:'smooth'})}
@@ -974,7 +1049,7 @@ async function openProfile(){if(ROLE!=='s')return;['smain','hakkinda','sozluk','
  if(R.xp!==undefined)XP.xp=Math.max(XP.xp,R.xp|0);$('pfxp').innerHTML=xpHtml();$('pfcert').innerHTML=certHtml();
  const W=[...Array(7)].map((_,k)=>{const d=new Date(Date.now()-(6-k)*864e5);return[['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][d.getDay()],days[ymd(d)]|0]}),mx=Math.max(60,...W.map(w=>w[1]));
  $('pfweek').innerHTML=W.map(([n,s])=>`<div class="pf-day"><div class="pf-barw"><i style="height:${Math.round(s*100/mx)}%"></i></div><b>${s?Math.round(s/60)+' dk':'—'}</b><small>${n}</small></div>`).join('');
- const rows=T.map((t,i)=>{const v=st['t'+i]||{};return{t:t.t,i,ok:v.ok|0,bad:v.bad|0}}).filter(r=>r.ok+r.bad);
+ const rows=T.map((t,i)=>{const v=st['t'+t.k]||{};return{t:t.t,i,ok:v.ok|0,bad:v.bad|0}}).filter(r=>r.ok+r.bad);
  const weak=rows.filter(r=>r.bad).sort((a,b)=>b.bad/(b.ok+b.bad)-a.bad/(a.ok+a.bad)||b.bad-a.bad).slice(0,3);
  $('pfweak').innerHTML=weak.length?`<div class="pf-weak">${weak.map(r=>`<button type="button" data-t="${r.i}"><b>${esc(r.t)}</b><span>%${Math.round(r.bad*100/(r.ok+r.bad))} yanlış · ${r.bad} hata</span><small>Bu konuyu tekrar çalış →</small></button>`).join('')}</div>`:'<p class="mut">Henüz takıldığın bir konu yok. Test ve cümle çözdükçe burada görünecek.</p>';
  $('pftopics').innerHTML=rows.length?`<div class="pf-tt">${rows.map(r=>{const p=Math.round(r.ok*100/(r.ok+r.bad));return`<div><span>${esc(r.t)}</span><div class="pf-bar"><i style="width:${p}%"></i></div><small>%${p} · ${r.ok}✓ ${r.bad}✗</small></div>`}).join('')}</div>`:'<p class="mut">Henüz cevap yok.</p>';
@@ -1238,8 +1313,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v20';
+const NEWV='v21';
 const NEWS=[
+['📚','Dersler yeniden sıralandı','Kolaydan zora, her ders bir öncekinin üstüne kurulacak şekilde 11 ünite. İlk ders selamlaşma, ikincisi yeni “Alfabe ve heceleme” dersi.'],
+['🧠','Daha akılda kalıcı anlatım','Her dersin başında “Bu derste”, sonunda “Aklında kalsın” ipucu ve Türklerin “Sık yaptığı hata” bölümü var.'],
 ['🍱','Bento tasarım','Ana sayfa iPhone widget’ları gibi kutulara dönüştü: sıradaki ders, seri, hedef, günün kelimesi ve kısayollar tek bakışta.'],
 ['💬','Konuşma pratiği','Öğretmenle İngilizce sohbet et: tanışma, kafe, yol sorma, iş görüşmesi… Yanlışını düzeltir, nedenini Türkçe anlatır. Türkçe yazarsan İngilizcesini öğretir.'],
 ['✍️','Yazma pratiği','Kendi cümleni yaz, dil bilgisi hatalarını Türkçe açıklamasıyla gör.'],
@@ -1681,9 +1758,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bstart],[d
  if(b.hasAttribute('data-bstreak')){toast(`🔥 ${P.streak|0} gündür her gün çalışıyorsun. Serini bozma!`);return}
  if(b.hasAttribute('data-bgoal')){const g=LS.get('su-goal',60);modal(`<h2 class="mdh">🎯 Günlük hedef</h2><p class="mut">Her gün ne kadar çalışmak istiyorsun?</p><div class="gsel" style="display:grid;gap:8px">${[[30,'15 dakika','Rahat'],[60,'30 dakika','Normal'],[100,'45 dakika','Ciddi']].map(([v,l,s])=>`<button type="button" data-goal2="${v}" class="${v===g?'on':''}"><b>${l}</b> · ${s} · ${v} XP</button>`).join('')}</div>`);return}
  if(b.dataset.goal2){LS.set('su-goal',+b.dataset.goal2);const d=dayGet();if(d.xp<+b.dataset.goal2){d.goal=false;LS.set('su-day',d)}closeModal();drawToday()}});
+/* ==== v21: ünitelere göre harita ve yan menü ==== */
+function drawMap(){const box=$('hbox');if(!box)return;const cyc=P.lessons%T.length,li=lessonIdx();let last=null,out='',n=0;
+ const isDn=i=>(doneToday()&&cyc===0)||i<cyc;
+ T.forEach((x,i)=>{const u=x.u||'Tekrar';if(u!==last){const L=T.map((t,j)=>j).filter(j=>(T[j].u||'Tekrar')===u),d=L.filter(isDn).length;
+   out+=`${last?'</div>':''}<div class="mph"><span class="lvl">${LV(x)||'★'}</span><b>${esc(u)}</b><small>${d} / ${L.length}</small><div class="pbar"><i style="width:${d*100/L.length}%"></i></div></div><div class="mpath">`;last=u;n=0}
+  const dn=isDn(i),cur=i===li,off=['0','34px','56px','34px','0','-34px','-56px','-34px'][n++%8];
+  out+=`<button type="button" class="mnode ${dn?'dn':''} ${cur?'cur':''}" data-mapt="${i}" style="--x:${off}"><span class="mc">${dn?'✓':cur?'★':i+1}</span><span class="ml"><b>${esc(x.t)}</b><small>${dn?'Tamamlandı':cur?'Sıradaki ders':'Ders '+(i+1)}</small></span></button>`});
+ box.innerHTML=out+'</div>'}
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
- T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=LV(x);if(lv!==last){out+=`<div class="sd-h">${lv?lv+' seviyesi':'Tekrar'}</div>`;last=lv}
+ T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=x.u||'Tekrar';if(lv!==last){out+=`<div class="sd-h">${esc(lv)}</div>`;last=lv}
   const dn=(doneToday()&&cyc===0)||i<cyc;
   out+=`<button data-t="${i}" aria-current="${i===S.topic}" title="${q_(x.t)}"><span class="n">${i+1}</span><span class="t">${i===li?'★ ':''}${x.t}</span>${dn?'<span class="ok2">✓</span>':''}</button>`});
  box.innerHTML=out||'<p class="em">Bu adla bir ders yok.</p>'}
