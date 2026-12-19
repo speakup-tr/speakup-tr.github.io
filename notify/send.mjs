@@ -37,11 +37,25 @@ const since = cfg.lastAnn ? cfg.lastAnn.toDate() : new Date(Date.now() - 20 * 60
 const anns = (await db.collection('announcements').where('ts', '>', since).orderBy('ts').get()).docs;
 let lastAnn = cfg.lastAnn || admin.firestore.Timestamp.fromDate(since);
 for (const a of anns) {
-  const t = String(a.data().text || '').slice(0, 180);
-  const n = await send(students, '📢 Öğretmeninden duyuru', t);
+  const t = String(a.data().text || '').slice(0, 180), to = a.data().to;
+  const n = to ? await send(students.filter(d => d.id === to), '📌 Sana özel ödev', t)
+               : await send(students, '📢 Öğretmeninden duyuru', t);
   console.log('duyuru gönderildi:', n);
   lastAnn = a.data().ts;
 }
+
+// 1b) Yeni sınavlar
+const exSince = cfg.lastExam ? cfg.lastExam.toDate() : new Date(Date.now() - 20 * 60e3);
+let lastExam = cfg.lastExam || admin.firestore.Timestamp.fromDate(exSince);
+try {
+  const exs = (await db.collection('exams').where('ts', '>', exSince).orderBy('ts').get()).docs;
+  for (const x of exs) {
+    if (x.data().active === false) { lastExam = x.data().ts; continue; }
+    const n = await send(students, '📝 Yeni sınav: ' + String(x.data().title || '').slice(0, 60), 'Öğretmenin yeni bir sınav paylaştı. Hemen çöz!');
+    console.log('sınav bildirimi:', n);
+    lastExam = x.data().ts;
+  }
+} catch (e) { console.log('sınav kontrolü atlandı:', e.code || e.message); }
 
 // 2) Akşam 21:00 hatırlatması: bugün dersini bitirmeyenlere
 let lastRemind = cfg.lastRemind || '';
@@ -52,5 +66,5 @@ if (hour >= REMIND_HOUR && lastRemind !== today) {
   console.log('hatırlatma gönderildi:', n);
   lastRemind = today;
 }
-await cfgRef.set({ lastAnn, lastRemind, runAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+await cfgRef.set({ lastAnn, lastExam, lastRemind, runAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
 process.exit(0);
