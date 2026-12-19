@@ -5,7 +5,7 @@
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c0703e19-eab8-4da8-9e44-50e859becdab
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://api.languagetool.org https://api.dictionaryapi.dev https://www.gstatic.com; frame-src https://*.firebaseapp.com https://*.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://api.languagetool.org https://api.dictionaryapi.dev https://www.gstatic.com https://www.google.com; frame-src https://*.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v19</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v20</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -324,6 +324,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:18px 16px 32px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML='';}}
@@ -966,7 +967,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const today=ymd(new Date()),yest=ymd(new Date(Date.now()-864e5));
 let U='',UID=null,ROLE=null,lastAct=Date.now();
 let P={lessons:0,streak:0,last:''};
-const app=firebase.initializeApp(FB_CONFIG),auth=firebase.auth(),fs=firebase.firestore(),FV=firebase.firestore.FieldValue;
+const app=firebase.initializeApp(FB_CONFIG),_ac=(()=>{try{if(firebase.appCheck)firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider('6LcqyksuAAAAAJ3uvZqmChcArihMFqbNGmxsZzkU'),true)}catch(e){}})(),auth=firebase.auth(),fs=firebase.firestore(),FV=firebase.firestore.FieldValue;
 const me=()=>UID?fs.collection('students').doc(UID):null;
 let REF=null;
 const save=()=>{if(me())me().set({lessons:P.lessons,streak:P.streak,last:P.last},{merge:true}).catch(()=>{})};
