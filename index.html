@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v14</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v15</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -1466,8 +1466,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v22';
+const NEWV='v23';
 const NEWS=[
+['✨','Altın tema','Yeni parlak altın renkler ve desenler. ⚙️ Ayarlar’dan mor, okyanus, gün batımı, orman ya da sade temaya geçebilirsin.'],
 ['📐','Olumlu · olumsuz · soru','Her dersin anlatımında konunun olumlu, olumsuz ve soru hâli örnekleriyle ve sesli okunuşuyla var.'],
 ['👀','Dikkat ve sık hatalar','Her derste “Nelere dikkat etmeli?” ve 3 tane “Sık yapılan hata” örneği var.'],
 ['🗣','Sözlükte okunuşlar','Sözlükteki 1126 kelimenin hepsinin okunuşu yazıyor.'],
@@ -1614,7 +1615,8 @@ function speak(t,rate,lang){try{speechSynthesis.cancel();const u=new SpeechSynth
 say=t=>speak(t);sayRate=(t,r)=>speak(t,r*SET.rate/.85);
 function setHtml(){const R=(k,v,l)=>`<button type="button" data-set="${k}" data-v="${v}" class="${String(SET[k])===String(v)?'on':''}">${l}</button>`;
  return`<h2 class="mdh">⚙️ Ayarlar</h2>
- <div class="setr"><b>🌓 Tema</b><div class="gsel">${R('theme','auto','Otomatik')}${R('theme','light','Açık')}${R('theme','dark','Gece modu')}</div></div>
+ <div class="setr"><b>🎨 Renk teması</b><div class="gsel thg">${THEMES.map(([k,l])=>`<button type="button" data-th="${k}" class="${(SET.th||'gold')===k?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="setr"><b>🌓 Açık / gece modu</b><div class="gsel">${R('theme','auto','Otomatik')}${R('theme','light','Açık')}${R('theme','dark','Gece modu')}</div></div>
  <div class="setr"><b>🔠 Yazı boyutu</b><div class="gsel">${R('font',1,'Normal')}${R('font',1.12,'Büyük')}${R('font',1.25,'Çok büyük')}</div></div>
  <div class="setr"><b>🗣️ Aksan</b><div class="gsel">${R('accent','en-US','🇺🇸 Amerikan')}${R('accent','en-GB','🇬🇧 İngiliz')}</div></div>
  <div class="setr"><b>🐢 Konuşma hızı</b><div class="gsel">${R('rate',.65,'Yavaş')}${R('rate',.85,'Normal')}${R('rate',1,'Hızlı')}</div></div>
@@ -1922,6 +1924,12 @@ function drawMap(){const box=$('hbox');if(!box)return;const cyc=P.lessons%T.leng
   const dn=isDn(i),cur=i===li,off=['0','34px','56px','34px','0','-34px','-56px','-34px'][n++%8];
   out+=`<button type="button" class="mnode ${dn?'dn':''} ${cur?'cur':''}" data-mapt="${i}" style="--x:${off}"><span class="mc">${dn?'✓':cur?'★':i+1}</span><span class="ml"><b>${esc(x.t)}</b><small>${dn?'Tamamlandı':cur?'Sıradaki ders':'Ders '+(i+1)}</small></span></button>`});
  box.innerHTML=out+'</div>'}
+/* ==== v23: renk temaları ==== */
+const THEMES=[['gold','✨ Altın'],['mor','💜 Mor ve mercan'],['okyanus','🌊 Okyanus'],['gunbatimi','🌅 Gün batımı'],['orman','🌿 Orman'],['sade','⚫ Sade']];
+function themeApply(){document.documentElement.dataset.th=SET.th||'gold'}
+themeApply();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b||!b.closest('#md'))return;SET.th=b.dataset.th;LS.set('su-set',SET);themeApply();
+ document.querySelectorAll('#md [data-th]').forEach(x=>x.classList.toggle('on',x.dataset.th===SET.th))});
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=x.u||'Tekrar';if(lv!==last){out+=`<div class="sd-h">${esc(lv)}</div>`;last=lv}
@@ -2425,6 +2433,60 @@ button.bt:active{transform:scale(.97)}
 #dtoday>.bhead{display:flex!important}#dtoday>.bento{display:grid!important}
 .bt.bbig .bgo,.bt.bbig .bghost{font-size:15px}
 .bt-t{color:var(--ink)}
+
+</style>
+<style id="theme">
+/* ===== v23 temalar (varsayılan altın) ===== */
+:root{--acc:#BA7517;--acc2:#FAC775;--acc2i:#412402;--accd:#854F0B;--acci:#fff;--pg:light-dark(#FFF8EA,#120d06);--acs:light-dark(#FAEEDA,#2b2010);--act:light-dark(#633806,#FAC775);
+ --hero:linear-gradient(135deg,#7a4a05 0%,#BA7517 28%,#F5C451 52%,#BA7517 76%,#6b3f03 100%);--pat:rgba(186,117,23,.16)}
+html[data-th=mor]{--acc:#534AB7;--acc2:#F0997B;--acc2i:#4A1B0C;--accd:#3C3489;--pg:light-dark(#F4F2FF,#0e0c1c);--acs:light-dark(#EEEDFE,#221f3d);--act:light-dark(#3C3489,#CECBF6);--hero:linear-gradient(135deg,#3C3489,#534AB7 45%,#7F77DD 70%,#D85A30);--pat:rgba(83,74,183,.14)}
+html[data-th=okyanus]{--acc:#185FA5;--acc2:#5DCAA5;--acc2i:#04342C;--accd:#0C447C;--pg:light-dark(#EEF6FC,#06111c);--acs:light-dark(#E6F1FB,#0d2236);--act:light-dark(#0C447C,#B5D4F4);--hero:linear-gradient(135deg,#0C447C,#185FA5 45%,#378ADD 70%,#1D9E75);--pat:rgba(24,95,165,.14)}
+html[data-th=gunbatimi]{--acc:#D4537E;--acc2:#FAC775;--acc2i:#412402;--accd:#993556;--pg:light-dark(#FFF5EE,#1a0b10);--acs:light-dark(#FBEAF0,#3a1422);--act:light-dark(#72243E,#F4C0D1);--hero:linear-gradient(135deg,#993556,#D4537E 40%,#F0997B 70%,#EF9F27);--pat:rgba(212,83,126,.14)}
+html[data-th=orman]{--acc:#3B6D11;--acc2:#FAC775;--acc2i:#412402;--accd:#27500A;--pg:light-dark(#F3F8EC,#0a1205);--acs:light-dark(#EAF3DE,#18280c);--act:light-dark(#27500A,#C0DD97);--hero:linear-gradient(135deg,#27500A,#3B6D11 45%,#639922 75%,#97C459);--pat:rgba(59,109,17,.14)}
+html[data-th=sade]{--acc:light-dark(#1c1c1e,#f2f2f7);--acci:light-dark(#fff,#000);--acc2:light-dark(#fff,#1c1c1e);--acc2i:light-dark(#1c1c1e,#f2f2f7);--accd:#000;--pg:light-dark(#f2f2f7,#000);--acs:light-dark(#ececf1,#2c2c2e);--act:light-dark(#1c1c1e,#f2f2f7);--hero:light-dark(#fff,#1c1c1e);--pat:transparent}
+/* desenli zemin */
+body{background-color:var(--pg)!important;background-image:radial-gradient(var(--pat) 1.6px,transparent 1.8px),radial-gradient(var(--pat) 1.6px,transparent 1.8px)!important;background-size:26px 26px;background-position:0 0,13px 13px;background-attachment:fixed}
+#tbar{background:color-mix(in srgb,var(--pg) 85%,transparent)!important}
+/* ana renkler */
+.pri,.bgo{background:var(--acc)!important;color:var(--acci)!important;box-shadow:0 4px 0 var(--accd),0 8px 18px -8px var(--acc)!important}
+.pri:active,.bgo:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)!important}
+.tabs button[aria-selected=true]{background:var(--acc)!important;color:var(--acci)!important}
+#bnav button.on{background:var(--acs)!important;color:var(--act)!important}
+#bnav button.on svg{stroke:var(--acc)}
+.bhead h2{color:var(--act)}
+.bset{background:var(--acs)!important}
+.sd-link.on,#sidelist button[aria-current=true]{background:var(--acs)!important;color:var(--act)!important}
+.sd-brand{background:var(--hero)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.cm.u .cb{background:var(--acc);color:var(--acci)}
+.mph{background:var(--hero)!important;color:#fff!important;background-size:200% 200%!important}
+.mnode.cur .mc{background:var(--acc);color:var(--acci);box-shadow:0 5px 0 var(--accd),0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}
+.mnode.dn .mc{background:var(--acs);color:var(--act);box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 40%,var(--acs))}
+.bbar i{background:var(--acc)!important}
+.cnt{color:var(--acc)!important}
+.big{color:var(--act)}
+/* parlak büyük kutu: altın geçiş + desen + ışıltı */
+.bt.bbig{background:var(--hero)!important;background-size:220% 220%!important;color:#fff!important;position:relative;overflow:hidden;isolation:isolate;animation:heroMove 9s ease-in-out infinite;box-shadow:0 14px 34px -14px var(--acc)!important}
+.bt.bbig::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 85% 18%,rgba(255,255,255,.35) 0 34px,transparent 35px),radial-gradient(circle at 85% 18%,transparent 0 52px,rgba(255,255,255,.22) 53px 56px,transparent 57px),radial-gradient(circle at 85% 18%,transparent 0 76px,rgba(255,255,255,.14) 77px 80px,transparent 81px),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px)}
+.bt.bbig::after{content:"";position:absolute;top:-50%;left:-60%;width:40%;height:200%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(20deg);animation:shine 4.5s ease-in-out infinite}
+.bt.bbig small,.bt.bbig .bt-t{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.bt.bbig .bbar{background:rgba(255,255,255,.3)}.bt.bbig .bbar i{background:#fff!important}
+.bt.bbig .bgo{background:var(--acc2)!important;color:var(--acc2i)!important;box-shadow:0 4px 0 rgba(0,0,0,.25)!important}
+.bt.bbig .bghost{background:rgba(255,255,255,.22)!important;color:#fff!important}
+html[data-th=sade] .bt.bbig{color:var(--ink)!important;animation:none}html[data-th=sade] .bt.bbig small,html[data-th=sade] .bt.bbig .bt-t{color:var(--ink)!important;text-shadow:none}
+html[data-th=sade] .bt.bbig::after,html[data-th=sade] .bt.bbig::before{display:none}
+@keyframes heroMove{50%{background-position:100% 100%}}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+/* renkli kutulara ince desen */
+.bt.coral,.bt.teal,.bt.purple,.bt.amber,.bt.green,.bt.blue{background-image:radial-gradient(rgba(255,255,255,.55) 1.2px,transparent 1.4px)!important;background-size:14px 14px!important}
+.bt:not(.bbig){transition:transform .15s,box-shadow .15s}button.bt:hover{transform:translateY(-3px);box-shadow:0 12px 24px -14px rgba(0,0,0,.35)!important}
+/* başlık şeridi (sayfalar) */
+.sz .w>h2:first-child{background:var(--hero);background-size:200% 200%;-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-th=sade] .sz .w>h2:first-child{color:var(--ink);background:none}
+.thg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thg button{justify-content:flex-start}
+@media (prefers-reduced-motion:reduce){.bt.bbig,.bt.bbig::after{animation:none!important}}
+.big{color:var(--act)!important}
+#side{background:var(--pg)!important}
+.lvl{background:var(--acs)!important;color:var(--act)!important}
 
 </style>
 </body>
