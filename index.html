@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v27</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v28</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -1583,8 +1583,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v35';
+const NEWV='v36';
 const NEWS=[
+['💬','Her derste diyalog ve Türkçeyle farkı','Bütün derslere sesli dinlenebilen gerçek hayattan bir diyalog, “Türkçeyle farkı” bölümü ve başta bir ısınma sorusu eklendi. Her ünitenin sonunda da 🏁 Ünite testi var.'],
 ['📚','Her gün 10 kelime','Ana sayfadaki “Günün 10 kelimesi” kartından her gün ders sırasına göre 10 yeni kelime öğren: önce okunuşu, sesi ve örnek cümlesiyle kartlar, sonra alıştırma. Öğrendiklerin akıllı tekrara eklenir.'],
 ['👩‍🏫','Dersi sana anlatsın','İstediğin dersi seç (📖 Ders seç), ders baştan sona anlatılsın. ▶ Sesli anlat’a basarsan açıklamalar Türkçe, örnekler İngilizce sesle okunur.'],
 ['🪜','Ders artık 5 adım','Dersin üstündeki 7 sekme yerine sırayla ilerlediğin 5 adım var: Öğren → Kartlar → Test → Cümleler → Konuş. Biten adım ✓ alır, altta “Sıradaki adım” düğmesi seni yönlendirir.'],
@@ -2181,6 +2182,7 @@ function drawMap(){const box=$('hbox');if(!box)return;const G=unitGroups(),j=cur
  let h=`<button type="button" class="ucard ${g.col} usel" data-usheet><span class="ut"><b>${esc(g.title)}</b><small>${esc(g.tag||'Başlangıç')}</small></span><span class="uchg">Ünite değiştir ▾</span><span class="ubar"><i style="width:${up}%"></i></span><span class="upct">${up}%</span></button>`;
  if(UT===null){h+=`<div class="ukh"><span>Konular</span></div><div class="tlist">`;
   g.ix.forEach((i,n)=>{const t=T[i],p=topicPct(i),dn=SKS.every(([c])=>skBest(i,c)>=70);h+=`<button type="button" class="skc tcard ${UCOL[(n+j)%UCOL.length]} ${dn?'dn':''}" data-utopic="${i}"><span class="skt"><b>${esc(t.t)}</b><small>Ders ${n+1}</small><em>5 bölüm${p?` · %${p}`:''}</em></span>${ring(p,dn)}</button>`});
+  {const ub=utBest(j);h+=`<button type="button" class="skc utc ${g.col} ${ub>=70?'dn':''}" data-utest="${j}"><span class="skt"><b>🏁 Ünite testi</b><small>${esc(g.title)} · 10 soru</small><em>${ub?`en iyi %${ub}`:'Ünitedeki bütün konulardan'}</em></span>${ring(ub,ub>=70)}</button>`}
   h+=`</div>`;if(j<G.length-1)h+=`<button type="button" class="pri unext" data-unit="${j+1}">Sonraki ünite: ${esc(G[j+1].title)} →</button>`}
  else{const i=UT,t=T[i];h+=`<div class="ktt"><button type="button" class="bghost ksm" data-utopic="-1">← Konular</button></div><div class="ukh"><span>${esc(t.t)}</span></div><div class="tlist">`;
   h+=`<button type="button" class="skc sk-blue" data-lsopen="${i}"><span class="skt"><b>👩‍🏫 Dersi anlat</b><small>Baştan sona, istersen sesli</small><em>Önce burayı dinle</em></span><span class="skr" style="--p:0">▶</span></button>`;
@@ -2239,7 +2241,7 @@ function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm0]=SKS
  <div class="sktag">${q.rt?'🔁 Tekrar · ':''}${ic} ${nm} · ${esc(t.t)}</div><div class="skq">${q.pr}${q.say||q.sayA?` <button type="button" class="skspk" data-sksay aria-label="Dinle">🔊</button>`:''}</div>${body}${fb}</div>`;
  if(q.say&&A===null&&q.ty==='mc'&&/Dinle/.test(q.pr))setTimeout(()=>speak(q.say,.85),250);if(q.ty==='typ'&&A===null)setTimeout(()=>{const x=$('sktin');if(x)x.focus()},50)}
 function skAnswer(ok){const X=SKX,q0=X.Q[X.n];if(!q0.rt)X.ok+=ok?1:0;if(!ok&&q0.ty!=='say'&&(q0.rc|0)<2&&X.rq<8){const c=Object.assign({},q0,{rt:1,rc:(q0.rc|0)+1,val:''});if(c.ty==='mc'){const ans=c.o[c.a];c.o=shuf(c.o.slice());c.a=c.o.indexOf(ans)}if(c.ty==='ord'){c.pick=[];c.ws=shuf(c.ws.slice())}X.Q.push(c);X.rq++}sfx(ok);skDraw();const q=X.Q[X.n];if(ok&&(q.sayA||q.ty==='ord'||q.ty==='typ'))speak(q.ty==='mc'?q.o[q.a]:q.ans,.9)}
-function skEnd(){if(SKX&&SKX.cu)return d10End();const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70,first=pass&&skBest(X.i,X.s)<70;skSave(X.i,X.s,p);
+function skEnd(){if(SKX&&SKX.cu)return SKX.cu.end==='unit'?utEnd():d10End();const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70,first=pass&&skBest(X.i,X.s)<70;skSave(X.i,X.s,p);
  const xp=X.ok*2+(first?10:0);if(ROLE==='s'){if(xp)addXP(xp);const k='stats.t'+T[X.i].k;const up={};if(X.ok)up[k+'.ok']=FV.increment(X.ok);if(X.base-X.ok)up[k+'.bad']=FV.increment(X.base-X.ok);if(me()&&Object.keys(up).length)me().update(up).catch(()=>{})}
  try{if(X.s==='p'||X.s==='k'){const tm=ymd(new Date(Date.now()+864e5));let a=0;X.L.forEach(c=>{if(c.en&&!SRS[c.en]){SRS[c.en]={b:0,d:tm};a++}});if(a){srsSave();sideSrs()}}}catch(e){}
  if(pass)confetti();const ni=SKS.findIndex(x=>x[0]===X.s),nx=SKS[ni+1];
@@ -2296,7 +2298,7 @@ function enVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/^en
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 function lsSlides(i){const t=T[i],secs=(D[t.t]||[]),out=[];
  out.push({h:`${t.t}`,intro:1,p:`<p class="mut">${esc(t.u||'')} · Ders ${i+1}</p><p>Bu derste <b>${esc(t.t)}</b> konusunu baştan sona öğreneceksin. ${secs.length} bölüm var. İstersen ▶ ile sesli dinle, istersen kendin oku.</p>`,ex:[],say:`Merhaba! Bu derste ${plain(t.t)} konusunu öğreneceğiz. Hazırsan başlayalım.`});
- secs.forEach(([h,p,ex])=>{const quiz=/data-mq/.test(p||'');out.push({h,p,ex:ex||[],quiz,say:quiz?'Şimdi kendini dene. Soruları cevapla, sonra devam et.':(plain(h)+'. '+plain(p))})});
+ secs.forEach(([h,p,ex])=>{const quiz=/data-mq|data-wu/.test(p||'');out.push({h,p,ex:ex||[],quiz,say:quiz?'Şimdi kendini dene. Soruları cevapla, sonra devam et.':(plain(h)+'. '+plain(p))})});
  out.push({h:'🎉 Ders bitti!',end:1,p:'',ex:[],say:`Tebrikler, ${plain(t.t)} dersini bitirdin. Şimdi alıştırmalarla pekiştirelim.`});return out}
 function lsOpen(i){lsStop();LSX={i,sl:lsSlides(i),n:0,play:false,rate:LS.get('su-lsrate',1),hi:-1,tok:0};let d=$('lsx');if(!d){d=document.createElement('div');d.id='lsx';document.body.append(d)}d.className='lsx';document.body.classList.add('skon');lsDraw();
  try{const k='t'+T[i].k;if(!(STV[k]||[]).includes('d')){(STV[k]=STV[k]||[]).push('d');LS.set('su-steps',STV)}}catch(e){}}
@@ -2368,6 +2370,350 @@ function d10End(){const X=SKX,x=$('skx'),p=Math.round(X.ok*100/X.base),d=d10Get(
  <div class="skrow col"><button type="button" class="pri" data-d10>🔁 Bir daha çalış</button><button type="button" class="bghost" data-skclose>Kapat</button></div></div>`;
  try{if(ROLE==='s'&&$('dtoday'))drawToday()}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-d10]')){e.stopPropagation();d10Open()}},true);
+/* v36: her ders için diyalog (DIA2) ve Türkçeyle karşılaştırma (TRK) — 1. kısım */
+const DIA2={},TRK={};
+DIA2['Selamlaşma']={s:'Sabah kursta Elif yeni öğrenci Can ile karşılaşıyor.',L:[
+['Elif','Good morning! How are you?','Günaydın! Nasılsın?'],
+['Can','I\'m fine, thanks. And you?','İyiyim, teşekkürler. Ya sen?'],
+['Elif','Not bad. I\'m Elif. What\'s your name?','Fena değil. Ben Elif. Adın ne?'],
+['Can','My name is Can. Nice to meet you.','Adım Can. Tanıştığımıza memnun oldum.'],
+['Elif','Nice to meet you too. See you later!','Ben de memnun oldum. Sonra görüşürüz!']]};
+TRK['Selamlaşma']=[['Nasılsın?','How are you?','Cevap kısa olur ve geri sorulur: Fine, thanks. And you?'],['Memnun oldum.','Nice to meet you.','Karşılığı “Nice to meet you too.” (too = de/da)'],['İyi geceler (karşılaşınca)','Good evening','“Good night” sadece vedalaşırken ya da yatarken söylenir.']];
+DIA2['Alfabe ve heceleme']={s:'Can bir spor salonuna kayıt oluyor. Görevli adını yazmak istiyor.',L:[
+['Görevli','What\'s your name, please?','Adınız nedir lütfen?'],
+['Can','Can Yıldız.','Can Yıldız.'],
+['Görevli','How do you spell your surname?','Soyadınızı nasıl yazıyorsunuz?'],
+['Can','Y-I-L-D-I-Z.','Y-I-L-D-I-Z.'],
+['Görevli','Is that Y-I-L-D-I-Z? Thank you.','Y-I-L-D-I-Z mi? Teşekkürler.']]};
+TRK['Alfabe ve heceleme']=[['A, E, I harfleri','A (ey), E (ii), I (ay)','İngilizcede harflerin adı Türkçedeki gibi okunmaz. En çok karışanlar: E = ii, I = ay, J = cey, G = cii.'],['Nasıl yazılır?','How do you spell…?','Türkçede pek sorulmaz; İngilizcede isimler çok sık hecelenir.'],['Ş, Ğ, Ç harfleri','yok','İngilizce alfabede Ç, Ğ, I (noktasız), Ö, Ş, Ü yoktur. Yıldız → Y-I-L-D-I-Z diye harflenir.']];
+DIA2['Zamirler']={s:'Elif telefonundaki aile fotoğrafını arkadaşı Mert\'e gösteriyor.',L:[
+['Mert','Who is he?','O kim? (erkek)'],
+['Elif','He is my brother. His name is Emre.','O benim erkek kardeşim. Onun adı Emre.'],
+['Mert','And who is she?','Peki o kim? (kadın)'],
+['Elif','She is my mother. Her name is Ayşe.','O benim annem. Onun adı Ayşe.'],
+['Mert','They look happy!','Mutlu görünüyorlar!']]};
+TRK['Zamirler']=[['o','he / she / it','Türkçede tek “o” var. İngilizcede erkek için he, kadın için she, eşya ve hayvan için it.'],['Geliyorum.','I am coming.','Türkçede özne düşebilir; İngilizcede özne (I, you, he…) asla düşmez.'],['onun','his / her / its','Sahip olana göre değişir: Ali → his car, Ayşe → her car.']];
+DIA2['am / is / are']={s:'Can bir kafede yeni tanıştığı Sara ile konuşuyor.',L:[
+['Sara','Are you a student?','Öğrenci misin?'],
+['Can','No, I\'m not. I am a designer.','Hayır, değilim. Ben tasarımcıyım.'],
+['Sara','Is your office in Gebze?','Ofisin Gebze\'de mi?'],
+['Can','Yes, it is. Where are you from?','Evet. Sen nerelisin?'],
+['Sara','I\'m from London. My parents are in London too.','Londralıyım. Ailem de Londra\'da.']]};
+TRK['am / is / are']=[['Ben öğrenciyim.','I am a student.','Türkçede “-im” ekin içinde gizli; İngilizcede ayrı bir kelime gerekir: am / is / are.'],['O yorgun.','He is tired.','“He tired” yanlış; fiil yoksa mutlaka am / is / are olmalı.'],['Öğrenci misin?','Are you a student?','Soru eki (-mi) yerine am / is / are cümlenin başına geçer.']];
+DIA2['Ülkeler']={s:'Bir dil kursunda öğrenciler tanışıyor.',L:[
+['Teacher','Where are you from, Elif?','Nerelisin Elif?'],
+['Elif','I\'m from Turkey. I\'m Turkish.','Türkiye\'denim. Türküm.'],
+['Teacher','And you, Marco?','Ya sen Marco?'],
+['Marco','I\'m from Italy. I speak Italian.','İtalya\'danım. İtalyanca konuşurum.'],
+['Elif','Wow! Is Rome your city?','Vay! Roma senin şehrin mi?']]};
+TRK['Ülkeler']=[['Türkiye / Türk / Türkçe','Turkey / Turkish / Turkish','Ülke adı ile milliyet farklı kelimedir: Italy → Italian, Germany → German.'],['türk (küçük harf)','Turkish (büyük harf)','İngilizcede ülke, milliyet ve dil adları her zaman büyük harfle başlar.'],['Nerelisin?','Where are you from?','Kelime kelime “Sen nereden?” der; from cümlenin sonunda kalır.']];
+DIA2['Sayılar ve tarih']={s:'Elif bir mağazada çanta alıyor.',L:[
+['Elif','Excuse me, how much is this bag?','Affedersiniz, bu çanta ne kadar?'],
+['Seller','It is two hundred and fifty lira.','İki yüz elli lira.'],
+['Elif','And the blue one?','Peki mavi olan?'],
+['Seller','That is one hundred and twenty lira.','O yüz yirmi lira.'],
+['Elif','Great. Today is the fifth of May, my birthday!','Harika. Bugün beş mayıs, doğum günüm!']]};
+TRK['Sayılar ve tarih']=[['beş mayıs','the fifth of May / May 5th','Tarihte sıra sayısı kullanılır: first, second, third, fifth…'],['25 yaşındayım.','I am 25 (years old).','“I have 25 years” yanlış; yaş am / is / are ile söylenir.'],['13 – 30','thirteen – thirty','-teen sayılarında vurgu sonda (thir<b>teen</b>), -ty sayılarında başta (<b>thir</b>ty).']];
+DIA2['a / an / the']={s:'Can arkadaşının yeni evine bakıyor.',L:[
+['Can','You have a nice flat!','Güzel bir dairen var!'],
+['Mert','Thanks. There is a sofa and an armchair.','Sağ ol. Bir kanepe ve bir koltuk var.'],
+['Can','Where is the kitchen?','Mutfak nerede?'],
+['Mert','The kitchen is on the left.','Mutfak solda.'],
+['Can','I like the window. It\'s big!','Pencereyi beğendim. Büyük!']]};
+TRK['a / an / the']=[['bir araba','a car','Türkçede “bir” çoğu zaman söylenmez ama İngilizcede tekil isimden önce a / an şarttır: I have a car.'],['bir elma','an apple','Sesli harf SESİYLE başlayan kelimeden önce an: an apple, an hour (h okunmaz).'],['(bilinen) araba','the car','Türkçede “the” yok. Konuşan da dinleyen de hangisi olduğunu biliyorsa the kullanılır.']];
+DIA2['Çoğullar']={s:'Elif ve annesi alışveriş listesi yapıyor.',L:[
+['Mom','We need three tomatoes and two potatoes.','Üç domates ve iki patatese ihtiyacımız var.'],
+['Elif','And some apples?','Biraz elma da mı?'],
+['Mom','Yes, five apples. And bread.','Evet, beş elma. Ve ekmek.'],
+['Elif','The children want two boxes of biscuits.','Çocuklar iki kutu bisküvi istiyor.'],
+['Mom','OK, but only two boxes!','Tamam ama sadece iki kutu!']]};
+TRK['Çoğullar']=[['üç elma','three apples','Türkçede sayıdan sonra isim tekil kalır (üç elma); İngilizcede çoğul olur (three apples).'],['çocuklar','children','Bazı çoğullar düzensizdir: man → men, woman → women, child → children.'],['kutular','boxes','-s, -sh, -ch, -x ile bitenlere -es gelir: box → boxes, watch → watches.']];
+DIA2['This / that']={s:'Can bir hediyelik eşya dükkânında.',L:[
+['Can','How much is this cup?','Bu fincan ne kadar?'],
+['Seller','This one is ten pounds.','Bu on pound.'],
+['Can','And what is that, on the top shelf?','Peki üst raftaki şu ne?'],
+['Seller','That is a London bus. These postcards are cheap too.','O bir Londra otobüsü. Bu kartpostallar da ucuz.'],
+['Can','I\'ll take this cup and those postcards.','Bu fincanı ve şu kartpostalları alacağım.']]};
+TRK['This / that']=[['bu','this (tekil) / these (çoğul)','Yakındaki şeyler için. Çoğulda da değişir: these books.'],['şu / o','that (tekil) / those (çoğul)','Uzaktaki şeyler için: those cars.'],['Bu kim?','Who is this?','Telefonda kendini tanıtırken: “This is Can.” (Ben Can.)']];
+DIA2['Sıfatlar']={s:'Elif yeni arabasını arkadaşına anlatıyor.',L:[
+['Ayşe','Is your new car big?','Yeni araban büyük mü?'],
+['Elif','No, it\'s a small car, but it\'s very fast.','Hayır, küçük bir araba ama çok hızlı.'],
+['Ayşe','What colour is it?','Ne renk?'],
+['Elif','It\'s red. And it\'s not expensive.','Kırmızı. Ve pahalı değil.'],
+['Ayşe','A red car! Beautiful!','Kırmızı bir araba! Çok güzel!']]};
+TRK['Sıfatlar']=[['kırmızı arabalar','red cars','Sıfat çoğul olmaz: “reds cars” yanlış.'],['büyük bir ev','a big house','Sıfat isimden önce gelir, a / an sıfatın önüne geçer: a big house, an old car.'],['Araba hızlı.','The car is fast.','Sıfat tek başına kalırsa is gerekir: “The car fast” yanlış.']];
+DIA2['Soru kelimeleri']={s:'Bir kursa yeni gelen Marco, Elif\'e sorular soruyor.',L:[
+['Marco','Where is the library?','Kütüphane nerede?'],
+['Elif','It\'s on the second floor.','İkinci katta.'],
+['Marco','When is our next class?','Bir sonraki dersimiz ne zaman?'],
+['Elif','At ten o\'clock. Why?','Saat onda. Neden?'],
+['Marco','Because I want a coffee first. Who is our teacher?','Çünkü önce kahve istiyorum. Öğretmenimiz kim?']]};
+TRK['Soru kelimeleri']=[['Kütüphane nerede?','Where is the library?','Türkçede soru kelimesi sonda olabilir; İngilizcede soru kelimesi HER ZAMAN başa gelir.'],['Neden? – Çünkü…','Why? – Because…','“Why” sorusuna “because” ile cevap verilir.'],['Kaç yaşındasın?','How old are you?','Kalıp ezberlenir: how old (yaş), how much (fiyat), how many (adet).']];
+DIA2['Have got']={s:'Can ile Elif aileleri hakkında konuşuyor.',L:[
+['Can','Have you got any brothers or sisters?','Erkek ya da kız kardeşin var mı?'],
+['Elif','Yes, I have. I\'ve got one brother.','Evet var. Bir erkek kardeşim var.'],
+['Can','Has he got a car?','Onun arabası var mı?'],
+['Elif','No, he hasn\'t. But he\'s got a bike.','Hayır, yok. Ama bisikleti var.'],
+['Can','I haven\'t got a bike. I\'ve got a cat!','Benim bisikletim yok. Bir kedim var!']]};
+TRK['Have got']=[['Benim arabam var.','I have got a car.','Türkçede “var” sahip olunan şeye bağlanır; İngilizcede sahip olan kişi başa gelir: I have got…'],['Onun var.','He has got.','He / she / it ile have değil has kullanılır.'],['Var mı?','Have you got…? / Has she got…?','Soru için have / has başa geçer, got yerinde kalır.']];
+DIA2['Kimin? (\'s)']={s:'Partiden sonra masada eşyalar kalmış.',L:[
+['Elif','Whose phone is this?','Bu kimin telefonu?'],
+['Can','It\'s Ali\'s phone.','Ali\'nin telefonu.'],
+['Elif','And whose keys are these?','Peki bu anahtarlar kimin?'],
+['Can','They are my sister\'s keys.','Onlar kız kardeşimin anahtarları.'],
+['Elif','OK. And this jacket is the teacher\'s.','Tamam. Bu ceket de öğretmenin.']]};
+TRK['Kimin? (\'s)']=[['Ali\'nin arabası','Ali\'s car','Türkçedeki “-nin” eki İngilizcede kişinin sonuna gelen ’s ile yapılır.'],['Kimin?','Whose?','“Who\'s” (who is) ile karıştırma; okunuşları aynı, anlamları farklı.'],['öğrencilerin kitapları','the students\' books','-s ile biten çoğullarda sadece kesme işareti gelir: students\'.']];
+DIA2['There is / are']={s:'Elif kiralık bir daireyi telefonda soruyor.',L:[
+['Elif','Is there a balcony?','Balkon var mı?'],
+['Agent','Yes, there is. And there are two bedrooms.','Evet, var. Bir de iki yatak odası var.'],
+['Elif','Are there any shops near the flat?','Dairenin yakınında dükkân var mı?'],
+['Agent','Yes, there is a supermarket next to it.','Evet, hemen yanında bir süpermarket var.'],
+['Elif','Great. There isn\'t a lift, right?','Harika. Asansör yok, değil mi?']]};
+TRK['There is / are']=[['Masada bir kitap var.','There is a book on the table.','“Var” cümlesi İngilizcede There is / There are ile başlar; yer sona gelir.'],['İki oda var.','There are two rooms.','Çoğul için are: There are…'],['Var mı?','Is there…? / Are there…?','Soru için is / are başa geçer.']];
+DIA2['Yer edatları']={s:'Can evde anahtarlarını arıyor.',L:[
+['Can','Where are my keys?','Anahtarlarım nerede?'],
+['Elif','Are they on the table?','Masanın üstünde mi?'],
+['Can','No, they aren\'t.','Hayır, değil.'],
+['Elif','Look! They\'re under the sofa, next to your bag.','Bak! Kanepenin altında, çantanın yanında.'],
+['Can','Thanks! And my phone is in my pocket.','Sağ ol! Telefonum da cebimde.']]};
+TRK['Yer edatları']=[['masanın üstünde','on the table','Türkçede yer ekleri isimden SONRA gelir (-de, -in üstünde); İngilizcede edat isimden ÖNCE gelir.'],['evde / okulda','at home / at school','Bazı kalıplar ezberlenir: at home, at work, at school.'],['kutunun içinde','in the box','in = içinde, on = üstünde, under = altında, next to = yanında.']];
+DIA2['Saat ve mevsimler']={s:'Elif ve Can buluşma saatini ayarlıyor.',L:[
+['Can','What time is it?','Saat kaç?'],
+['Elif','It\'s half past four.','Dört buçuk.'],
+['Can','The film starts at a quarter to six.','Film altıya çeyrek kala başlıyor.'],
+['Elif','OK. It\'s cold today. I love summer!','Tamam. Bugün hava soğuk. Yazı çok seviyorum!'],
+['Can','Me too. Winter is too long.','Ben de. Kış çok uzun.']]};
+TRK['Saat ve mevsimler']=[['Dört buçuk.','It\'s half past four.','“past” = geçiyor, “to” = kala: a quarter to six = altıya çeyrek kala.'],['Saat kaç?','What time is it?','Kelime kelime “Ne zaman o?” der; kalıp olarak ezberle.'],['yazın','in summer','Mevsim ve aylardan önce in: in winter, in May.']];
+DIA2['Zaman edatları']={s:'Can ve Elif hafta planını konuşuyor.',L:[
+['Can','When is your English exam?','İngilizce sınavın ne zaman?'],
+['Elif','It\'s on Monday at nine o\'clock.','Pazartesi saat dokuzda.'],
+['Can','My exam is in June.','Benim sınavım haziranda.'],
+['Elif','Do you study at night?','Gece mi çalışıyorsun?'],
+['Can','No, in the morning, at the weekend.','Hayır, sabahları, hafta sonu.']]};
+TRK['Zaman edatları']=[['pazartesi günü','on Monday','Günler ve tarihler: on. on Monday, on 5th May.'],['saat dokuzda','at nine o\'clock','Saatler: at. Ayrıca at night, at the weekend.'],['haziranda / 2025\'te','in June / in 2025','Aylar, yıllar, mevsimler ve günün bölümleri: in (in the morning).']];
+DIA2['Geniş zaman']={s:'Elif yeni iş arkadaşı Tom\'u tanıyor.',L:[
+['Elif','Where do you live, Tom?','Nerede yaşıyorsun Tom?'],
+['Tom','I live in Kocaeli. I work in Gebze.','Kocaeli\'de yaşıyorum. Gebze\'de çalışıyorum.'],
+['Elif','How do you go to work?','İşe nasıl gidiyorsun?'],
+['Tom','I go by bus. My wife drives to work.','Otobüsle gidiyorum. Eşim işe arabayla gidiyor.'],
+['Elif','I walk. My office is close.','Ben yürüyorum. Ofisim yakın.']]};
+TRK['Geniş zaman']=[['O çalışır.','She works.','he / she / it ile fiile -s eklenir. Türkçede böyle bir ek yok, en sık unutulan kural budur.'],['Her gün çay içerim.','I drink tea every day.','Alışkanlık ve rutinler geniş zamanla anlatılır.'],['Şu an çay içiyorum.','I am drinking tea now.','Türkçede “içiyorum” iki anlamda kullanılır; İngilizcede şu anki iş için şimdiki zaman gerekir.']];
+DIA2['Geniş zaman: soru']={s:'Elif ile Tom kahve arasında konuşuyor.',L:[
+['Elif','Do you like coffee?','Kahve sever misin?'],
+['Tom','Yes, I do. Does your sister like coffee?','Evet, severim. Kız kardeşin kahve sever mi?'],
+['Elif','No, she doesn\'t. She drinks tea.','Hayır, sevmez. Çay içer.'],
+['Tom','Where does she work?','Nerede çalışıyor?'],
+['Elif','She works in a hospital.','Bir hastanede çalışıyor.']]};
+TRK['Geniş zaman: soru']=[['Sever misin?','Do you like…?','Türkçedeki “-mi” eki yerine cümlenin başına do / does gelir.'],['O sever mi?','Does she like…?','he / she / it ile does gelir ve fiil yalın kalır: Does she like? (likes değil)'],['Sevmez.','She doesn\'t like…','Olumsuzda da does not + yalın fiil: doesn\'t like.']];
+DIA2['Sıklık zarfları']={s:'Can ve Elif hafta sonu alışkanlıklarını konuşuyor.',L:[
+['Can','Do you usually get up early at the weekend?','Hafta sonu genelde erken kalkar mısın?'],
+['Elif','No, I never get up early on Sundays!','Hayır, pazarları asla erken kalkmam!'],
+['Can','I always go running on Saturday morning.','Ben cumartesi sabahları hep koşuya giderim.'],
+['Elif','I sometimes go to the cinema.','Ben bazen sinemaya giderim.'],
+['Can','I am often tired on Sunday night.','Pazar akşamları sık sık yorgun olurum.']]};
+TRK['Sıklık zarfları']=[['Hep erken kalkarım.','I always get up early.','Zarf fiilden ÖNCE gelir: always get, never eat.'],['Hep yorgunum.','I am always tired.','am / is / are varsa zarf ondan SONRA gelir.'],['Asla gitmem.','I never go.','never zaten olumsuzdur; “I don\'t never go” yanlış.']];
+DIA2['like + -ing']={s:'Elif bir arkadaşlık uygulamasında profilini dolduruyor.',L:[
+['Friend','What do you like doing in your free time?','Boş zamanında ne yapmayı seversin?'],
+['Elif','I love reading and I like cooking.','Okumayı çok severim, yemek yapmayı da severim.'],
+['Friend','Do you like dancing?','Dans etmeyi sever misin?'],
+['Elif','No, I hate dancing! But I enjoy swimming.','Hayır, dans etmekten nefret ederim! Ama yüzmekten hoşlanırım.'],
+['Friend','Me too. I don\'t mind walking either.','Ben de. Yürümeye de itirazım yok.']]};
+TRK['like + -ing']=[['Yüzmeyi severim.','I like swimming.','Türkçedeki “-meyi” isim-fiili İngilizcede fiil + ing ile yapılır.'],['Okumaktan nefret ederim.','I hate reading.','love, like, hate, enjoy, don\'t mind sonrasında fiil -ing alır.'],['swimming, running','swim → swimming','Kısa fiillerde son harf ikilenir: run → running, swim → swimming.']];
+DIA2['can / can\'t']={s:'Elif bir iş görüşmesinde.',L:[
+['Manager','Can you speak English?','İngilizce konuşabilir misiniz?'],
+['Elif','Yes, I can. I can speak a little German too.','Evet, konuşabilirim. Biraz Almanca da konuşabilirim.'],
+['Manager','Can you drive?','Araba kullanabilir misiniz?'],
+['Elif','No, I can\'t, but I can learn.','Hayır, kullanamam ama öğrenebilirim.'],
+['Manager','Can you start on Monday?','Pazartesi başlayabilir misiniz?']]};
+TRK['can / can\'t']=[['Yüzebilirim.','I can swim.','Türkçede “-ebil” fiile eklenir; İngilizcede can fiilden önce gelir, fiil yalın kalır.'],['O yüzebilir.','She can swim.','can hiç değişmez: “She cans” ya da “can swims” yanlış.'],['Yüzebilir misin?','Can you swim?','Soru için can başa geçer.']];
+/* v36: diyalog ve Türkçeyle karşılaştırma — 2. kısım */
+DIA2['Emir cümleleri']={s:'Bir doktor muayenehanesinde hemşire Can\'a yol gösteriyor.',L:[
+['Nurse','Come in, please. Sit down.','Buyurun, girin. Oturun.'],
+['Can','Thank you.','Teşekkürler.'],
+['Nurse','Open your mouth. Don\'t move!','Ağzınızı açın. Kıpırdamayın!'],
+['Can','OK.','Tamam.'],
+['Nurse','Take this medicine and drink a lot of water.','Bu ilacı alın ve bol su için.']]};
+TRK['Emir cümleleri']=[['Otur. / Oturun.','Sit down.','İngilizcede sen/siz farkı yok; nazik olmak için please eklenir: Sit down, please.'],['Kıpırdama!','Don\'t move!','Olumsuz emir: Don\'t + fiil.'],['Hadi gidelim.','Let\'s go.','Birlikte bir şey önerirken Let\'s + fiil.']];
+DIA2['Nesne zamirleri']={s:'Elif doğum günü partisi hakkında konuşuyor.',L:[
+['Can','Do you know Ali?','Ali\'yi tanıyor musun?'],
+['Elif','Yes, I know him. I see him every day.','Evet, onu tanıyorum. Onu her gün görüyorum.'],
+['Can','Can you call him? The party is for us.','Onu arayabilir misin? Parti bizim için.'],
+['Elif','Sure. And Ayşe? Please invite her too.','Tabii. Ya Ayşe? Lütfen onu da davet et.'],
+['Can','Good idea. I love them both!','İyi fikir. İkisini de çok seviyorum!']]};
+TRK['Nesne zamirleri']=[['Onu tanıyorum.','I know him / her / it.','Türkçedeki “onu, beni, bizi” İngilizcede fiilden SONRA gelir: me, you, him, her, it, us, them.'],['Beni ara.','Call me.','“Call I” yanlış; fiilden sonra özne değil nesne zamiri gelir.'],['onunla / onun için','with him / for her','Edatlardan sonra da nesne zamiri: with me, for them.']];
+DIA2['some / any, much / many']={s:'Elif ve Can akşam yemeği için mutfağa bakıyor.',L:[
+['Elif','Is there any milk?','Hiç süt var mı?'],
+['Can','Yes, there is some milk, but there aren\'t any eggs.','Evet, biraz süt var ama hiç yumurta yok.'],
+['Elif','How many tomatoes have we got?','Kaç domatesimiz var?'],
+['Can','Not many. Only two. And we haven\'t got much bread.','Çok değil. Sadece iki. Ekmeğimiz de pek yok.'],
+['Elif','OK, let\'s buy some bread and eggs.','Tamam, biraz ekmek ve yumurta alalım.']]};
+TRK['some / any, much / many']=[['biraz süt','some milk','Olumlu cümlede some.'],['Hiç süt var mı? / Hiç yok.','Is there any milk? / There isn\'t any.','Soru ve olumsuzda any.'],['çok su / çok elma','much water / many apples','Sayılamayanla much, sayılabilenle many. Olumlu cümlede ikisinin yerine genelde a lot of.']];
+DIA2['Şimdiki zaman']={s:'Can, Elif\'i telefonla arıyor.',L:[
+['Can','Hi Elif! What are you doing?','Selam Elif! Ne yapıyorsun?'],
+['Elif','I\'m cooking dinner. My brother is watching TV.','Akşam yemeği yapıyorum. Kardeşim televizyon izliyor.'],
+['Can','Are you coming to the cinema tonight?','Bu akşam sinemaya geliyor musun?'],
+['Elif','Sorry, I\'m not. I\'m studying for my exam.','Üzgünüm, gelmiyorum. Sınavıma çalışıyorum.'],
+['Can','OK, good luck!','Tamam, bol şans!']]};
+TRK['Şimdiki zaman']=[['Şu an çalışıyorum.','I am working now.','am / is / are + fiil-ing. am / is / are unutulmaz: “I working” yanlış.'],['Her gün çalışıyorum.','I work every day.','Türkçede “-yor” alışkanlık için de kullanılır; İngilizcede alışkanlık geniş zamandır.'],['Ne yapıyorsun?','What are you doing?','Soru için am / is / are başa geçer.']];
+DIA2['was / were']={s:'Pazartesi sabahı ofiste Elif ile Tom konuşuyor.',L:[
+['Tom','Where were you on Saturday?','Cumartesi neredeydin?'],
+['Elif','I was at my grandmother\'s house in Sivas.','Sivas\'ta anneannemin evindeydim.'],
+['Tom','Was it cold?','Soğuk muydu?'],
+['Elif','Yes, it was very cold! But the food was great.','Evet, çok soğuktu! Ama yemekler harikaydı.'],
+['Tom','We weren\'t at home. We were at the beach!','Biz evde değildik. Sahildeydik!']]};
+TRK['was / were']=[['Evdeydim.','I was at home.','Türkçedeki “-di” eki (-ydim, -ydi) am / is / are\'nin geçmişi olan was / were ile yapılır.'],['Onlar oradaydı.','They were there.','I / he / she / it → was; you / we / they → were.'],['Soğuk muydu?','Was it cold?','Soru için was / were başa geçer.']];
+DIA2['Geçmiş zaman']={s:'Can hafta sonunu anlatıyor.',L:[
+['Elif','What did you do at the weekend?','Hafta sonu ne yaptın?'],
+['Can','I visited my parents and we cooked together.','Ailemi ziyaret ettim, birlikte yemek yaptık.'],
+['Elif','Nice! Did you go out?','Güzel! Dışarı çıktın mı?'],
+['Can','Yes, I went to the cinema and saw a great film.','Evet, sinemaya gittim ve harika bir film izledim.'],
+['Elif','I stayed at home and read a book.','Ben evde kaldım ve kitap okudum.']]};
+TRK['Geçmiş zaman']=[['Ziyaret ettim.','I visited.','Düzenli fiillere -ed eklenir; Türkçedeki “-di” gibi her kişide aynıdır.'],['Gittim / gördüm','I went / I saw','Düzensiz fiiller ezberlenir: go → went, see → saw, eat → ate.'],['Dün','yesterday, last week, ago','Geçmiş zaman ifadeleriyle birlikte kullanılır: two days ago = iki gün önce.']];
+DIA2['Geçmiş: soru ve olumsuz']={s:'Elif kardeşine dün olanları soruyor.',L:[
+['Elif','Did you do your homework yesterday?','Dün ödevini yaptın mı?'],
+['Emre','No, I didn\'t. I didn\'t have time.','Hayır, yapmadım. Vaktim olmadı.'],
+['Elif','Why? What did you do?','Neden? Ne yaptın?'],
+['Emre','I played football with my friends.','Arkadaşlarımla futbol oynadım.'],
+['Elif','Did Mom see you?','Annem seni gördü mü?']]};
+TRK['Geçmiş: soru ve olumsuz']=[['Yaptın mı?','Did you do…?','Soru için did başa gelir, fiil yalın kalır: Did you go? (went değil)'],['Gitmedim.','I didn\'t go.','Olumsuzda didn\'t + yalın fiil: “I didn\'t went” yanlış.'],['Ne yaptın?','What did you do?','Soru kelimesi + did + özne + yalın fiil.']];
+DIA2['Geçmiş sürekli zaman']={s:'Can dün akşam olan küçük bir kazayı anlatıyor.',L:[
+['Elif','What happened to your arm?','Koluna ne oldu?'],
+['Can','I was riding my bike when a dog ran into the road.','Bisiklete biniyordum, bir köpek yola fırladı.'],
+['Elif','Oh no! Were you going fast?','Eyvah! Hızlı mı gidiyordun?'],
+['Can','No, I wasn\'t. It was raining, so I fell.','Hayır, gitmiyordum. Yağmur yağıyordu, o yüzden düştüm.'],
+['Elif','I was watching TV at that time. Poor you!','Ben o sırada televizyon izliyordum. Vah vah!']]};
+TRK['Geçmiş sürekli zaman']=[['Biniyordum.','I was riding.','Türkçedeki “-yordu” = was / were + fiil-ing.'],['Yürürken düştüm.','I was walking when I fell.','Uzun süren olay geçmiş sürekli, araya giren kısa olay geçmiş zaman.'],['O sırada','at that time / while','while + geçmiş sürekli: while I was cooking…']];
+DIA2['Karşılaştırma']={s:'Elif ve Can iki telefon arasında seçim yapıyor.',L:[
+['Elif','Which phone is better?','Hangi telefon daha iyi?'],
+['Can','This one is cheaper, but that one is faster.','Bu daha ucuz ama şu daha hızlı.'],
+['Elif','The black one is more beautiful than the white one.','Siyah olan beyazdan daha güzel.'],
+['Can','Yes, but it\'s more expensive.','Evet ama daha pahalı.'],
+['Elif','OK, I want the cheaper one.','Tamam, daha ucuz olanı istiyorum.']]};
+TRK['Karşılaştırma']=[['Ali\'den daha uzun','taller than Ali','Türkçede “-den daha”; İngilizcede sıfat + -er + than. than (-den) karşılaştırılan şeyden ÖNCE gelir.'],['daha güzel','more beautiful','Uzun sıfatlarda -er değil more: more expensive.'],['daha iyi / daha kötü','better / worse','Düzensiz: good → better, bad → worse. “more good” yanlış.']];
+DIA2['En üstünlük']={s:'Can arkadaşlarına şehrini tanıtıyor.',L:[
+['Marco','What is the best place in your city?','Şehrindeki en iyi yer neresi?'],
+['Can','The old castle. It\'s the oldest building in the city.','Eski kale. Şehirdeki en eski bina.'],
+['Marco','And the most famous food?','Peki en ünlü yemek?'],
+['Can','Kebab, of course! It\'s the most delicious.','Kebap tabii ki! En lezzetlisi o.'],
+['Marco','Which is the biggest park?','En büyük park hangisi?']]};
+TRK['En üstünlük']=[['en eski','the oldest','Türkçedeki “en” İngilizcede the + sıfat-est.'],['en ünlü','the most famous','Uzun sıfatlarda the most: the most beautiful.'],['en iyi / en kötü','the best / the worst','Düzensiz: good → the best, bad → the worst. the unutulmaz.']];
+DIA2['Zarflar']={s:'Elif\'in öğretmeni İngilizcesini değerlendiriyor.',L:[
+['Teacher','You speak English very well, Elif.','Çok iyi İngilizce konuşuyorsun Elif.'],
+['Elif','Thank you. But I speak slowly.','Teşekkürler. Ama yavaş konuşuyorum.'],
+['Teacher','That\'s OK. You speak clearly and carefully.','Sorun değil. Açık ve dikkatli konuşuyorsun.'],
+['Elif','I want to speak quickly like you!','Sizin gibi hızlı konuşmak istiyorum!'],
+['Teacher','Practise every day and you will learn fast.','Her gün pratik yap, hızlı öğrenirsin.']]};
+TRK['Zarflar']=[['yavaş konuşuyor','She speaks slowly.','Türkçede “yavaş” hem sıfat hem zarftır; İngilizcede fiili anlatırken genelde -ly eklenir: slow → slowly.'],['iyi konuşuyor','She speaks well.','good → well (düzensiz). “She speaks good” yanlış.'],['hızlı koşuyor','He runs fast.','fast, hard, late -ly almaz.']];
+DIA2['too / enough']={s:'Can bir mağazada ceket deniyor.',L:[
+['Can','This jacket is too small for me.','Bu ceket bana çok küçük.'],
+['Seller','Try this one. Is it big enough?','Bunu deneyin. Yeterince büyük mü?'],
+['Can','Yes, it\'s fine. But it\'s too expensive.','Evet, iyi. Ama çok pahalı.'],
+['Seller','We have a cheaper one.','Daha ucuz bir tane var.'],
+['Can','Sorry, I haven\'t got enough money today.','Üzgünüm, bugün yeterince param yok.']]};
+TRK['too / enough']=[['çok küçük (fazla, olmaz)','too small','too = gereğinden fazla, olumsuz anlam taşır. very small = çok küçük (sadece bilgi).'],['yeterince büyük','big enough','enough sıfattan SONRA gelir: old enough.'],['yeterince para','enough money','enough isimden ÖNCE gelir: enough time.']];
+DIA2['a few / a little']={s:'Elif ve Can pikniğe hazırlanıyor.',L:[
+['Elif','Have we got any sandwiches?','Hiç sandviçimiz var mı?'],
+['Can','Yes, a few. Maybe five or six.','Evet, birkaç tane. Belki beş altı.'],
+['Elif','And water?','Ya su?'],
+['Can','Only a little. Let\'s buy a big bottle.','Sadece biraz. Büyük bir şişe alalım.'],
+['Elif','And a few apples too!','Birkaç elma da!']]};
+TRK['a few / a little']=[['birkaç elma','a few apples','a few + sayılabilen çoğul.'],['biraz su','a little water','a little + sayılamayan.'],['az (yetmez)','few / little','a olmadan olumsuz anlam: I have little time. (Neredeyse hiç vaktim yok.)']];
+DIA2['going to']={s:'Elif ve Can tatil planlarını konuşuyor.',L:[
+['Can','What are you going to do this summer?','Bu yaz ne yapacaksın?'],
+['Elif','I\'m going to visit my aunt in Antalya.','Antalya\'daki teyzemi ziyaret edeceğim.'],
+['Can','Are you going to swim every day?','Her gün yüzecek misin?'],
+['Elif','Yes! And I\'m going to learn surfing.','Evet! Bir de sörf öğreneceğim.'],
+['Can','I\'m not going to travel. I\'m going to work.','Ben seyahat etmeyeceğim. Çalışacağım.']]};
+TRK['going to']=[['Ziyaret edeceğim (planım var).','I am going to visit.','Önceden karar verilmiş planlar: am / is / are + going to + yalın fiil.'],['Yağmur yağacak (bulutlar var).','It\'s going to rain.','Kanıta dayalı tahminlerde de going to.'],['Gideceğim. / Gidiyorum.','I\'m going to go. / I\'m going.','“going to” ile “going” karışmasın; to\'dan sonra fiil gelir.']];
+DIA2['will']={s:'Elif\'in sırt çantası çok ağır, Can yardım teklif ediyor.',L:[
+['Elif','This bag is so heavy!','Bu çanta çok ağır!'],
+['Can','Wait, I\'ll carry it for you.','Dur, senin için ben taşırım.'],
+['Elif','Thanks! I\'ll buy you a coffee.','Sağ ol! Sana bir kahve ısmarlayacağım.'],
+['Can','Do you think it will rain today?','Sence bugün yağmur yağacak mı?'],
+['Elif','No, I think it will be sunny.','Hayır, bence güneşli olacak.']]};
+TRK['will']=[['Ben taşırım.','I\'ll carry it.','Konuşma anında verilen kararlar ve teklifler will ile.'],['Yağmur yağacak bence.','I think it will rain.','Fikre dayalı tahminler: I think + will.'],['Gelmeyecek.','He won\'t come.','will not = won\'t. will her kişide aynıdır.']];
+DIA2['would like / could']={s:'Elif bir kafede sipariş veriyor.',L:[
+['Waiter','Hello! What would you like?','Merhaba! Ne alırsınız?'],
+['Elif','I\'d like a cup of tea, please.','Bir çay alayım lütfen.'],
+['Waiter','Would you like anything to eat?','Yiyecek bir şey ister misiniz?'],
+['Elif','Yes, could I have a piece of cake?','Evet, bir dilim pasta alabilir miyim?'],
+['Waiter','Of course. Anything else?','Tabii. Başka bir şey?']]};
+TRK['would like / could']=[['… istiyorum (kibar)','I\'d like…','“I want” kaba duyulabilir; kafede, dükkânda “I\'d like” denir.'],['… alabilir miyim?','Could I have…?','Kibar rica: Could I…? / Could you…?'],['… ister misin?','Would you like…?','Teklif ederken: Would you like a coffee?']];
+DIA2['Fiil + to / -ing']={s:'Can yeni yıl hedeflerini anlatıyor.',L:[
+['Elif','What do you want to do next year?','Seneye ne yapmak istiyorsun?'],
+['Can','I want to learn English and I hope to travel.','İngilizce öğrenmek istiyorum ve seyahat etmeyi umuyorum.'],
+['Elif','Do you enjoy travelling?','Seyahat etmekten hoşlanır mısın?'],
+['Can','Yes! And I need to stop eating fast food.','Evet! Bir de hazır yemek yemeyi bırakmam lazım.'],
+['Elif','Good plan! I decided to start running.','İyi plan! Ben koşmaya başlamaya karar verdim.']]};
+TRK['Fiil + to / -ing']=[['öğrenmek istiyorum','want to learn','want, need, hope, decide, plan → to + fiil.'],['seyahat etmekten hoşlanıyorum','enjoy travelling','enjoy, finish, stop, mind → fiil-ing.'],['Türkçede tek kalıp','iki kalıp','Türkçede hep “-mek/-meyi” dersin; İngilizcede hangi fiilin to, hangisinin -ing aldığını ezberlemek gerekir.']];
+DIA2['should']={s:'Can kendini iyi hissetmiyor, Elif tavsiye veriyor.',L:[
+['Can','I feel tired and I have a headache.','Yorgunum ve başım ağrıyor.'],
+['Elif','You should go to bed early.','Erken yatmalısın.'],
+['Can','Should I take a painkiller?','Ağrı kesici almalı mıyım?'],
+['Elif','Maybe. And you shouldn\'t drink so much coffee.','Belki. Bir de bu kadar çok kahve içmemelisin.'],
+['Can','You\'re right. Thanks!','Haklısın. Sağ ol!']]};
+TRK['should']=[['Erken yatmalısın (tavsiye).','You should go to bed early.','Türkçedeki “-meli” tavsiye anlamındaysa should.'],['Almalı mıyım?','Should I take…?','Soru için should başa geçer.'],['should + yalın fiil','should go (to go değil)','“You should to go” yanlış; should\'dan sonra to gelmez.']];
+DIA2['must / have to']={s:'Elif yeni işinin kurallarını öğreniyor.',L:[
+['Manager','You must wear this card at work.','İşte bu kartı takmak zorundasın.'],
+['Elif','Do I have to work on Saturdays?','Cumartesileri çalışmak zorunda mıyım?'],
+['Manager','No, you don\'t have to. Only Monday to Friday.','Hayır, zorunda değilsin. Sadece pazartesiden cumaya.'],
+['Elif','Can I use my phone?','Telefonumu kullanabilir miyim?'],
+['Manager','You mustn\'t use it in the factory.','Fabrikada kullanmamalısın (yasak).']]};
+TRK['must / have to']=[['…mak zorundayım','I must / I have to','İkisi de zorunluluk. have to dış kurallar için daha sık: I have to work at 8.'],['zorunda değilsin','you don\'t have to','Gerek yok, istersen yaparsın.'],['yapmamalısın (yasak)','you mustn\'t','mustn\'t = yasak. “don\'t have to” ile karıştırma, anlamları çok farklı!']];
+DIA2['Present perfect']={s:'Elif ve Marco seyahatleri hakkında konuşuyor.',L:[
+['Marco','Have you ever been to London?','Hiç Londra\'ya gittin mi?'],
+['Elif','No, I haven\'t. But I have been to Paris.','Hayır, gitmedim. Ama Paris\'e gittim.'],
+['Marco','When did you go there?','Oraya ne zaman gittin?'],
+['Elif','I went there in 2023. Have you ever eaten Turkish food?','2023\'te gittim. Hiç Türk yemeği yedin mi?'],
+['Marco','Yes, I have. I love it!','Evet, yedim. Bayılıyorum!']]};
+TRK['Present perfect']=[['Hiç gittin mi?','Have you ever been…?','Ne zaman olduğu önemli değil, deneyim önemli: have / has + fiilin 3. hali.'],['2023\'te gittim.','I went there in 2023.','Zaman belli ise (2023, dün) present perfect değil geçmiş zaman kullanılır.'],['Türkçede tek “-dim”','iki zaman','Türkçe “gittim” bazen present perfect, bazen past simple olur. Soru: Zaman söyleniyor mu?']];
+DIA2['just / already / yet']={s:'Can ve Elif ödev hakkında mesajlaşıyor.',L:[
+['Can','Have you finished the homework yet?','Ödevi bitirdin mi (henüz)?'],
+['Elif','Yes, I\'ve already finished it.','Evet, çoktan bitirdim.'],
+['Can','Wow! I haven\'t started yet.','Vay! Ben daha başlamadım.'],
+['Elif','I\'ve just sent it to the teacher.','Az önce öğretmene gönderdim.'],
+['Can','OK, I\'m starting now!','Tamam, şimdi başlıyorum!']]};
+TRK['just / already / yet']=[['az önce yaptım','I\'ve just done it','just = az önce; have ile fiil arasına girer.'],['çoktan yaptım','I\'ve already done it','already = çoktan, beklenenden önce.'],['daha yapmadım / yaptın mı?','I haven\'t done it yet / Have you done it yet?','yet olumsuz ve soruda, cümlenin SONUNDA.']];
+DIA2['Birinci koşul']={s:'Elif ve Can hafta sonu piknik planı yapıyor.',L:[
+['Can','If the weather is nice, we will go to the park.','Hava güzel olursa parka gideceğiz.'],
+['Elif','And if it rains?','Ya yağmur yağarsa?'],
+['Can','If it rains, we\'ll watch a film at home.','Yağmur yağarsa evde film izleriz.'],
+['Elif','OK. If you bring the snacks, I\'ll make tea.','Tamam. Sen atıştırmalıkları getirirsen ben çay yaparım.'],
+['Can','Deal!','Anlaştık!']]};
+TRK['Birinci koşul']=[['Yağmur yağarsa…','If it rains,…','Türkçedeki “-se/-sa” = If. If\'li kısımda will kullanılmaz: “If it will rain” yanlış.'],['…evde kalırız.','…we will stay at home.','Sonuç kısmında will.'],['Sıra değişebilir','We\'ll stay at home if it rains.','If sonda gelirse virgül konmaz.']];
+DIA2['who / which / that']={s:'Elif bir arkadaşına fotoğraftaki kişileri anlatıyor.',L:[
+['Ayşe','Who is the man in the photo?','Fotoğraftaki adam kim?'],
+['Elif','He\'s the teacher who helped me with my English.','İngilizcemde bana yardım eden öğretmen.'],
+['Ayşe','And the house behind him?','Peki arkasındaki ev?'],
+['Elif','That\'s the house which my grandfather built.','Dedemin yaptığı ev o.'],
+['Ayşe','It\'s the most beautiful house that I have seen!','Gördüğüm en güzel ev!']]};
+TRK['who / which / that']=[['bana yardım eden öğretmen','the teacher who helped me','Türkçede “-en, -dığı” sıfat eki isimden ÖNCE gelir; İngilizcede isimden SONRA who / which / that ile cümle eklenir.'],['insan için','who','the man who…'],['eşya, hayvan için','which','the car which… (ikisi için de that kullanılabilir)']];
+/* ==== v36: ders yapısı — ısınma, diyalog, Türkçeyle farkı + ünite testi ==== */
+(function(){const okB=x=>esc(x).replace(/&lt;(\/?)b&gt;/g,'<$1b>');
+ T.forEach(t=>{const sec=D[t.t];if(!sec||sec.__v36)return;sec.__v36=1;const add=[];
+  const q=((QZ[t.t]||{}).q||[])[0];
+  if(q)add.push(['🤔 Isınma: bakalım ne biliyorsun',`<p>Konuya geçmeden önce tahmin et. Yanlış olsa da sorun değil; ders bitince bu soruyu kolayca çözeceksin.</p><div class="wu" data-wu-a="${q[2]}"><div class="wuq">${esc(q[0])}</div><div class="wuo">${q[1].map((o,k)=>`<button type="button" data-wu="${k}">${esc(o)}</button>`).join('')}</div><div class="wuw" hidden>${esc(q[3]||'')}</div></div>`,[]]);
+  const d=DIA2[t.t];
+  if(d)add.push(['💬 Gerçek hayatta',`<p><b>Durum:</b> ${esc(d.s)}</p><p class="mut">Önce diyaloğu dinle. Bu dersin kalıplarını gerçek bir konuşmada göreceksin.</p>`,d.L.map(([w,en,tr])=>[en,`<b>${esc(w)}:</b> ${esc(tr)}`])]);
+  const k=TRK[t.t];
+  if(k)add.push(['🇹🇷 Türkçeyle farkı',`<div class="tkx">${k.map(([tr,en,no])=>`<div class="tkxr"><div class="tkxp"><span class="tkxt">🇹🇷 ${okB(tr)}</span><span class="tkxa">→</span><span class="tkxe">🇬🇧 ${okB(en)}</span></div><p>${okB(no)}</p></div>`).join('')}</div>`,[]]);
+  const at=Math.max(1,sec.findIndex(s=>/Bu derste/.test(s[0]))+1);sec.splice(at,0,...add)});})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wu]');if(!b)return;const w=b.closest('.wu');if(!w||w.dataset.done)return;w.dataset.done=1;const a=+w.dataset.wuA,k=+b.dataset.wu;
+ w.querySelectorAll('[data-wu]').forEach((x,i)=>{x.disabled=true;x.classList.add(i===a?'ok':i===k?'bad':'dim')});const m=w.querySelector('.wuw');if(m){m.hidden=false;m.innerHTML=(k===a?'✅ Doğru tahmin! ':'💡 Doğrusu: <b>'+esc(w.querySelectorAll('[data-wu]')[a].textContent)+'</b>. ')+m.innerHTML}try{sfx(k===a)}catch(x){}});
+/* ünite testi */
+function utBest(j){return (LS.get('su-utest',{})[j])|0}
+function utOpen(j){const G=unitGroups(),g=G[j];if(!g)return;let pool=[];
+ g.ix.forEach(i=>{const t=T[i];((QZ[t.t]||{}).q||[]).forEach(([p,o,a,why])=>pool.push(mc(`<span class="mut">${esc(t.t)}</span><br>${esc(p)}`,o[a],o,{why})));
+  uniq(t.s||[]).forEach(x=>{if(x[0].split(/\s+/).length>=3&&x[0].split(/\s+/).length<=8)pool.push({ty:'ord',pr:`<span class="mut">${esc(t.t)}</span><br><b>${esc(x[2])}</b><br><span class="mut">Kelimelere sırayla dokunarak cümleyi kur.</span>`,ans:x[0],ws:shuf(x[0].split(/\s+/).map((w,n)=>({w,n}))),pick:[],say:x[0],why:x[0]})})});
+ const mcq=shuf(pool.filter(q=>q.ty==='mc')).slice(0,8),ord=shuf(pool.filter(q=>q.ty==='ord')).slice(0,2);const Q=shuf(mcq.concat(ord));if(!Q.length)return;
+ SKX={i:-1,s:'g',cu:{t:`${g.title} · Ünite testi`,nm:'🏁 Ünite testi',end:'unit',j},Q,n:0,ok:0,ans:null,base:Q.length,L:[],li:0,ph:'quiz',rq:0};
+ let x=$('skx');if(!x){x=document.createElement('div');x.id='skx';document.body.append(x)}x.className='skx '+g.col;document.body.classList.add('skon');skDraw()}
+function utEnd(){const X=SKX,x=$('skx'),p=Math.round(X.ok*100/X.base),j=X.cu.j,b=LS.get('su-utest',{}),first=p>=70&&(b[j]|0)<70;b[j]=Math.max(b[j]|0,p);LS.set('su-utest',b);
+ const xp=X.ok*3+(first?30:0);if(ROLE==='s'&&xp)addXP(xp);if(p>=70)confetti();const G=unitGroups();
+ x.innerHTML=`<div class="skw skend"><div class="skbig">${p>=70?'🏆':'📚'}</div><h2>${p>=70?'Üniteyi geçtin!':'Biraz daha tekrar'}</h2><p class="skscore">%${p}</p><p class="mut">İlk denemede ${X.ok} / ${X.base} doğru${xp?` · +${xp} XP`:''}</p>${p>=70?'':'<p class="mut">Geçmek için %70 gerekiyor. Yanlış yaptığın konuların “Dersi anlat” bölümüne tekrar bakıp yeniden dene.</p>'}
+ <div class="skrow col">${p>=70&&G[j+1]?`<button type="button" class="pri" data-utgo="${j+1}">Sonraki ünite: ${esc(G[j+1].title)} →</button>`:''}<button type="button" class="${p>=70?'bghost':'pri'}" data-utest="${j}">🔁 Testi tekrar çöz</button><button type="button" class="bghost" data-skclose>Ünitelere dön</button></div></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-utest]');if(t){e.stopPropagation();utOpen(+t.dataset.utest);return}
+ const g=e.target.closest('[data-utgo]');if(g){e.stopPropagation();LS.set('su-unit',+g.dataset.utgo);try{UT=null}catch(x){}skClose();window.scrollTo({top:0,behavior:'smooth'})}},true);
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=x.u||'Tekrar';if(lv!==last){out+=`<div class="sd-h">${esc(lv)}</div>`;last=lv}
@@ -3224,6 +3570,26 @@ body.skon{overflow:hidden}
 .d10sum .okv b{color:var(--ac)}
 .d10t .brow{display:flex;gap:8px;align-items:center;margin-top:6px}
 .d10go{flex:1;justify-content:center}
+
+</style>
+<style id="v36">
+/* v36 */
+.wu{display:flex;flex-direction:column;gap:10px;background:#8881;border-radius:16px;padding:14px}
+.wuq{font-weight:800;font-size:1.05rem}
+.wuo{display:flex;flex-wrap:wrap;gap:8px}
+.wuo button{border:2px solid #8885!important;background:light-dark(#fff,#1f1a2b)!important;color:inherit!important;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:0}
+.wuo button.ok{border-color:#17a34a!important;background:#dcfce7!important;color:#0b3d1d!important}
+.wuo button.bad{border-color:#dc2626!important;background:#fee2e2!important;color:#4a0c0c!important}
+.wuo button.dim{opacity:.5}
+.wuw{font-size:.98rem}
+.tkx{display:flex;flex-direction:column;gap:10px}
+.tkxr{background:#8881;border-radius:16px;padding:12px 14px}
+.tkxp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:800}
+.tkxt{background:#fee2e2;color:#7a1d1d;border-radius:10px;padding:4px 10px}
+.tkxe{background:#dbeafe;color:#1e3a8a;border-radius:10px;padding:4px 10px}
+.tkxa{opacity:.6}
+.tkxr p{margin:8px 0 0}
+.utc{margin-top:6px}
 
 </style>
 </body>
