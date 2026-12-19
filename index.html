@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <button type="button" class="sd-link" id="installbtn" hidden>📲 Uygulamayı yükle</button>
 <p class="sd-ios" id="ioshint" hidden>iPhone'da: Safari'de alttaki <b>Paylaş</b> düğmesine bas, sonra <b>Ana Ekrana Ekle</b>.</p>
 <div class="sd-search"><input type="search" id="sdq" placeholder="Ders ara…" autocomplete="off" aria-label="Ders ara">
-<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v26</div></div>
+<div class="mut small" style="padding:2px 6px">Sürüm 19.12 · v27</div></div>
 <nav id="sidelist" aria-label="Dersler"></nav>
 </aside>
 <div id="scrim"></div>
@@ -1583,8 +1583,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.anndel){try{await fs.collection('announcements').doc(b.dataset.anndel).delete();loadTAnn()}catch(x){}}});
 drawRead();drawGame();
 /* ==== v15: neler yeni, günlük hedef, görevler, günün kelimesi, seviye testi, sesler ==== */
-const NEWV='v34';
+const NEWV='v35';
 const NEWS=[
+['📚','Her gün 10 kelime','Ana sayfadaki “Günün 10 kelimesi” kartından her gün ders sırasına göre 10 yeni kelime öğren: önce okunuşu, sesi ve örnek cümlesiyle kartlar, sonra alıştırma. Öğrendiklerin akıllı tekrara eklenir.'],
 ['👩‍🏫','Dersi sana anlatsın','İstediğin dersi seç (📖 Ders seç), ders baştan sona anlatılsın. ▶ Sesli anlat’a basarsan açıklamalar Türkçe, örnekler İngilizce sesle okunur.'],
 ['🪜','Ders artık 5 adım','Dersin üstündeki 7 sekme yerine sırayla ilerlediğin 5 adım var: Öğren → Kartlar → Test → Cümleler → Konuş. Biten adım ✓ alır, altta “Sıradaki adım” düğmesi seni yönlendirir.'],
 ['📖','Önce öğren, sonra çöz','Ünitelerdeki her ders artık kısa öğrenme kartlarıyla başlıyor: kelimenin okunuşu, sesi, anlamı ve örnek cümlesi. Yanlış yaptığın sorular dersin sonunda tekrar geliyor, kelimeler akıllı tekrara ekleniyor.'],
@@ -2027,7 +2028,7 @@ function drawToday(){const box=$('dtoday');if(!box)return;if(ROLE!=='s'){box.hid
    <div class="brow"><button type="button" class="bgo" data-bstart>${dn?'Tekrar et':lp?'Devam et':'Başla'}</button><button type="button" class="bghost" data-go="harita">📚 Üniteler</button></div></div>
   <button type="button" class="bt coral" data-bstreak><span class="bi">🔥</span><b class="bn">${P.streak|0}</b><small>günlük seri</small></button>
   <button type="button" class="bt teal" data-bgoal><div class="bring" style="--p:${pc}"><b>${pc}%</b></div><small>${d.xp} / ${goal} XP hedef</small></button>
-  <div class="bt purple"><small>Günün kelimesi</small><b class="bt-w">${esc(w[0])}</b><small>${esc(w[2])}</small><div class="brow"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button>${nbStar(w[0],w[2])}</div></div>
+  ${d10Tile()}
   <button type="button" class="bt" data-go="chat"><span class="bi">💬</span><b>Konuşma pratiği</b><small>Öğretmenle sohbet</small></button>
   <div class="bt wide"><small>Bugünün görevleri · ${d.done.length}/3</small>${qs.map(q=>{const v=Math.min(q[1],d[q[0]]|0),ok=d.done.includes(q[0]);return`<div class="bq ${ok?'ok':''}"><span>${ok?'✅':q[2]}</span><div><b>${q[3]}</b><div class="bbar s"><i style="width:${v*100/q[1]}%"></i></div></div><small>${v}/${q[1]}</small></div>`}).join('')}</div>
   <button type="button" class="bt amber" data-go="lab"><span class="bi">🎧</span><b>Dinleme</b><small>8 konuşma</small></button>
@@ -2222,7 +2223,7 @@ function lcHtml(c){if(c.ty==='w')return `<div class="lcd"><div class="lcw">${esc
  if(c.ty==='s')return `<div class="lcd"><div class="lcw sm">${esc(c.en)} <button type="button" class="skspk" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button></div><div class="lcok">Okunuşu: <span class="okv">${okH(c.ok)}</span></div><div class="lctr">${esc(c.tr)}</div></div>`;
  if(c.ty==='f'){const nm={'+':'Olumlu','−':'Olumsuz','-':'Olumsuz','?':'Soru'}[c.sg]||'Kalıp';return `<div class="lcd"><div class="lcsg">${esc(c.sg)} ${nm}</div><div class="lcfm">${esc(c.fm)}</div><div class="lcex"><span>Örnek</span><b>${esc(c.en)}</b> <button type="button" class="skspk sm" data-lsay="${esc(c.en)}" aria-label="Dinle">🔊</button><div class="mut">${esc(c.tr)}</div></div></div>`}
  return `<div class="lcd"><div class="lcsg">👀 Dikkat</div><div class="lctx">${esc(c.tx)}</div>${c.hx?`<div class="lchx"><div class="bad">❌ ${esc(c.hx[0])}</div><div class="ok">✅ ${esc(c.hx[1])}</div><div class="mut">${esc(c.hx[2])}</div></div>`:''}</div>`}
-function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm]=SKS.find(x=>x[0]===X.s),t=T[X.i];
+function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm0]=SKS.find(x=>x[0]===X.s),nm=X.cu?X.cu.nm:nm0,t=X.cu?{t:X.cu.t}:T[X.i];
  if(X.ph==='learn'){const cd=X.L[X.li];d.innerHTML=`<div class="skw"><div class="skhd"><button type="button" class="skx-x" data-skclose aria-label="Kapat">✕</button><div class="skpb lp"><i style="width:${X.li*100/X.L.length}%"></i></div><span class="skn">${X.li+1}/${X.L.length}</span></div>
  <div class="sktag">📖 Önce öğren · ${ic} ${nm} · ${esc(t.t)}</div>${lcHtml(cd)}<div class="skrow">${X.li?'<button type="button" class="bghost" data-lprev>← Geri</button>':''}<button type="button" class="pri" data-lnext>${X.li+1<X.L.length?'Anladım →':'Alıştırmaya başla →'}</button></div><button type="button" class="lskip" data-lskip>Biliyorum, alıştırmaya geç</button></div>`;
   if(cd.en&&(cd.ty==='w'||cd.ty==='s'))setTimeout(()=>speak(cd.en,.85),250);return}
@@ -2238,7 +2239,7 @@ function skDraw(){const d=$('skx');if(!d||!SKX)return;const X=SKX,[c,ic,nm]=SKS.
  <div class="sktag">${q.rt?'🔁 Tekrar · ':''}${ic} ${nm} · ${esc(t.t)}</div><div class="skq">${q.pr}${q.say||q.sayA?` <button type="button" class="skspk" data-sksay aria-label="Dinle">🔊</button>`:''}</div>${body}${fb}</div>`;
  if(q.say&&A===null&&q.ty==='mc'&&/Dinle/.test(q.pr))setTimeout(()=>speak(q.say,.85),250);if(q.ty==='typ'&&A===null)setTimeout(()=>{const x=$('sktin');if(x)x.focus()},50)}
 function skAnswer(ok){const X=SKX,q0=X.Q[X.n];if(!q0.rt)X.ok+=ok?1:0;if(!ok&&q0.ty!=='say'&&(q0.rc|0)<2&&X.rq<8){const c=Object.assign({},q0,{rt:1,rc:(q0.rc|0)+1,val:''});if(c.ty==='mc'){const ans=c.o[c.a];c.o=shuf(c.o.slice());c.a=c.o.indexOf(ans)}if(c.ty==='ord'){c.pick=[];c.ws=shuf(c.ws.slice())}X.Q.push(c);X.rq++}sfx(ok);skDraw();const q=X.Q[X.n];if(ok&&(q.sayA||q.ty==='ord'||q.ty==='typ'))speak(q.ty==='mc'?q.o[q.a]:q.ans,.9)}
-function skEnd(){const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70,first=pass&&skBest(X.i,X.s)<70;skSave(X.i,X.s,p);
+function skEnd(){if(SKX&&SKX.cu)return d10End();const X=SKX,d=$('skx'),p=Math.round(X.ok*100/X.base),pass=p>=70,first=pass&&skBest(X.i,X.s)<70;skSave(X.i,X.s,p);
  const xp=X.ok*2+(first?10:0);if(ROLE==='s'){if(xp)addXP(xp);const k='stats.t'+T[X.i].k;const up={};if(X.ok)up[k+'.ok']=FV.increment(X.ok);if(X.base-X.ok)up[k+'.bad']=FV.increment(X.base-X.ok);if(me()&&Object.keys(up).length)me().update(up).catch(()=>{})}
  try{if(X.s==='p'||X.s==='k'){const tm=ymd(new Date(Date.now()+864e5));let a=0;X.L.forEach(c=>{if(c.en&&!SRS[c.en]){SRS[c.en]={b:0,d:tm};a++}});if(a){srsSave();sideSrs()}}}catch(e){}
  if(pass)confetti();const ni=SKS.findIndex(x=>x[0]===X.s),nx=SKS[ni+1];
@@ -2340,6 +2341,33 @@ document.addEventListener('keydown',e=>{if(!LSX)return;if(e.key==='Escape')lsClo
 function lsInject(){const h=$('dtoday');if(h){const bs=h.querySelector('[data-bstart]');if(bs&&!h.querySelector('[data-lspick]')){const row=bs.parentElement;const a=document.createElement('button');a.type='button';a.className='bghost';a.dataset.lsopen=String(S.topic);a.innerHTML='🎧 Sesli anlat';const b=document.createElement('button');b.type='button';b.className='bghost';b.dataset.lspick='1';b.innerHTML='📖 Ders seç';row.insertBefore(a,bs.nextSibling);row.append(b)}}
  const st=$('stage');if(st&&S.mode==='d'&&!st.querySelector('.lsentry')){const w=document.createElement('div');w.className='lsentry';w.innerHTML=`<button type="button" class="pri" data-lsopen="${S.topic}">🎧 Bu dersi bana sesli anlat</button><button type="button" class="bghost" data-lspick>📖 Başka ders seç</button>`;st.prepend(w)}}
 {const h=document.getElementById('dtoday'),st=document.getElementById('stage');const mo=new MutationObserver(()=>{try{lsInject()}catch(e){}});if(h)mo.observe(h,{childList:true});if(st)mo.observe(st,{childList:true})}
+/* ==== v35: Günün 10 kelimesi (öğren → alıştır → akıllı tekrar) ==== */
+const D10W=(()=>{const seen=new Set(),out=[];T.forEach(t=>(t.w||[]).forEach(w=>{const k=String(w[0]).toLowerCase();if(!seen.has(k)&&/^[A-Za-z' .\/-]{1,24}$/.test(w[0])&&!/…/.test(w[0])){seen.add(k);out.push(w)}}));return out})();
+function d10Ex(en){const re=new RegExp('\\b'+en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');for(const t of T)for(const s of (t.s||[]))if(re.test(s[0]))return s;return null}
+function d10Get(){let d=LS.get('su-d10',null);const td=ymd(new Date());if(!d||d.d!==td){const list=D10W.filter(w=>!SRS[w[0]]).slice(0,10);d={d:td,w:list.map(w=>w[0]),done:false,best:0};LS.set('su-d10',d)}
+ const M=new Map(D10W.map(w=>[w[0],w]));d.ws=d.w.map(k=>M.get(k)).filter(Boolean);return d}
+function d10Tile(){const d=d10Get(),w=d.ws[0];if(!w)return `<div class="bt purple d10t"><small>Günün 10 kelimesi</small><b class="bt-w">🎉</b><small>Bütün kelimeleri öğrendin!</small></div>`;
+ return `<div class="bt purple d10t"><small>${d.done?'✅ Bugünün 10 kelimesi tamam':'📚 Günün 10 kelimesi'}</small><b class="bt-w">${esc(w[0])}</b><span class="d10ok">🗣 ${okH(w[1])}</span><small>🇹🇷 ${esc(w[2])}</small>
+ <div class="d10chips">${d.ws.slice(1,10).map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
+ <div class="brow"><button class="say sm" data-a="say" data-x="${q_(w[0])}" aria-label="Dinle">🔊</button><button type="button" class="bgo d10go" data-d10>${d.done?'🔁 Tekrar et':'▶ 10 kelimeyi öğren'}</button></div></div>`}
+function d10Open(){const d=d10Get(),W=d.ws;if(!W.length)return;
+ const L=W.map(w=>({ty:'w',en:w[0],ok:w[1],tr:w[2],ex:d10Ex(w[0])}));
+ const allTr=D10W.map(x=>x[2]),allEn=D10W.map(x=>x[0]),sh=shuf(W.slice()),Q=[];
+ sh.forEach((w,n)=>{const why=`${w[0]} (${okT(w[1])}) = ${w[2]}`;
+  if(n<4)Q.push(mc(`<b class="bigw">${esc(w[0])}</b><br><span class="mut">Türkçesi hangisi?</span>`,w[2],shuf(W.map(x=>x[2]).concat(allTr.slice(0,40))),{say:w[0],why}));
+  else if(n<7)Q.push(mc('🔊 Dinle: bu kelimenin anlamı ne?',w[2],shuf(W.map(x=>x[2]).concat(allTr.slice(0,40))),{say:w[0],why}));
+  else Q.push({ty:'typ',pr:`<b class="bigw">${esc(w[2])}</b><br><span class="mut">İngilizcesini yaz.</span>`,ans:w[0],say:w[0],why})});
+ SKX={i:-1,s:'k',cu:{t:'Günün 10 kelimesi',nm:'Kelime'},Q,n:0,ok:0,ans:null,base:Q.length,L,li:0,ph:'learn',rq:0};
+ let x=$('skx');if(!x){x=document.createElement('div');x.id='skx';document.body.append(x)}x.className='skx sk-lilac';document.body.classList.add('skon');skDraw()}
+function d10End(){const X=SKX,x=$('skx'),p=Math.round(X.ok*100/X.base),d=d10Get();
+ const tm=ymd(new Date(Date.now()+864e5));let a=0;X.L.forEach(c=>{if(!SRS[c.en]){SRS[c.en]={b:0,d:tm};a++}});if(a){try{srsSave();sideSrs()}catch(e){}}
+ const first=!d.done;d.done=true;d.best=Math.max(d.best|0,p);const sv=Object.assign({},d);delete sv.ws;LS.set('su-d10',sv);
+ const xp=X.ok*2+(first?15:0);if(ROLE==='s'&&xp)addXP(xp);if(p>=70)confetti();
+ x.innerHTML=`<div class="skw skend"><div class="skbig">${p>=70?'🎉':'💪'}</div><h2>${first?'Bugünün 10 kelimesi tamam!':'Tekrar bitti'}</h2><p class="skscore">%${p}</p><p class="mut">İlk denemede ${X.ok} / ${X.base} doğru${xp?` · +${xp} XP`:''}</p><p class="mut">🧠 Bu kelimeler yarın akıllı tekrarda karşına çıkacak. Yarın 10 yeni kelime gelecek.</p>
+ <div class="d10sum">${X.L.map(c=>`<div><b>${esc(c.en)}</b> <span class="okv">${okH(c.ok)}</span> · ${esc(c.tr)}</div>`).join('')}</div>
+ <div class="skrow col"><button type="button" class="pri" data-d10>🔁 Bir daha çalış</button><button type="button" class="bghost" data-skclose>Kapat</button></div></div>`;
+ try{if(ROLE==='s'&&$('dtoday'))drawToday()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-d10]')){e.stopPropagation();d10Open()}},true);
 /* ---- Sol menü ---- */
 function sideList(){const box=$('sidelist');if(!box)return;const q=fold($('sdq').value||''),li=lessonIdx(),cyc=P.lessons%T.length;let last=null,out='';
  T.forEach((x,i)=>{if(q&&!fold(x.t).includes(q))return;const lv=x.u||'Tekrar';if(lv!==last){out+=`<div class="sd-h">${esc(lv)}</div>`;last=lv}
@@ -3181,6 +3209,21 @@ body.skon{overflow:hidden}
 .lsit b{flex:1}.lsit em{font-style:normal;color:#17a34a;font-weight:900}
 .lsit[hidden],.lsgrp[hidden]{display:none}
 .lsb{white-space:nowrap}
+
+</style>
+<style id="d10">
+/* v35: günün 10 kelimesi */
+.d10t{grid-column:1/-1!important;grid-row:auto!important;align-content:start;gap:6px;min-height:0!important}
+.d10t .d10ok{font-weight:700;opacity:.95}
+.d10t .d10ok b{font-weight:900;text-decoration:underline}
+.d10chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.d10chips span{font-size:.78rem;font-weight:700;background:#fff3;border-radius:99px;padding:3px 9px}
+.d10t .say.sm{background:#fff!important;color:#4c2fa8!important;border:0!important;opacity:1!important;filter:none!important}
+.d10go{flex:1;white-space:nowrap}
+.d10sum{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;max-width:420px;background:#8881;border-radius:16px;padding:12px 14px}
+.d10sum .okv b{color:var(--ac)}
+.d10t .brow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.d10go{flex:1;justify-content:center}
 
 </style>
 </body>
